@@ -1,0 +1,32 @@
+(itea) project eerst op europees niveau project schrijven dan op nationaal niveau.
+
+-> wij + siemens (nederland trekt proposal) industriele printers (Canon) + philips + t&o (onderzoekscentrum) ook turkse 
+partners 
+die nog goedkeuring moeten krijgen + duitse partners die deelnemen zonder funding (frauhofer) <- zij zetten in op chips en 
+hebben alle funding naar daar laten gaan.
+
+Siemens NX (vanuit bepaald design simulaties opzetten, bepalen hoe performant het is in simulatie -> mogelijk design 
+verbeteringen te maken?) Probleem: simulaties voor heel complexe systemen duren heel lang. vraag? Mogelijk surrogaat 
+modellen te leren (physics-based?) Meest gelijkaardige designs die we in het verleden gezien hebben? Kunnen we op basis 
+daar van modellen leren of simulatie modellen leren?
+
+- wij gaan valideren met siemens energy in Duitsland (ook Canon en Philips)
+- ons werk vooral relevant voor siemens industry software in Leuven
+
+similarity quantification? Tussen data sets gelijkaardigheid bepalen +
+mogelijk modellen transfereren over historische data heen.
+
+
+
+START similariteits metriek zowel CAD gebaseerd als op basis wat uit de heat files komt (engineering files).
+Ze zouden willen starten met eenvoudige CAD datset (https://deep-geometry.github.io/abc-dataset/)
+
+
+Quinten (heeft korte literatuurstudie gedaan) <- CAD komt daar wel minder prominent naar voren.
+
+
+
+gegeven nieuwe klant nieuw design 1) kunnen we zo'n gelijkaardige designs vinden op basis van historische designs? 2) 
+transfer learning mogelijkheden
+
+wij meer het basisonderzoek.
