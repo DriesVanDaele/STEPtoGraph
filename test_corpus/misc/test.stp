@@ -1,0 +1,10 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION( ( '' ), ' ' );
+FILE_NAME( '/vol/tmp/translate-4261135984222475201/5ae2de131ced560fc658f4d5.step', '2018-04-27T08:23:48', ( '' ), ( '' ), ' ', ' ', ' ' );
+FILE_SCHEMA( ( 'AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }' ) );
+ENDSEC;
+DATA;
+#10=DEFAULT_MODEL_GEOMETRIC_VIEW('Trimetric','',#60,#34,'','',#3825,*);
+ENDSEC;
+END-ISO-10303-21;
