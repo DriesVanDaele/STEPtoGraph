@@ -55,7 +55,7 @@ edge(From, To, Record-AttrIndex), where AttrIndex is the 1-based position of
 the attribute of entity type Record in which reference #To occurs.
 */
 
-:- use_module(library(dcg/basics), [digit//1, digits//1, remainder//1]).
+:- use_module(library(dcg/basics), [remainder//1]).
 :- use_module(library(pure_input), [lazy_list_location//1]).
 :- use_module(library(http/json), [json_write_dict/3]).
 :- use_module(library(csv), [csv_write_file/2]).
@@ -64,6 +64,21 @@ the attribute of entity type Record in which reference #To occurs.
 :- use_module(library(debug)).
 
 :- set_prolog_flag(double_quotes, codes).
+
+%   expect(+Literal)// is called with a literal code list. Calling it as a
+%   non-terminal at run time goes through phrase/3 for every token, so
+%   expand each call at compile time into an inline match. The expansion
+%   is only defined for this module's own code.
+
+goal_expansion(expect(Literal, S0, S),
+               (   S0 = Match
+               ->  true
+               ;   syntax_err(Expected, S0, S)
+               )) :-
+    is_list(Literal),
+    ground(Literal),
+    append(Literal, S, Match),
+    atom_codes(Expected, Literal).
 
 
                  /*******************************
@@ -244,10 +259,21 @@ parameter(C, typed(Name, P)) -->
                  *******************************/
 
 %   Whitespace and comments are allowed between tokens.
+%
+%   Character classes below are tested with plain code comparisons rather
+%   than code_type/2, which is called for every input character and shows
+%   up high in profiles.
 
-ws --> [C], { code_type(C, space) }, !, ws.
+ws --> [C], { ws_char(C) }, !, ws.
 ws --> "/*", !, comment_rest, ws.
 ws --> [].
+
+ws_char(32).                            % space
+ws_char(0'\t).
+ws_char(0'\n).
+ws_char(0'\r).
+ws_char(0'\v).
+ws_char(0'\f).
 
 comment_rest --> "*/", !.
 comment_rest --> [_], comment_rest.
@@ -269,10 +295,26 @@ keyword(Name) -->
     { Codes1 = [C|Cs],
       atom_codes(Name, Codes) }.
 
-keyword_start(C) :- code_type(C, csymf).
-number_start(C)  :- ( code_type(C, digit) -> true ; C == 0'- ; C == 0'+ ).
+%   Character class tables: keyword_start/1 (ASCII letter or "_"),
+%   name_char/1 (also a digit), digit_char/1, number_start/1 (digit or
+%   sign) and hex_char/1. They are generated as facts at compile time, so a
+%   test is a single first-argument-indexed lookup.
 
-name_chars([C|Cs]) --> [C], { code_type(C, csym) }, !, name_chars(Cs).
+term_expansion(char_class_tables, Facts) :-
+    findall(Fact, char_class_fact(Fact), Facts).
+
+char_class_fact(keyword_start(C)) :- letter_or_underscore(C).
+char_class_fact(name_char(C))     :- ( letter_or_underscore(C) ; decimal(C) ).
+char_class_fact(digit_char(C))    :- decimal(C).
+char_class_fact(number_start(C))  :- ( decimal(C) ; C = 0'- ; C = 0'+ ).
+char_class_fact(hex_char(C))      :- ( decimal(C) ; between(0'A, 0'F, C) ; between(0'a, 0'f, C) ).
+
+letter_or_underscore(C) :- ( between(0'A, 0'Z, C) ; between(0'a, 0'z, C) ; C = 0'_ ).
+decimal(C) :- between(0'0, 0'9, C).
+
+char_class_tables.
+
+name_chars([C|Cs]) --> [C], { name_char(C) }, !, name_chars(Cs).
 name_chars([])     --> [].
 
 constant_name(Name) -->
@@ -280,8 +322,16 @@ constant_name(Name) -->
     name_chars(Cs),
     { atom_codes(Name, [C|Cs]) }.
 
+%   digit(-D)// and digits(-Codes, ?Tail)//: digits as a difference list,
+%   so numbers can be assembled without append/3.
+
+digit(D) --> [D], { digit_char(D) }.
+
+digits([D|Ds], T) --> [D], { digit_char(D) }, !, digits(Ds, T).
+digits(T, T)      --> [].
+
 unsigned(N) -->
-    digit(D), digits(Ds),
+    digit(D), digits(Ds, []),
     { number_codes(N, [D|Ds]) }.
 
 %   INTEGER = [ SIGN ] DIGIT { DIGIT } .
@@ -291,27 +341,31 @@ unsigned(N) -->
 %   does not accept, hence the "0" padding.
 
 number(P) -->
-    sign(S), digit(D), digits(Ds),
+    sign(Codes, C1),
+    digit(D), { C1 = [D|C2] }, digits(C2, C3),
     (   "."
-    ->  digits(Fs), exponent(Es),
-        { ( Fs == [] -> Frac = "0" ; Frac = Fs ),
-          append([S, [D|Ds], ".", Frac, Es], Codes),
-          number_codes(F, Codes),
-          P = real(F) }
-    ;   { append(S, [D|Ds], Codes),
+    ->  { C3 = [0'.|C4] },
+        (   digit(F)
+        ->  { C4 = [F|C5] }, digits(C5, C6)
+        ;   { C4 = [0'0|C6] }
+        ),
+        exponent(C6, []),
+        { number_codes(R, Codes),
+          P = real(R) }
+    ;   { C3 = [],
           number_codes(I, Codes),
           P = integer(I) }
     ).
 
-sign("-") --> "-", !.
-sign([])  --> "+", !.
-sign([])  --> [].
+sign([0'-|T], T) --> "-", !.
+sign(T, T)       --> "+", !.
+sign(T, T)       --> [].
 
-exponent([0'E|Es]) -->
+exponent([0'E|C1], T) -->
     ( "E" ; "e" ), !,
-    sign(S), digit(D), digits(Ds),
-    { append(S, [D|Ds], Es) }.
-exponent([]) --> [].
+    sign(C1, C2),
+    digit(D), { C2 = [D|C3] }, digits(C3, T).
+exponent(T, T) --> [].
 
 %   ENUMERATION = "." UPPER { UPPER | DIGIT } "." .
 
@@ -325,7 +379,7 @@ binary(B) -->
     "\"", hex_digits(Hs), expect("\""),
     { atom_codes(B, Hs) }.
 
-hex_digits([H|Hs]) --> [H], { code_type(H, xdigit(_)) }, !, hex_digits(Hs).
+hex_digits([H|Hs]) --> [H], { hex_char(H) }, !, hex_digits(Hs).
 hex_digits([])     --> [].
 
 %   STRING = "'" { SPECIAL | DIGIT | SPACE | LOWER | UPPER | HIGH_CODEPOINT
