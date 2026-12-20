@@ -1,442 +1,569 @@
-:- module(step2graph, [stepfile_to_json/2]).
+:- module(step2graph,
+          [ step_file/2,          % +File, -step(Header, Entities)
+            step_codes/2,         % +Codes/String, -step(Header, Entities)
+            step_graph/2,         % +File, -graph(Nodes, Edges)
+            entities_graph/2,     % +Entities, -graph(Nodes, Edges)
+            stepfile_to_json/2,   % +File, -JSONDict (Cytoscape elements)
+            graph_to_json/2,      % +Graph, -JSONDict
+            write_graph_csv/2,    % +Graph, +File      (source,target rows)
+            write_graph_json/2,   % +Graph, +File
+            convert_file/2,       % +StepFile, +OutFile (.json or CSV)
+            convert_directory/2,  % +StepDir, +OutDir   (*.graph CSV files)
+            cli/1                 % +Argv: command line entry (see step2graph_cli.pl)
+          ]).
 
-% TODO, parse other files
-% INVESTIGATE:
-% special names? e.g. PRODUCT(...) (Glass Blob1, Blob2, Blob3, Cap, Base)
+/** <module> Parse ISO 10303-21 (STEP) exchange files into entity graphs
 
-:- use_module(library(http/json)).
-:- use_module(library(dcg/basics)).
-:- set_prolog_flag(double_quotes, codes).
-:- use_module(library(portray_text)).
-:- set_portray_text(enabled, true).
+Grammar reference: ISO 10303-21 3rd edition,
+https://www.steptools.com/stds/step/IS_final_p21e3.html (clause 5-7).
+
+The parser is split in three layers:
+
+  1. *Lexical helpers* (ws//0, keyword//1, string_literal//1, ...): whitespace
+     and /* comments */ are allowed between any two tokens, and line breaks
+     are insignificant everywhere (also inside strings), so CRLF files and
+     entities spread over several lines parse fine.
+  2. *Grammar* (exchange_file//1): header section, one or more data sections.
+     Every choice is made on the first character (no backtracking over
+     already parsed entities), which keeps the parse linear and lets the lazy
+     input list of phrase_from_file/2 be garbage collected on big files.
+  3. *Graph construction* (entities_graph/2) and writers (CSV, JSON).
+
+Parsed representation:
+
+  ==
+  step(Header, Entities)
+  Header  = [entity(Name, Params), ...]        % FILE_DESCRIPTION, FILE_NAME, ...
+  Entity  = entity(Id, Name, Params)           % simple entity instance
+          | entity(Id, [entity(Name, Params), ...])  % complex entity instance
+  Param   = ref(Id)            % #12
+          | value_ref(Id)      % @12
+          | const_entity(Name) % #NAME
+          | const_value(Name)  % @NAME
+          | integer(I) | real(F)
+          | string(Atom)       % unescaped and decoded (\X2\ ... \X0\ etc.)
+          | enum(Atom)         % .T.  .UNSPECIFIED.
+          | binary(Atom)       % "0FF" (hex digits as written)
+          | unset              % $
+          | derived            % *
+          | list(Params)       % ( ... )
+          | typed(Name, Param) % LENGTH_MEASURE(2.5)
+  ==
+
+Graph representation: graph(Nodes, Edges) with node(Id, Label) and
+edge(From, To, Record-AttrIndex), where AttrIndex is the 1-based position of
+the attribute of entity type Record in which reference #To occurs.
+*/
+
+:- use_module(library(dcg/basics), [digit//1, digits//1, remainder//1]).
+:- use_module(library(pure_input), [lazy_list_location//1]).
+:- use_module(library(http/json), [json_write_dict/3]).
+:- use_module(library(csv), [csv_write_file/2]).
+:- use_module(library(apply)).
+:- use_module(library(lists)).
 :- use_module(library(debug)).
 
-:- multifile prolog:message//1.
-:- discontiguous message//1.
+:- set_prolog_flag(double_quotes, codes).
 
-prolog:message(entities(Entities)) -->
-    print_entities(Entities).
 
-process(entity(Number, Name, Arguments)) -->
-    { format(user_error, '~w ~w:~t~w.~n', [Number, Name, Arguments]) }.
-process(entity(Number, Entities)) -->
-    { format(user_error, '~w~10|', [Number]),
-      forall(member(Entity, Entities),
-	     format(S, '~10|~w~n', [Entity])) }.
+                 /*******************************
+                 *            ENTRY             *
+                 *******************************/
 
-print_entities([]) -->
-    [nl].
-print_entities([Entity | Entities]) -->
-    print_entity(Entity),
-    print_entities(Entities).
-
-print_entity(entity(A,B,C)) -->
-    ['SIMPLE ENTITY INSTANCE ~q ~q~n'-[A, B]].
-print_entity(entity(A, B)) -->
-    ['COMPLEX ENTITY INSTANCE ~q~n ARGUMENTS: ~q~n'-[A, B]].
-
-    
-portray_text:is_text_code(X) :- between(32, 126, X).
-% https://www.steptools.com/stds/smrl/data/modules/advanced_boundary_representation/sys/4_info_reqs.htm#entities
-% An Advanced_brep_shape_representation is a type of Geometric_model in which the representation items are specializations of the Manifold_solid_brep entity.
+%!  step_file(+File, -Step) is det.
 %
-% ADVANCED_BREP_SHAPE_REPRESENTATION points to MANIFOLD_SOLID_BREP (which points to CLOSED_SHELL  which points to other geometries) and AXIS2_PLACEMENT_3d
+%   Parse a STEP file. Throws error(syntax_error(step(Expected, Near)), Loc)
+%   with the file/line location if the file does not conform.
 
-main :-
-    main(Entities).%% ,
-    %% forall(member(Entity, Entities),
-    %% 	   process(user_output, Entity)
-    %% 	  ).
+step_file(File, Step) :-
+    phrase_from_file(exchange_file(Step), File).
 
-%% process(S, entity(Number, Name, Arguments)) :-
-%%     format(S, '~w ~w:~t~w.~n', [Number, Name, Arguments]).
-%% process(S, entity(Number, Entities)) :-
-%%     format(S, '~w~10|', [Number]),
-%%     forall(member(Entity, Entities),
-%% 	   format(S, '~10|~w~n', [Entity])).
-
-graph(Entities, Graph) :-
-    maplist(entity_to_edges, Entities, Edge_Lists),
-    findall(Edge, ( member(Edges, Edge_Lists), member(Edge, Edges) ), Graph).
-
-entities_to_graph([], []).
-entities_to_graph([Entity|Entities], [Edges | Es]) :-
-    entity_to_edges(Entity, Edges),
-    entities_to_graph(Entities, Es).
-
-
-quick_test(small, JSON) :-
-    stepfile_to_json('/home/driesvd/smartem/STEP_files/example.stp', JSON).
-quick_test(weird, JSON) :-
-    stepfile_to_json('/home/driesvd/smartem/STEP_files/weird.stp', JSON).
-quick_test(big, JSON) :-
-    stepfile_to_json('/home/driesvd/smartem/STEP_files/00009976_8fd881580c344a9583659586_step_010.step', JSON).
-quick_test(error, JSON) :-
-    stepfile_to_json('/home/driesvd/smartem/STEP_files/error.stp', JSON).
-quick_test(error2, JSON) :-
-    stepfile_to_json('/home/driesvd/smartem/STEP_files/error2.stp', JSON).
-	    
-stepfile_to_json(STEP_Filepath, Entities) :- %, JSON) :-
-    phrase_from_file(step_grammar(Entities), STEP_Filepath),
-    print_message(informational, entities(Entities)).%,
-    %graph(Entities, Graph),
-    %graph_to_json(Graph, JSON).
-
-% 'f360/31962_e5291336_21.stp'
-all_json(STEP_Filepath) :-
-    stepfile_to_json(STEP_Filepath, JSON),
-    json_write(user_output, JSON).
-
-graph_to_json(Graph, Json_Terms) :-
-    findall(node_info(Node, Info), (member(edge(Node, _, Info), Graph) ;
-                   member(edge(_, Node, Info), Graph)),
-           Nodes),
-    sort(Nodes, Node_Set),
-    maplist(node_to_json, Node_Set, Node_Json),
-    maplist(edge_to_json, Graph, Edge_Json),
-    append(Node_Json, Edge_Json, Json_Terms).
-
-% TODO currently assuming A and B are atoms...
-edge_to_json(edge(A,B, _), Term) :-
-    term_to_atom(edge(A,B), Edge_ID),
-    Term = json([data=json([id=Edge_ID, source=A, target=B]), directed= @(true), group='edges']).
-
-% TODO currently assuming Info is an atom
-node_to_json(node_info(Node, Info), Term) :-
-    memberchk(info(Label), Info),
-    Term = json([data=json([id=Node, label=Label]), group='nodes', removed= @(false), selected= @(false), selectable= @(true), locked= @(false), grabbable= @(true)]).
-
-% TODO: SIMPLE ENTITY INSTANCE verify works
-entity_to_edges(entity(Number, Name, Arguments), Edges) :-
-    findall(edge(Number, Target, [info(Name)]),
-	    sub_term(entity_instance_name(Target), Arguments),
-	    Edges).
-% TODO: COMPLEX ENTITY INSTANCE | verify works
-entity_to_edges(entity(Number, Entities), Edges) :-
-    findall(Name,
-	    sub_term(entity(Name, _), Entities),
-	    Names),
-    findall(edge(Number, Target, [info(Names)]),
-	    sub_term(entity_instance_name(Target), Entities),
-	    Edges).
-
-main(File, Info) :-
-    phrase_from_file(step_grammar(Info), File).
-
-% previously referenced files:
-% temp.step,00000050_80d90bfdd2e74e709956122a_step_000.step,excavator_bucket.step,
-% STEP_files/00000000_290a9120f9f249a7a05cfe9c_step_000.step
-main(Info) :-
-    File = 'f360/31962_e5291336_21.stp',
-    main(File, Info).
-
-% Currently assuming the dot (.) doesn't appear in filenames aside from serving as a suffix separator
-main_final(STEP_Filepath, Graph) :-
-    STEP_File_Directory = 'STEP_files',
-    directory_files(STEP_File_Directory, STEP_Files),
-    member(STEP_File, STEP_Files),
-    directory_file_path(STEP_File_Directory, STEP_File, STEP_Filepath),
-    exists_file(STEP_Filepath),
-    phrase_from_file(step_grammar(Entities), STEP_Filepath),
-    graph(Entities, Graph),
-    split_string(STEP_File, '.', '', [File_Name_Base, _Suffix]),
-    atomic_list_concat([File_Name_Base, '.graph'], Graph_File),
-    directory_file_path('Graph_files', Graph_File, Graph_Filepath),
-    csv_write_file(Graph_Filepath, Graph).
-
-main_alt(STEP_Filepath, Info) :-
-    STEP_File_Directory = 'STEP_files',
-    directory_files(STEP_File_Directory, STEP_Files),
-    member(STEP_File, STEP_Files), directory_file_path(STEP_File_Directory, STEP_File, STEP_Filepath), exists_file(STEP_Filepath),
-    phrase_from_file(step_grammar(Info), STEP_Filepath).
-
-step_grammar(Entities) -->
-    string(_Header),
-    "DATA;\n", !, 
-    entities(Entities),
-    "ENDSEC;\n",
-    "END-ISO-10303-21;\n".
-
-entities([Entity]) --> entity(Entity).
-entities([Entity | Entities]) -->
-    entity(Entity),
-    entities(Entities).
-
-% only found this afterwards: https://www.steptools.com/stds/step/IS_final_p21e3.html#clause-5-5
-% have been instroducing fixes + terminology changes ever since.
+%!  step_codes(+Text, -Step) is det.
 %
-% COMPLEX ENTITY INSTANCE
-entity(entity(Number, Entities)) -->
-    "#",
-    number(Number),
-    blanks,
-    "=",
-    blanks,
-    "(",
-    blanks,!,% {writeln(huhhhh)},
-    simple_record_list(Entities),
-    blanks,
-    ");\n",!.%, {writeln(entity(Number))}.
-% SIMPLE ENTITY INSTANCE
-entity(entity(Number, Name, Arguments)) -->
-    "#",
-    number(Number),
-    blanks,
-    "=",
-    blanks,
-    simple_record(Name, Arguments),
-    ";\n",!.%, {writeln(enttiy(Number))}.
+%   Parse STEP text given as a code list, string or atom (handy for tests).
 
-simple_record_list([entity(Name, Arguments)]) -->
-    simple_record(Name, Arguments).
-simple_record_list([entity(Name, Arguments) | Entities]) -->
-    simple_record(Name, Arguments),
-    blanks,% {writeln(entity_with(Name))},
-    simple_record_list(Entities).
+step_codes(Text, Step) :-
+    text_to_string(Text, String),
+    string_codes(String, Codes),
+    phrase(exchange_file(Step), Codes).
 
-% TODO, crashes in example.stp on #28 seemingly when parsing (-3.14159265358979,
-% -1.5707963267949,0.,1.5707963267949,3.14159265358979)
-simple_record(Name_Atom, Arguments) -->
-    keyword(Name),
-    "(",
-    blanks,!,
-    optional_parameter_list(Arguments),
-    blanks,
-    ")", !,  {atom_codes(Name_Atom, Name)}.
+step_graph(File, Graph) :-
+    step_file(File, step(_Header, Entities)),
+    entities_graph(Entities, Graph).
 
-parameter_list([A|As]) -->
-    parameter(A),% {writeln(param(A))},
-    ",",
-    blanks,
-    parameter_list(As).
-parameter_list([A]) -->
-    parameter(A).
-
-parameter(typed(A)) -->
-    typed_parameter(A).
-parameter(untyped(A)) -->
-    untyped_parameter(A).
-%%% NOTE: currently 'omitted parameter' is integrated in untyped
-%parameter(omitted_parameter(A)) -->
-%    omitted_parameter(A).
-
-% (added cuts because I think I should?! maybe try to omit them later
-% TYPED_PARAMETER    = KEYWORD "(" PARAMETER ")" .
-typed_parameter(keyword_parameter(A, B)) -->
-    keyword(A),
-    "(",
-    blanks,
-    parameter(B),
-    blanks,
-    ")", !.
-
-% OMITTED_PARAMETER  = "*" .
+stepfile_to_json(File, JSON) :-
+    step_graph(File, Graph),
+    graph_to_json(Graph, JSON).
 
 
-%% parameter_list([compound(A)|As]) -->
-%%     compound_argument(A),% {writeln(c(A))},
-%%     ",", blanks,
-%%     parameter_list(As).
-%% parameter_list([regular(A)|As]) -->
-%%     argument(A),% {writeln(r(A))},
-%%     ",", blanks,
-%%     parameter_list(As).
-%% parameter_list([compound(A)]) -->
-%%     compound_argument(A).
-%% parameter_list([regular(A)]) -->
-%%     argument(A).
-%% parameter_list([]) --> [].
+                 /*******************************
+                 *            GRAMMAR           *
+                 *******************************/
 
+% EXCHANGE_FILE = "ISO-10303-21;" HEADER_SECTION [ANCHOR_SECTION]
+%                 [REFERENCE_SECTION] {DATA_SECTION} "END-ISO-10303-21;"
+%                 {SIGNATURE_SECTION} .
+% (anchor/reference/signature sections are not supported yet)
 
+exchange_file(step(Header, Entities)) -->
+    ws, expect("ISO-10303-21"), ws, expect(";"),
+    header_section(Header),
+    data_sections(Entities, []),
+    ws, expect("END-ISO-10303-21"), ws, expect(";"),
+    remainder(_).
 
-%% parameter_list([compound(A)|As]) -->
-%%     compound_argument(A),% {writeln(c(A))},
-%%     ",", blanks,
-%%     parameter_list(As).
-%% parameter_list([regular(A)|As]) -->
-%%     argument(A),% {writeln(r(A))},
-%%     ",", blanks,
-%%     parameter_list(As).
-%% parameter_list([compound(A)]) -->
-%%     compound_argument(A).
-%% parameter_list([regular(A)]) -->
-%%     argument(A).
-%% parameter_list([]) --> [].
+% HEADER_SECTION = "HEADER;" HEADER_ENTITY HEADER_ENTITY HEADER_ENTITY
+%                  [HEADER_ENTITY_LIST] "ENDSEC;" .
 
-compound_argument(As) -->
-    "(",blanks,
-    parameter_list(As),
-    blanks,")".
+header_section(Header) -->
+    ws, expect("HEADER"), ws, expect(";"),
+    header_entities(Header).
 
-%argument(A) -->
-%    anything(A).
+header_entities(Hs) -->
+    ws,
+    (   "ENDSEC"
+    ->  ws, expect(";"),
+        { Hs = [] }
+    ;   simple_record(H)
+    ->  ws, expect(";"),
+        { Hs = [H|Hs1] },
+        header_entities(Hs1)
+    ;   syntax_err(header_entity)
+    ).
 
-% An argument can be
-% - a quoted string (1)
-% - an entity code
-% - a number
-% - an enumeration value: .e.g. [.T. .F. .BOTH. .NOW_KNOWN.]
-% - a wildcard: *
-% - a compound argument (already handled, comma separated arguments between parentheses)
-%% argument(string(A)) -->
-%%     quoted_string(A).
-%% argument(entity_instance_name(A)) -->
-%%     entity_instance_name(A).
-%% argument(enumeration_value(A)) -->
-%%     enumeration_value(A). % if I don't place a cut here, infinite loop?
-%% argument(number(A)) -->
-%%     number(A).
-%% argument(number(A)) --> % special case particularly because this seems to be a valid way for 0 and 1 (float?) to be represented in the siemens nx step file (not accepted by number//1)
-%%     integer(A), ".".
-%% argument(wildcard) -->
-%%     "*".
-%% argument(dollar) -->
-%%     "$".
-%% argument(entity(Name, Args)) -->
-%%     simple_record(Name, Args).
+% DATA_SECTION = "DATA" [ "(" PARAMETER_LIST ")" ] ";" ENTITY_INSTANCE_LIST
+%                "ENDSEC;" .
 
-quoted_string(String_Atom) -->
-    "'",
-    anything(String), { atom_codes(String_Atom, String) },
-    "'".
-
-entity_instance_name(Code) -->
-    "#",
-    number(Code).
-
-value_instance_name(Code) -->
-    "@",
-    number(Code).
-
-constant_entity_name(Value) -->
-    "#",
-    [C],
-    {code_type(C, upper)},
-    constant_suffix(Cs),
-    {atom_codes(Value, [C|Cs])}.
-
-constant_value_name(Value) -->
-    "@",
-    [C],
-    {code_type(C, upper)},
-    constant_suffix(Cs),
-    {atom_codes(Value, [C|Cs])}.
-
-constant_suffix([]) --> [].
-constant_suffix([C|Cs]) -->
-    [C],
-    {code_type(C, upper) ; code_type(C, digit) ; C == 95},
-    constant_suffix_suffix(Cs).
-
-
-
-% NOTE: currently omitting BINARY because its defined seems a bit different to me, and I
-% haven't seen it occur in any files
-% BINARY            = """" ( "0" | "1" | "2" | "3" ) { HEX } """" .
-%
-% UNTYPED_PARAMETER  = "$" | INTEGER | REAL | STRING | RHS_OCCURENCE_NAME
-%                     | ENUMERATION | BINARY | LIST .
-untyped_parameter(Arg) -->
-    peek(C),
-    { arg_type(C, Type) }, !,
-    argument_typed(Type, Arg).
-
-% this should encode both the steptools INTEGER and REAL defintion
-%  INTEGER           = [ SIGN ] DIGIT { DIGIT } .
-%  REAL              = [ SIGN ] DIGIT { DIGIT } "." { DIGIT }
-%                    [ "E" [ SIGN ] DIGIT { DIGIT } ] .
-%% number_arg(number(A)) --> sign(Sign), number(A0), {A is Sign * A0}.           % standard
-%% number_arg(number(A)) --> sign(Sign), integer(A0), ".", {A is Sign * A0}.    % NX-specific trailing dot
-%
-% CHECK, not sure it's right to treat numbers as atoms...
-number_arg(number(A)) --> integer(A).
-number_arg(number(A)) --> integer(A0), ".", digits(As), "E", integer(A2), {atom_chars(A1, As), atomic_list_concat([A0, '.', A1, 'E', A2], A)}.
-number_arg(number(A)) --> integer(A0), ".", digits(As), {atom_chars(A1, As), atomic_list_concat([A0, '.', A1], A)}.
-
-sign(-1) --> "+".
-sign(1) --> "-".
-sign(1) --> [].
-
-peek(C), [C] --> [C].            % standard DCG peek: inspect without consuming
-
-% RHS_OCCURRENCE_NAME       = ( ENTITY_INSTANCE_NAME | VALUE_INSTANCE_NAME |
-%                               CONSTANT_ENTITY_NAME | CONSTANT_VALUE_NAME) .
-% Currently including OMITTED PARAMETER '*' HERE, separate from UNTYPED later...
-arg_type(0'$, dollar).
-
-%currently bruteforcing it a bit, TODO: properly implement real and integer
-arg_type(C,   number)  :- code_type(C, digit) ; C == 43 ; C == 45.
-arg_type(0'', string).           % 0'' = code for single-quote
-arg_type(0'#, rhs_occurrence_name).
-arg_type(0'@, rhs_occurrence_name).
-arg_type(0'., enumeration).
-arg_type(0'*, wildcard).
-arg_type(0'(, list).
-%arg_type(C,   name_or_entity) :- code_type(C, upper).
-
-argument_typed(string,         string(A))           --> quoted_string(A).
-argument_typed(enumeration,    enumeration_value(A)) --> enumeration_value(A).
-argument_typed(number,         number(A))            --> number_arg(A).
-argument_typed(wildcard,       wildcard)             --> "*".
-argument_typed(dollar,         dollar)               --> "$".
-argument_typed(rhs_occurrence_name, rhs_occurrence_name(A)) --> rhs_occurrence_name(A).
-argument_typed(list,           list(A))              --> list(A).
-
-rhs_occurrence_name(entity_instance_name(A)) -->
-    entity_instance_name(A).
-rhs_occurrence_name(A) -->
-    value_instance_name(A).
-rhs_occurrence_name(A) -->
-    constant_entity_name(A).
-rhs_occurrence_name(A) -->
-    constant_value_name(A).
-
-list(As) -->
-    "(",
-    blanks,
-    optional_parameter_list(As),
-    blanks,
-    ")".
-
-optional_parameter_list(As) -->
-    parameter_list(As).
-optional_parameter_list([]) -->
+data_sections(Es, Tail) -->
+    ws, "DATA", !, ws,
+    ( "(" -> ws, opt_parameters(_), ws, expect(")"), ws ; [] ),
+    expect(";"),
+    entity_instances(Es, Es1),
+    data_sections(Es1, Tail).
+data_sections(Es, Es) -->
     [].
 
+entity_instances(Es, Tail) -->
+    ws,
+    (   "ENDSEC"
+    ->  ws, expect(";"),
+        { Es = Tail }
+    ;   entity_instance(E)
+    ->  { Es = [E|Es1] },
+        entity_instances(Es1, Tail)
+    ;   syntax_err(entity_instance)
+    ).
 
+% SIMPLE_ENTITY_INSTANCE  = ENTITY_INSTANCE_NAME "=" SIMPLE_RECORD ";" .
+% COMPLEX_ENTITY_INSTANCE = ENTITY_INSTANCE_NAME "=" SUBSUPER_RECORD ";" .
+% SUBSUPER_RECORD         = "(" SIMPLE_RECORD_LIST ")" .
 
+entity_instance(E) -->
+    "#", unsigned(Id), ws, expect("="), ws,
+    instance_body(Id, E), ws, expect(";").
 
+instance_body(Id, entity(Id, Records)) -->
+    "(", !, ws,
+    simple_record(R), ws,
+    simple_records(Rs),
+    expect(")"),
+    { Records = [R|Rs] }.
+instance_body(Id, entity(Id, Name, Params)) -->
+    simple_record(entity(Name, Params)).
 
-% An enumeration value shall be encoded as a sequence of latin capital letters or digits beginning with a latin capital letter delimited by full stops.
-enumeration_value(Value) -->
-    ".",% {writeln(trying1)},
-    [C],% {writeln(trying2)},
-    {code_type(C, upper)},%{writeln(trying3)},
-    enumeration_suffix(Cs),%{writeln(trying4)},
-    ".",%{writeln(trying5)},
-    {atom_codes(Value, [C|Cs])}.% writeln(enumeration_value)}.
+simple_records([R|Rs]) -->
+    simple_record(R), !, ws,
+    simple_records(Rs).
+simple_records([]) -->
+    [].
 
-% Theoretically the underscore should not be allowed, as it is not a number
-% or a latin capital letter... but it's being used in the files...
-% so I'm adding it.
-enumeration_suffix([]) --> [].
-enumeration_suffix([C|Cs]) -->
-    [C],
-    {code_type(C, upper) ; code_type(C, digit) ; C == 95},% {writeln(C)},
-    enumeration_suffix(Cs).
+% SIMPLE_RECORD = KEYWORD "(" [ PARAMETER_LIST ] ")" .
 
+simple_record(entity(Name, Params)) -->
+    keyword(Name), ws, "(", ws,
+    opt_parameters(Params), ws,
+    expect(")").
 
+% PARAMETER_LIST = PARAMETER { "," PARAMETER } .
 
-% Keywords are sequences of graphic characters indicating an entity or a defined type in the exchange structure. Keywords shall consist of capital letters, digits, low lines, and possibly an exclamation mark "!". The exclamation mark shall occur at most once, and only as the first character in a keyword.
+opt_parameters(Ps) -->
+    (   peek(0'))
+    ->  { Ps = [] }
+    ;   parameters(Ps)
+    ).
+
+parameters([P|Ps]) -->
+    parameter(P), ws,
+    (   ","
+    ->  ws, parameters(Ps)
+    ;   { Ps = [] }
+    ).
+
+% PARAMETER         = TYPED_PARAMETER | UNTYPED_PARAMETER | OMITTED_PARAMETER .
+% TYPED_PARAMETER   = KEYWORD "(" PARAMETER ")" .
+% UNTYPED_PARAMETER = "$" | INTEGER | REAL | STRING | RHS_OCCURRENCE_NAME
+%                   | ENUMERATION | BINARY | LIST .
+% OMITTED_PARAMETER = "*" .
 %
-% refine later on according to the above definition, for now csym. NOTE! <- empty string not allowed
-keyword([]) --> [].
-keyword([C|Cs]) --> [C],
-		 {code_type(C, csym)}, % formerly csym...
-                 keyword(Cs).
+% The first character determines the alternative.
 
-% only used for quoted string
-anything([]) --> [].
-anything([C|Cs]) --> [C], {\+ member(C, [39])}, % removed 10, only 39 now
-                     anything(Cs).
+parameter(P) -->
+    peek(C),
+    parameter(C, P).
 
+parameter(0'#, P) --> !,
+    "#",
+    (   unsigned(N)
+    ->  { P = ref(N) }
+    ;   constant_name(Name), { P = const_entity(Name) }
+    ).
+parameter(0'@, P) --> !,
+    "@",
+    (   unsigned(N)
+    ->  { P = value_ref(N) }
+    ;   constant_name(Name), { P = const_value(Name) }
+    ).
+parameter(0'', string(S)) --> !, string_literal(S).
+parameter(0'", binary(B)) --> !, binary(B).
+parameter(0'., enum(E))   --> !, enumeration(E).
+parameter(0'$, unset)     --> !, "$".
+parameter(0'*, derived)   --> !, "*".
+parameter(0'(, list(Ps))  --> !,
+    "(", ws, opt_parameters(Ps), ws, expect(")").
+parameter(C, P) -->
+    { number_start(C) }, !,
+    number(P).
+parameter(C, typed(Name, P)) -->
+    { keyword_start(C) }, !,
+    keyword(Name), ws, expect("("), ws,
+    parameter(P), ws, expect(")").
+
+
+                 /*******************************
+                 *            TOKENS            *
+                 *******************************/
+
+%   Whitespace and comments are allowed between tokens.
+
+ws --> [C], { code_type(C, space) }, !, ws.
+ws --> "/*", !, comment_rest, ws.
+ws --> [].
+
+comment_rest --> "*/", !.
+comment_rest --> [_], comment_rest.
+
+peek(C), [C] --> [C].
+
+%   KEYWORD = USER_DEFINED_KEYWORD | STANDARD_KEYWORD .
+%   STANDARD_KEYWORD     = UPPER { UPPER | DIGIT } .
+%   USER_DEFINED_KEYWORD = "!" UPPER { UPPER | DIGIT } .
+%   (UPPER includes "_"; lower case letters are accepted for robustness)
+
+keyword(Name) -->
+    (   "!"
+    ->  { Codes = [0'!|Codes1] }
+    ;   { Codes = Codes1 }
+    ),
+    [C], { keyword_start(C) },
+    name_chars(Cs),
+    { Codes1 = [C|Cs],
+      atom_codes(Name, Codes) }.
+
+keyword_start(C) :- code_type(C, csymf).
+number_start(C)  :- ( code_type(C, digit) -> true ; C == 0'- ; C == 0'+ ).
+
+name_chars([C|Cs]) --> [C], { code_type(C, csym) }, !, name_chars(Cs).
+name_chars([])     --> [].
+
+constant_name(Name) -->
+    [C], { keyword_start(C) },
+    name_chars(Cs),
+    { atom_codes(Name, [C|Cs]) }.
+
+unsigned(N) -->
+    digit(D), digits(Ds),
+    { number_codes(N, [D|Ds]) }.
+
+%   INTEGER = [ SIGN ] DIGIT { DIGIT } .
+%   REAL    = [ SIGN ] DIGIT { DIGIT } "." { DIGIT } [ "E" [ SIGN ] DIGIT { DIGIT } ] .
+%
+%   Note that "1." and "0.E0" are valid reals, which Prolog's number syntax
+%   does not accept, hence the "0" padding.
+
+number(P) -->
+    sign(S), digit(D), digits(Ds),
+    (   "."
+    ->  digits(Fs), exponent(Es),
+        { ( Fs == [] -> Frac = "0" ; Frac = Fs ),
+          append([S, [D|Ds], ".", Frac, Es], Codes),
+          number_codes(F, Codes),
+          P = real(F) }
+    ;   { append(S, [D|Ds], Codes),
+          number_codes(I, Codes),
+          P = integer(I) }
+    ).
+
+sign("-") --> "-", !.
+sign([])  --> "+", !.
+sign([])  --> [].
+
+exponent([0'E|Es]) -->
+    ( "E" ; "e" ), !,
+    sign(S), digit(D), digits(Ds),
+    { append(S, [D|Ds], Es) }.
+exponent([]) --> [].
+
+%   ENUMERATION = "." UPPER { UPPER | DIGIT } "." .
+
+enumeration(E) -->
+    ".", [C], { keyword_start(C) }, name_chars(Cs), expect("."),
+    { atom_codes(E, [C|Cs]) }.
+
+%   BINARY = """" ( "0" | "1" | "2" | "3" ) { HEX } """" .
+
+binary(B) -->
+    "\"", hex_digits(Hs), expect("\""),
+    { atom_codes(B, Hs) }.
+
+hex_digits([H|Hs]) --> [H], { code_type(H, xdigit(_)) }, !, hex_digits(Hs).
+hex_digits([])     --> [].
+
+%   STRING = "'" { SPECIAL | DIGIT | SPACE | LOWER | UPPER | HIGH_CODEPOINT
+%                | APOSTROPHE APOSTROPHE | REVERSE_SOLIDUS REVERSE_SOLIDUS
+%                | CONTROL_DIRECTIVE } "'" .
+%
+%   '' is an escaped apostrophe; line breaks inside a string are not part
+%   of its value (writers wrap long strings).
+
+string_literal(S) -->
+    "'", string_body(Cs),
+    { decode_string(Cs, Ds),
+      atom_codes(S, Ds) }.
+
+string_body([0''|Cs]) --> "''", !, string_body(Cs).
+string_body([])       --> "'", !.
+string_body(Cs)       --> [C], { C == 0'\n ; C == 0'\r }, !, string_body(Cs).
+string_body([C|Cs])   --> [C], string_body(Cs).
+
+%!  decode_string(+Raw, -Decoded) is det.
+%
+%   Decode the control directives of clause 6.4.3: \\ \X\hh \X2\..\X0\
+%   \X4\..\X0\ and \S\c. Page directives (\P?\) are dropped and \S\ is then
+%   interpreted as ISO 8859-1. Malformed directives are kept verbatim.
+
+decode_string([], []).
+decode_string([0'\\, 0'\\|T], [0'\\|R]) :- !,
+    decode_string(T, R).
+decode_string([0'\\, 0'X, 0'\\, H1, H2|T], [C|R]) :-
+    hex_value([H1, H2], C), !,
+    decode_string(T, R).
+decode_string([0'\\, 0'X, 0'2, 0'\\|T], R) :-
+    x_run(4, T, R, R1, T1), !,
+    decode_string(T1, R1).
+decode_string([0'\\, 0'X, 0'4, 0'\\|T], R) :-
+    x_run(8, T, R, R1, T1), !,
+    decode_string(T1, R1).
+decode_string([0'\\, 0'S, 0'\\, C0|T], [C|R]) :- !,
+    C is C0 + 128,
+    decode_string(T, R).
+decode_string([0'\\, 0'P, _, 0'\\|T], R) :- !,
+    decode_string(T, R).
+decode_string([C|T], [C|R]) :-
+    decode_string(T, R).
+
+% x_run(+DigitsPerChar, +Codes, -Out, -OutTail, -Rest)
+x_run(_, [0'\\, 0'X, 0'0, 0'\\|T], R, R, T) :- !.
+x_run(N, Codes, [C|R], R1, T) :-
+    length(Hex, N),
+    append(Hex, Codes1, Codes),
+    hex_value(Hex, C),
+    x_run(N, Codes1, R, R1, T).
+
+hex_value(Hex, Value) :-
+    foldl([H, V0, V]>>(code_type(H, xdigit(W)), V is V0*16 + W), Hex, 0, Value).
+
+
+                 /*******************************
+                 *        ERROR REPORTING       *
+                 *******************************/
+
+expect(Literal) -->
+    (   Literal
+    ->  []
+    ;   { atom_codes(Expected, Literal) },
+        syntax_err(Expected)
+    ).
+
+syntax_err(Expected) -->
+    (   lazy_list_location(Loc0)
+    ->  { Loc = Loc0 }
+    ;   { Loc = _ }
+    ),
+    lookahead(60, Near),
+    { throw(error(syntax_error(step(Expected, Near)), Loc)) }.
+
+lookahead(N, Text, S, S) :-
+    take_codes(N, S, Cs),
+    atom_codes(Text, Cs).
+
+take_codes(0, _, []) :- !.
+take_codes(N, [C|L], [C|Cs]) :- !,
+    N1 is N - 1,
+    take_codes(N1, L, Cs).
+take_codes(_, _, []).
+
+:- multifile prolog:error_message//1.
+
+prolog:error_message(syntax_error(step(Expected, Near))) -->
+    [ 'STEP syntax error: expected ~w near "~w"'-[Expected, Near] ].
+
+
+                 /*******************************
+                 *             GRAPH            *
+                 *******************************/
+
+%!  entities_graph(+Entities, -Graph) is det.
+%
+%   One node per entity instance; one edge per entity reference (#N) found
+%   in its attributes. References to undefined instances get a node with
+%   label '$undefined' so that the graph stays well formed.
+
+entities_graph(Entities, graph(Nodes, Edges)) :-
+    maplist(entity_node, Entities, Nodes0),
+    foldl(entity_edges, Entities, Edges, []),
+    dangling_nodes(Nodes0, Edges, Dangling),
+    append(Nodes0, Dangling, Nodes).
+
+entity_node(entity(Id, Name, _), node(Id, Name)).
+entity_node(entity(Id, Records), node(Id, Label)) :-
+    maplist([entity(N, _), N]>>true, Records, Names),
+    atomic_list_concat(Names, '+', Label).
+
+entity_edges(entity(Id, Name, Params), E0, E) :-
+    record_edges(Id, entity(Name, Params), E0, E).
+entity_edges(entity(Id, Records), E0, E) :-
+    foldl(record_edges(Id), Records, E0, E).
+
+record_edges(Id, entity(Name, Params), E0, E) :-
+    attribute_edges(Params, 1, Id, Name, E0, E).
+
+attribute_edges([], _, _, _, E, E).
+attribute_edges([P|Ps], I, Id, Name, E0, E) :-
+    param_refs(P, Refs, []),
+    foldl([To, [edge(Id, To, Name-I)|T], T]>>true, Refs, E0, E1),
+    I1 is I + 1,
+    attribute_edges(Ps, I1, Id, Name, E1, E).
+
+param_refs(ref(N), [N|T], T) :- !.
+param_refs(list(Ps), R, T) :- !, foldl(param_refs, Ps, R, T).
+param_refs(typed(_, P), R, T) :- !, param_refs(P, R, T).
+param_refs(_, T, T).
+
+dangling_nodes(Nodes, Edges, Dangling) :-
+    maplist([node(Id, _), Id]>>true, Nodes, Ids),
+    list_to_ord_set(Ids, Defined),
+    maplist([edge(_, To, _), To]>>true, Edges, Targets0),
+    list_to_ord_set(Targets0, Targets),
+    ord_subtract(Targets, Defined, Missing),
+    maplist([Id, node(Id, '$undefined')]>>true, Missing, Dangling),
+    (   Missing == []
+    ->  true
+    ;   length(Missing, N),
+        print_message(warning, format('~D referenced entity instances are undefined', [N]))
+    ).
+
+
+                 /*******************************
+                 *            OUTPUT            *
+                 *******************************/
+
+%!  write_graph_csv(+Graph, +File) is det.
+%
+%   Two columns, source and target, no header: the format read by
+%   graph_similarity.py.
+
+write_graph_csv(graph(_, Edges), File) :-
+    maplist([edge(F, T, _), row(F, T)]>>true, Edges, Rows),
+    csv_write_file(File, Rows).
+
+%!  graph_to_json(+Graph, -JSON) is det.
+%
+%   Cytoscape.js elements format.
+
+graph_to_json(graph(Nodes, Edges), _{nodes: NodesJ, edges: EdgesJ}) :-
+    maplist(node_json, Nodes, NodesJ),
+    foldl(edge_json, Edges, EdgesJ, 1, _).
+
+node_json(node(Id, Label), _{data: _{id: IdS, label: Label}}) :-
+    format(atom(IdS), '~w', [Id]).
+
+edge_json(edge(F, T, Record-Attr), _{data: _{id: Id, source: FS, target: TS,
+                                             record: Record, attribute: Attr}},
+          N0, N) :-
+    N is N0 + 1,
+    format(atom(Id), 'e~w', [N0]),
+    format(atom(FS), '~w', [F]),
+    format(atom(TS), '~w', [T]).
+
+write_graph_json(Graph, File) :-
+    graph_to_json(Graph, JSON),
+    setup_call_cleanup(
+        open(File, write, Out, [encoding(utf8)]),
+        json_write_dict(Out, JSON, [width(0)]),
+        close(Out)).
+
+%!  convert_file(+StepFile, +OutFile) is det.
+%
+%   Write the graph of StepFile as JSON if OutFile ends in .json, else as
+%   a two column CSV edge list.
+
+convert_file(StepFile, OutFile) :-
+    step_graph(StepFile, Graph),
+    (   file_name_extension(_, json, OutFile)
+    ->  write_graph_json(Graph, OutFile)
+    ;   write_graph_csv(Graph, OutFile)
+    ).
+
+%!  convert_directory(+StepDir, +OutDir) is det.
+%
+%   Convert every *.stp / *.step file in StepDir to OutDir/<base>.graph.
+%   Files that fail to parse are reported and skipped.
+
+convert_directory(StepDir, OutDir) :-
+    make_directory_path(OutDir),
+    directory_files(StepDir, Files0),
+    msort(Files0, Files),
+    forall(( member(File, Files),
+             file_name_extension(Base, Ext, File),
+             downcase_atom(Ext, LExt),
+             memberchk(LExt, [stp, step]) ),
+           ( directory_file_path(StepDir, File, In),
+             file_name_extension(Base, graph, OutFile),
+             directory_file_path(OutDir, OutFile, Out),
+             catch(( convert_file(In, Out),
+                     print_message(informational, format('~w -> ~w', [In, Out])) ),
+                   E,
+                   print_message(error, E)) )).
+
+%!  cli(+Argv) is det.
+%
+%   Command line usage (via step2graph_cli.pl):
+%
+%     swipl step2graph_cli.pl FILE.step [OUT.csv|OUT.json]
+%     swipl step2graph_cli.pl STEP_DIR OUT_DIR
+%
+%   Without OUT the CSV edge list is written to standard output.
+
+cli([In, Out]) :-
+    exists_directory(In), !,
+    convert_directory(In, Out).
+cli([In, Out]) :- !,
+    convert_file(In, Out).
+cli([In]) :- !,
+    step_graph(In, graph(_, Edges)),
+    forall(member(edge(F, T, _), Edges), format('~w,~w~n', [F, T])).
+cli(_) :-
+    format(user_error,
+           'Usage: swipl step2graph_cli.pl FILE.step [OUT.csv|OUT.json]~n~w~n',
+           ['       swipl step2graph_cli.pl STEP_DIR OUT_DIR']),
+    halt(1).
