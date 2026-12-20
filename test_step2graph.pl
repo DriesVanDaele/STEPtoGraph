@@ -50,3 +50,67 @@ test(syntax_error, error(syntax_error(step(')', _)))) :-
     step_codes(T, _).
 
 :- end_tests(step2graph).
+
+:- use_module(step_classes).
+
+%   A vertex, a camera and a styled item, all using geometry:
+%   #3 is used by the vertex (topology), #5 by the camera (views),
+%   #6 by both; #8 is only referenced by the STYLED_ITEM.
+classes_sample(Es) :-
+    data("#1=VERTEX_POINT('',#3);
+#2=CAMERA_MODEL_D3('',#5,#9);
+#3=CARTESIAN_POINT('',(0.,0.,0.));
+#4=VERTEX_POINT('',#6);
+#5=AXIS2_PLACEMENT_3D('',#6,$,$);
+#6=CARTESIAN_POINT('',(1.,0.,0.));
+#7=STYLED_ITEM('',(#10),#1);
+#8=LINE('',#3,$);
+#11=STYLED_ITEM('',(#10),#8);
+#9=VIEW_VOLUME(.PARALLEL.,#3,1.,1.,.F.,1.,.F.,.T.,$);
+#10=PRESENTATION_STYLE_ASSIGNMENT(());
+#12=(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT(.MILLI.,.METRE.));
+#13=FOO_BAR();", T),
+    step_codes(T, step(_, Es)).
+
+ctx(Es, Id, Ctx) :-
+    entity_contexts(Es, A),
+    get_assoc(Id, A, Ctx).
+
+:- begin_tests(step_classes).
+
+test(complex_union, Cs == [units]) :-
+    classes_sample(Es), member(E, Es), arg(1, E, 12), !,
+    instance_classes(E, Cs).
+
+test(unknown_type, Cs == [unclassified]) :-
+    classes_sample(Es), member(E, Es), arg(1, E, 13), !,
+    instance_classes(E, Cs).
+
+test(context_from_vertex_camera_and_view_volume, [C3, C5, C6] == [[topology, views], [views], [topology, views]]) :-
+    classes_sample(Es),
+    ctx(Es, 3, C3), ctx(Es, 5, C5), ctx(Es, 6, C6).
+
+test(styled_item_does_not_pass_context, C8 == [curve_geometry]) :-
+    classes_sample(Es),
+    ctx(Es, 8, C8).
+
+test(drop_presentation, D == [7, 10, 11]) :-
+    classes_sample(Es),
+    dropped_ids(Es, [drop([presentation])], D).
+
+test(drop_views_keeps_shared_geometry, D == [2, 5, 9]) :-
+    classes_sample(Es),
+    dropped_ids(Es, [drop([views])], D).
+
+test(keep, D == [2, 5, 7, 9, 10, 11, 12, 13]) :-
+    classes_sample(Es),
+    dropped_ids(Es, [keep([topology, positioning, curve_geometry])], D).
+
+test(filtered_graph_has_no_dangling_nodes, Undefined == []) :-
+    classes_sample(Es),
+    entities_graph(Es, [drop([presentation, views])], graph(Nodes, Edges)),
+    include([node(_, L)]>>(L == '$undefined'), Nodes, Undefined0),
+    findall(T, ( member(edge(_, T, _), Edges), \+ memberchk(node(T, _), Nodes) ), Missing),
+    append(Undefined0, Missing, Undefined).
+
+:- end_tests(step_classes).

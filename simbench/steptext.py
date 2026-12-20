@@ -100,40 +100,19 @@ def translate(step, offset):
     return StepText(step.header, out, step.trailer)
 
 
-#   Visual presentation (colours, styles, layers): exporters differ in whether
-#   and how they write it, but it does not change the shape.
-PRESENTATION = {
-    "STYLED_ITEM", "OVER_RIDING_STYLED_ITEM", "PRESENTATION_STYLE_ASSIGNMENT",
-    "SURFACE_STYLE_USAGE", "SURFACE_SIDE_STYLE", "SURFACE_STYLE_FILL_AREA",
-    "FILL_AREA_STYLE", "FILL_AREA_STYLE_COLOUR", "COLOUR_RGB",
-    "DRAUGHTING_PRE_DEFINED_COLOUR", "SURFACE_STYLE_TRANSPARENT",
-    "SURFACE_STYLE_RENDERING", "SURFACE_STYLE_RENDERING_WITH_PROPERTIES",
-    "CURVE_STYLE", "DRAUGHTING_PRE_DEFINED_CURVE_FONT", "PRESENTATION_LAYER_ASSIGNMENT",
-    "INVISIBILITY", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION",
-    "DRAUGHTING_MODEL", "MECHANICAL_DESIGN_AND_DRAUGHTING_RELATIONSHIP",
-}
+def remove_instances(step, ids):
+    """Remove the instances with these ids; references to them become $.
 
-
-def strip_presentation(step):
-    """Remove presentation entities and anything that references them.
-
-    Returns None if nothing would be removed, or if the cascade would reach a
-    non-presentation entity (then the shape might change).
+    Simulates an export that leaves a class of entities out: the ids come
+    from the class filter (step2graph_cli.pl --dropped=CLASS). A kept
+    instance that pointed at a removed one keeps the attribute, now unset.
     """
-    referrers = {}
-    for i in step.instances:
-        for r in i.refs:
-            referrers.setdefault(r, []).append(i.id)
-    types = {i.id: i.type for i in step.instances}
-    doomed = {i.id for i in step.instances if i.type in PRESENTATION}
-    todo = list(doomed)
-    while todo:
-        for r in referrers.get(todo.pop(), []):
-            if r not in doomed:
-                if types[r] not in PRESENTATION:
-                    return None
-                doomed.add(r)
-                todo.append(r)
-    if not doomed:
-        return None
-    return StepText(step.header, [i for i in step.instances if i.id not in doomed], step.trailer)
+    ids = set(ids)
+
+    def unset(t):
+        tok = t.group()
+        return "$" if tok[0] == "#" and int(tok[1:]) in ids else tok
+
+    out = [Instance(i.id, TOKEN.sub(unset, i.body), i.type, [r for r in i.refs if r not in ids])
+           for i in step.instances if i.id not in ids]
+    return StepText(step.header, out, step.trailer)

@@ -9,8 +9,10 @@ class,
     ...
 
 Each STEP file is converted once by the Prolog parser
-(`swipl step2graph_cli.pl FILE OUT.json`) and the JSON graph is cached in
-CACHE_DIR. Following the paper, a node is an entity instance, its feature is
+(`swipl step2graph_cli.pl [--drop=..] [--keep=..] FILE OUT.json`) and the JSON
+graph is cached in CACHE_DIR. With drop/keep, instances of those entity
+classes are left out (see step_classes.pl / entity_classes.csv); use a
+separate cache directory per filter setting (cache_suffix()). Following the paper, a node is an entity instance, its feature is
 the one-hot encoding of its entity type (complex instances use the joined
 type name, e.g. "A+B"), and every #reference becomes an undirected edge.
 """
@@ -27,6 +29,7 @@ import torch
 
 REPO = Path(__file__).resolve().parent.parent
 CLI = REPO / "step2graph_cli.pl"
+CLASS_TABLE = REPO / "entity_classes.csv"
 STEP_SUFFIXES = {".stp", ".step"}
 
 
@@ -36,6 +39,20 @@ class StepGraph:
     label: int
     types: list          # entity type name per node
     edges: np.ndarray    # (2, E) int64, both directions, no self loops
+
+
+def filter_flags(drop=None, keep=None):
+    """Command line flags for the parser's class filter.
+
+    drop/keep: comma separated class names or lists of them."""
+    def join(c):
+        return c if isinstance(c, str) else ",".join(c)
+    return ([f"--drop={join(drop)}"] if drop else []) + ([f"--keep={join(keep)}"] if keep else [])
+
+
+def cache_suffix(flags):
+    """Directory name suffix identifying a filter setting, e.g. '_drop-presentation'."""
+    return "".join("_" + f.lstrip("-").replace("=", "-").replace(",", "+") for f in flags)
 
 
 def find_step_files(data_dir):
@@ -48,15 +65,21 @@ def find_step_files(data_dir):
     return classes, files
 
 
-def convert(step_file, cache_dir, data_dir):
-    """Convert one STEP file to cached JSON; return the JSON path or None."""
+def convert(step_file, cache_dir, data_dir, flags=()):
+    """Convert one STEP file to cached JSON; return the JSON path or None.
+
+    A cached graph is reused unless the STEP file (or, when filtering, the
+    class table) is newer."""
     rel = Path(step_file).relative_to(data_dir)
     out = Path(cache_dir) / rel.with_suffix(".json")
-    if out.exists() and out.stat().st_mtime >= Path(step_file).stat().st_mtime:
+    newest = Path(step_file).stat().st_mtime
+    if flags:
+        newest = max(newest, CLASS_TABLE.stat().st_mtime)
+    if out.exists() and out.stat().st_mtime >= newest:
         return out
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".tmp.json")
-    res = subprocess.run(["swipl", str(CLI), str(step_file), str(tmp)],
+    res = subprocess.run(["swipl", str(CLI), *flags, str(step_file), str(tmp)],
                          capture_output=True, text=True)
     if res.returncode != 0 or not tmp.exists():
         print(f"  skipped {step_file}: {res.stderr.strip().splitlines()[-1:] or 'parse failed'}")
@@ -79,12 +102,14 @@ def load_graph(json_path, step_path, label):
     return StepGraph(str(step_path), label, types, edges)
 
 
-def load_dataset(data_dir, cache_dir, max_nodes=None, workers=os.cpu_count()):
-    """Parse (or load from cache) every STEP file under data_dir."""
+def load_dataset(data_dir, cache_dir, max_nodes=None, workers=os.cpu_count(), flags=()):
+    """Parse (or load from cache) every STEP file under data_dir.
+
+    flags: parser filter flags from filter_flags()."""
     classes, files = find_step_files(data_dir)
     print(f"{len(files)} STEP files in {len(classes)} classes: {classes}")
     with ThreadPoolExecutor(workers) as pool:
-        jsons = list(pool.map(lambda f: convert(f[0], cache_dir, data_dir), files))
+        jsons = list(pool.map(lambda f: convert(f[0], cache_dir, data_dir, flags), files))
     graphs = []
     for (path, label), js in zip(files, jsons):
         if js is None:
@@ -108,7 +133,7 @@ class TypeVocabulary:
         return len(self.index) + 1
 
     def encode(self, types):
-        return torch.tensor([self.index.get(t, 0) for t in types])
+        return torch.tensor([self.index.get(t, 0) for t in types], dtype=torch.long)
 
 
 def collate(graphs, vocab):

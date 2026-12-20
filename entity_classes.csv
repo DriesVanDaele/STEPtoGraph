@@ -1,0 +1,360 @@
+entity,classes,source,propagates
+CARTESIAN_POINT,positioning,Part 42 geometry,yes
+DIRECTION,positioning,Part 42 geometry,yes
+VECTOR,positioning,Part 42 geometry,yes
+AXIS1_PLACEMENT,positioning,Part 42 geometry,yes
+AXIS2_PLACEMENT_2D,positioning,Part 42 geometry,yes
+AXIS2_PLACEMENT_3D,positioning,Part 42 geometry,yes
+PLACEMENT,positioning,Part 42 geometry,yes
+POINT,positioning,Part 42 geometry,yes
+POINT_ON_CURVE,positioning,Part 42 geometry,yes
+POINT_ON_SURFACE,positioning,Part 42 geometry,yes
+CARTESIAN_TRANSFORMATION_OPERATOR,positioning,Part 42 geometry,yes
+CARTESIAN_TRANSFORMATION_OPERATOR_2D,positioning,Part 42 geometry,yes
+CARTESIAN_TRANSFORMATION_OPERATOR_3D,positioning,Part 42 geometry,yes
+CURVE,curve_geometry,Part 42 geometry,yes
+BOUNDED_CURVE,curve_geometry,Part 42 geometry,yes
+CONIC,curve_geometry,Part 42 geometry,yes
+LINE,curve_geometry,Part 42 geometry,yes
+CIRCLE,curve_geometry,Part 42 geometry,yes
+ELLIPSE,curve_geometry,Part 42 geometry,yes
+PARABOLA,curve_geometry,Part 42 geometry,yes
+HYPERBOLA,curve_geometry,Part 42 geometry,yes
+POLYLINE,curve_geometry,Part 42 geometry,yes
+B_SPLINE_CURVE,curve_geometry,Part 42 geometry,yes
+B_SPLINE_CURVE_WITH_KNOTS,curve_geometry,Part 42 geometry,yes
+BEZIER_CURVE,curve_geometry,Part 42 geometry,yes
+UNIFORM_CURVE,curve_geometry,Part 42 geometry,yes
+QUASI_UNIFORM_CURVE,curve_geometry,Part 42 geometry,yes
+RATIONAL_B_SPLINE_CURVE,curve_geometry,Part 42 geometry,yes
+TRIMMED_CURVE,curve_geometry,Part 42 geometry,yes
+COMPOSITE_CURVE,curve_geometry,Part 42 geometry,yes
+COMPOSITE_CURVE_SEGMENT,curve_geometry,Part 42 geometry,yes
+COMPOSITE_CURVE_ON_SURFACE,curve_geometry,Part 42 geometry,yes
+OFFSET_CURVE_2D,curve_geometry,Part 42 geometry,yes
+OFFSET_CURVE_3D,curve_geometry,Part 42 geometry,yes
+SURFACE_CURVE,curve_geometry,Part 42 geometry,yes
+SEAM_CURVE,curve_geometry,Part 42 geometry,yes
+INTERSECTION_CURVE,curve_geometry,Part 42 geometry,yes
+PCURVE,curve_geometry,Part 42 geometry,yes
+CURVE_REPLICA,curve_geometry,Part 42 geometry,yes
+DEFINITIONAL_REPRESENTATION,curve_geometry|representation,Part 42 geometry,yes
+SURFACE,surface_geometry,Part 42 geometry,yes
+ELEMENTARY_SURFACE,surface_geometry,Part 42 geometry,yes
+BOUNDED_SURFACE,surface_geometry,Part 42 geometry,yes
+PLANE,surface_geometry,Part 42 geometry,yes
+CYLINDRICAL_SURFACE,surface_geometry,Part 42 geometry,yes
+CONICAL_SURFACE,surface_geometry,Part 42 geometry,yes
+SPHERICAL_SURFACE,surface_geometry,Part 42 geometry,yes
+TOROIDAL_SURFACE,surface_geometry,Part 42 geometry,yes
+DEGENERATE_TOROIDAL_SURFACE,surface_geometry,Part 42 geometry,yes
+B_SPLINE_SURFACE,surface_geometry,Part 42 geometry,yes
+B_SPLINE_SURFACE_WITH_KNOTS,surface_geometry,Part 42 geometry,yes
+BEZIER_SURFACE,surface_geometry,Part 42 geometry,yes
+UNIFORM_SURFACE,surface_geometry,Part 42 geometry,yes
+QUASI_UNIFORM_SURFACE,surface_geometry,Part 42 geometry,yes
+RATIONAL_B_SPLINE_SURFACE,surface_geometry,Part 42 geometry,yes
+SWEPT_SURFACE,surface_geometry,Part 42 geometry,yes
+SURFACE_OF_LINEAR_EXTRUSION,surface_geometry,Part 42 geometry,yes
+SURFACE_OF_REVOLUTION,surface_geometry,Part 42 geometry,yes
+OFFSET_SURFACE,surface_geometry,Part 42 geometry,yes
+RECTANGULAR_TRIMMED_SURFACE,surface_geometry,Part 42 geometry,yes
+CURVE_BOUNDED_SURFACE,surface_geometry,Part 42 geometry,yes
+RECTANGULAR_COMPOSITE_SURFACE,surface_geometry,Part 42 geometry,yes
+SURFACE_REPLICA,surface_geometry,Part 42 geometry,yes
+VERTEX,topology,Part 42 topology,yes
+VERTEX_POINT,topology,Part 42 topology,yes
+EDGE,topology,Part 42 topology,yes
+EDGE_CURVE,topology,Part 42 topology,yes
+ORIENTED_EDGE,topology,Part 42 topology,yes
+SUBEDGE,topology,Part 42 topology,yes
+PATH,topology,Part 42 topology,yes
+OPEN_PATH,topology,Part 42 topology,yes
+ORIENTED_PATH,topology,Part 42 topology,yes
+LOOP,topology,Part 42 topology,yes
+EDGE_LOOP,topology,Part 42 topology,yes
+VERTEX_LOOP,topology,Part 42 topology,yes
+POLY_LOOP,topology,Part 42 topology,yes
+FACE,topology,Part 42 topology,yes
+FACE_BOUND,topology,Part 42 topology,yes
+FACE_OUTER_BOUND,topology,Part 42 topology,yes
+ADVANCED_FACE,topology,Part 42 topology,yes
+FACE_SURFACE,topology,Part 42 topology,yes
+ORIENTED_FACE,topology,Part 42 topology,yes
+SUBFACE,topology,Part 42 topology,yes
+CONNECTED_FACE_SET,topology,Part 42 topology,yes
+CONNECTED_EDGE_SET,topology,Part 42 topology,yes
+OPEN_SHELL,topology,Part 42 topology,yes
+CLOSED_SHELL,topology,Part 42 topology,yes
+ORIENTED_OPEN_SHELL,topology,Part 42 topology,yes
+ORIENTED_CLOSED_SHELL,topology,Part 42 topology,yes
+VERTEX_SHELL,topology,Part 42 topology,yes
+WIRE_SHELL,topology,Part 42 topology,yes
+SOLID_MODEL,topology,Part 42 geometric model,yes
+MANIFOLD_SOLID_BREP,topology,Part 42 geometric model,yes
+BREP_WITH_VOIDS,topology,Part 42 geometric model,yes
+FACETED_BREP,topology,Part 42 geometric model,yes
+SHELL_BASED_SURFACE_MODEL,topology,Part 42 geometric model,yes
+SHELL_BASED_WIREFRAME_MODEL,topology,Part 42 geometric model,yes
+EDGE_BASED_WIREFRAME_MODEL,topology,Part 42 geometric model,yes
+GEOMETRIC_SET,topology,Part 42 geometric model,yes
+GEOMETRIC_CURVE_SET,topology,Part 42 geometric model,yes
+SWEPT_AREA_SOLID,topology,Part 42 geometric model,yes
+EXTRUDED_AREA_SOLID,topology,Part 42 geometric model,yes
+REVOLVED_AREA_SOLID,topology,Part 42 geometric model,yes
+BOOLEAN_RESULT,topology,Part 42 geometric model,yes
+CSG_SOLID,topology,Part 42 geometric model,yes
+TESSELLATED_ITEM,tessellation,Part 42 tessellated geometry,yes
+TESSELLATED_SHELL,tessellation,Part 42 tessellated geometry,yes
+TESSELLATED_SOLID,tessellation,Part 42 tessellated geometry,yes
+TESSELLATED_FACE,tessellation,Part 42 tessellated geometry,yes
+TRIANGULATED_FACE,tessellation,Part 42 tessellated geometry,yes
+COMPLEX_TRIANGULATED_FACE,tessellation,Part 42 tessellated geometry,yes
+TRIANGULATED_SURFACE_SET,tessellation,Part 42 tessellated geometry,yes
+COMPLEX_TRIANGULATED_SURFACE_SET,tessellation,Part 42 tessellated geometry,yes
+TESSELLATED_CURVE_SET,tessellation,Part 42 tessellated geometry,yes
+TESSELLATED_GEOMETRIC_SET,tessellation,Part 42 tessellated geometry,yes
+COORDINATES_LIST,tessellation,Part 42 tessellated geometry,yes
+TESSELLATED_SHAPE_REPRESENTATION,tessellation|representation,AIC (application interpreted construct),yes
+REPRESENTATION,representation,Part 43 representation,yes
+REPRESENTATION_CONTEXT,representation,Part 43 representation,yes
+GEOMETRIC_REPRESENTATION_CONTEXT,representation,Part 42 geometry,yes
+PARAMETRIC_REPRESENTATION_CONTEXT,representation,Part 42 geometry,yes
+REPRESENTATION_MAP,representation,Part 43 representation,yes
+MAPPED_ITEM,representation,Part 43 representation,yes
+REPRESENTATION_RELATIONSHIP,representation,Part 43 representation,yes
+SHAPE_REPRESENTATION,representation,Part 41 product property representation,yes
+SHAPE_REPRESENTATION_RELATIONSHIP,representation,Part 41 product property representation,yes
+ADVANCED_BREP_SHAPE_REPRESENTATION,representation,AIC (application interpreted construct),yes
+FACETED_BREP_SHAPE_REPRESENTATION,representation,AIC (application interpreted construct),yes
+MANIFOLD_SURFACE_SHAPE_REPRESENTATION,representation,AIC (application interpreted construct),yes
+GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION,representation,AIC (application interpreted construct),yes
+GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION,representation,AIC (application interpreted construct),yes
+EDGE_BASED_WIREFRAME_SHAPE_REPRESENTATION,representation,AIC (application interpreted construct),yes
+CONSTRUCTIVE_GEOMETRY_REPRESENTATION,representation,AP242,yes
+CONSTRUCTIVE_GEOMETRY_REPRESENTATION_RELATIONSHIP,representation,AP242,yes
+SHAPE_DEFINITION_REPRESENTATION,product|representation,Part 41 product property representation,yes
+PRODUCT_DEFINITION_SHAPE,product|representation,Part 41 product property definition,yes
+PRODUCT,product,Part 41 product definition,yes
+PRODUCT_DEFINITION,product,Part 41 product definition,yes
+PRODUCT_DEFINITION_FORMATION,product,Part 41 product definition,yes
+PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE,product,Part 41 product definition,yes
+PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS,product|admin,Part 41 product definition,yes
+PRODUCT_DEFINITION_RELATIONSHIP,product,Part 41 product definition,yes
+PRODUCT_CATEGORY,product,Part 41 product definition,yes
+PRODUCT_RELATED_PRODUCT_CATEGORY,product,Part 41 product definition,yes
+PRODUCT_CATEGORY_RELATIONSHIP,product,Part 41 product definition,yes
+PRODUCT_CONTEXT,product,Part 41 application context,yes
+PRODUCT_DEFINITION_CONTEXT,product,Part 41 application context,yes
+MECHANICAL_CONTEXT,product,Part 41 application context,yes
+DESIGN_CONTEXT,product,Part 41 application context,yes
+APPLICATION_CONTEXT,product,Part 41 application context,yes
+APPLICATION_PROTOCOL_DEFINITION,product,Part 41 application context,yes
+PRODUCT_DEFINITION_USAGE,product|assembly,Part 44 product structure,yes
+ASSEMBLY_COMPONENT_USAGE,product|assembly,Part 44 product structure,yes
+NEXT_ASSEMBLY_USAGE_OCCURRENCE,product|assembly,Part 44 product structure,yes
+QUANTIFIED_ASSEMBLY_COMPONENT_USAGE,product|assembly,Part 44 product structure,yes
+SPECIFIED_HIGHER_USAGE_OCCURRENCE,product|assembly,Part 44 product structure,yes
+PROMISSORY_USAGE_OCCURRENCE,product|assembly,Part 44 product structure,yes
+CONTEXT_DEPENDENT_SHAPE_REPRESENTATION,assembly|representation,Part 41 product property representation,yes
+ITEM_DEFINED_TRANSFORMATION,assembly|representation,Part 43 representation,yes
+REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION,assembly|representation,Part 43 representation,yes
+NAMED_UNIT,units,Part 41 measure,yes
+SI_UNIT,units,Part 41 measure,yes
+LENGTH_UNIT,units,Part 41 measure,yes
+MASS_UNIT,units,Part 41 measure,yes
+TIME_UNIT,units,Part 41 measure,yes
+PLANE_ANGLE_UNIT,units,Part 41 measure,yes
+SOLID_ANGLE_UNIT,units,Part 41 measure,yes
+AREA_UNIT,units,Part 41 measure,yes
+VOLUME_UNIT,units,Part 41 measure,yes
+RATIO_UNIT,units,Part 41 measure,yes
+THERMODYNAMIC_TEMPERATURE_UNIT,units,Part 41 measure,yes
+CONVERSION_BASED_UNIT,units,Part 41 measure,yes
+CONTEXT_DEPENDENT_UNIT,units,Part 41 measure,yes
+DERIVED_UNIT,units,Part 41 measure,yes
+DERIVED_UNIT_ELEMENT,units,Part 41 measure,yes
+DIMENSIONAL_EXPONENTS,units,Part 41 measure,yes
+MEASURE_WITH_UNIT,units,Part 41 measure,yes
+LENGTH_MEASURE_WITH_UNIT,units,Part 41 measure,yes
+PLANE_ANGLE_MEASURE_WITH_UNIT,units,Part 41 measure,yes
+SOLID_ANGLE_MEASURE_WITH_UNIT,units,Part 41 measure,yes
+MASS_MEASURE_WITH_UNIT,units,Part 41 measure,yes
+AREA_MEASURE_WITH_UNIT,units,Part 41 measure,yes
+VOLUME_MEASURE_WITH_UNIT,units,Part 41 measure,yes
+RATIO_MEASURE_WITH_UNIT,units,Part 41 measure,yes
+UNCERTAINTY_MEASURE_WITH_UNIT,units,Part 43 representation,yes
+GLOBAL_UNIT_ASSIGNED_CONTEXT,units|representation,Part 43 representation,yes
+GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT,units|representation,Part 43 representation,yes
+STYLED_ITEM,presentation,Part 46 visual presentation,no
+OVER_RIDING_STYLED_ITEM,presentation,Part 46 visual presentation,no
+CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM,presentation,Part 46 visual presentation,no
+PRESENTATION_LAYER_ASSIGNMENT,presentation,Part 46 visual presentation,no
+INVISIBILITY,presentation,Part 46 visual presentation,no
+PRESENTATION_STYLE_ASSIGNMENT,presentation,Part 46 visual presentation,yes
+PRESENTATION_STYLE_BY_CONTEXT,presentation,Part 46 visual presentation,yes
+SURFACE_STYLE_USAGE,presentation,Part 46 visual presentation,yes
+SURFACE_SIDE_STYLE,presentation,Part 46 visual presentation,yes
+SURFACE_STYLE_FILL_AREA,presentation,Part 46 visual presentation,yes
+SURFACE_STYLE_BOUNDARY,presentation,Part 46 visual presentation,yes
+SURFACE_STYLE_CONTROL_GRID,presentation,Part 46 visual presentation,yes
+SURFACE_STYLE_SEGMENTATION_CURVE,presentation,Part 46 visual presentation,yes
+SURFACE_STYLE_SILHOUETTE,presentation,Part 46 visual presentation,yes
+SURFACE_STYLE_PARAMETER_LINE,presentation,Part 46 visual presentation,yes
+SURFACE_STYLE_TRANSPARENT,presentation,Part 46 visual presentation,yes
+SURFACE_STYLE_RENDERING,presentation,Part 46 visual presentation,yes
+SURFACE_STYLE_RENDERING_WITH_PROPERTIES,presentation,Part 46 visual presentation,yes
+SURFACE_STYLE_REFLECTANCE_AMBIENT,presentation,Part 46 visual presentation,yes
+SURFACE_STYLE_REFLECTANCE_AMBIENT_DIFFUSE,presentation,Part 46 visual presentation,yes
+SURFACE_STYLE_REFLECTANCE_AMBIENT_DIFFUSE_SPECULAR,presentation,Part 46 visual presentation,yes
+FILL_AREA_STYLE,presentation,Part 46 visual presentation,yes
+FILL_AREA_STYLE_COLOUR,presentation,Part 46 visual presentation,yes
+COLOUR,presentation,Part 46 visual presentation,yes
+COLOUR_SPECIFICATION,presentation,Part 46 visual presentation,yes
+COLOUR_RGB,presentation,Part 46 visual presentation,yes
+PRE_DEFINED_COLOUR,presentation,Part 46 visual presentation,yes
+DRAUGHTING_PRE_DEFINED_COLOUR,presentation,Part 46 visual presentation,yes
+CURVE_STYLE,presentation,Part 46 visual presentation,yes
+CURVE_STYLE_FONT,presentation,Part 46 visual presentation,yes
+PRE_DEFINED_CURVE_FONT,presentation,Part 46 visual presentation,yes
+DRAUGHTING_PRE_DEFINED_CURVE_FONT,presentation,Part 46 visual presentation,yes
+POINT_STYLE,presentation,Part 46 visual presentation,yes
+PRE_DEFINED_MARKER,presentation,Part 46 visual presentation,yes
+TEXT_STYLE,presentation,Part 46 visual presentation,yes
+TEXT_STYLE_FOR_DEFINED_FONT,presentation,Part 46 visual presentation,yes
+DRAUGHTING_PRE_DEFINED_TEXT_FONT,presentation,Part 46 visual presentation,yes
+PRESENTATION_REPRESENTATION,presentation|representation,Part 46 visual presentation,yes
+MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION,presentation|representation,AP214/AP242,yes
+MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION,presentation|representation,AP214/AP242,yes
+DRAUGHTING_MODEL,views|representation,Part 46 visual presentation,yes
+CAMERA_MODEL,views,Part 46 visual presentation,yes
+CAMERA_MODEL_D3,views,Part 46 visual presentation,yes
+CAMERA_MODEL_D3_WITH_HLHSR,views,Part 46 visual presentation,yes
+CAMERA_USAGE,views,Part 46 visual presentation,yes
+VIEW_VOLUME,views,Part 46 visual presentation,yes
+PLANAR_EXTENT,views,Part 46 visual presentation,yes
+PLANAR_BOX,views,Part 46 visual presentation,yes
+PRESENTATION_AREA,views,Part 46 visual presentation,yes
+PRESENTATION_VIEW,views,Part 46 visual presentation,yes
+MODEL_GEOMETRIC_VIEW,views,AP242,yes
+DEFAULT_MODEL_GEOMETRIC_VIEW,views,AP242,yes
+MECHANICAL_DESIGN_AND_DRAUGHTING_RELATIONSHIP,views|representation,AP242,yes
+PERSON,admin,Part 41 management resources,yes
+ORGANIZATION,admin,Part 41 management resources,yes
+PERSON_AND_ORGANIZATION,admin,Part 41 management resources,yes
+PERSON_AND_ORGANIZATION_ROLE,admin,Part 41 management resources,yes
+ORGANIZATION_ROLE,admin,Part 41 management resources,yes
+ADDRESS,admin,Part 41 management resources,yes
+PERSONAL_ADDRESS,admin,Part 41 management resources,yes
+ORGANIZATIONAL_ADDRESS,admin,Part 41 management resources,yes
+APPROVAL,admin,Part 41 management resources,yes
+APPROVAL_STATUS,admin,Part 41 management resources,yes
+APPROVAL_ROLE,admin,Part 41 management resources,yes
+APPROVAL_DATE_TIME,admin,Part 41 management resources,yes
+APPROVAL_PERSON_ORGANIZATION,admin,Part 41 management resources,yes
+DATE_AND_TIME,admin,Part 41 date and time,yes
+CALENDAR_DATE,admin,Part 41 date and time,yes
+LOCAL_TIME,admin,Part 41 date and time,yes
+COORDINATED_UNIVERSAL_TIME_OFFSET,admin,Part 41 date and time,yes
+DATE_TIME_ROLE,admin,Part 41 management resources,yes
+DATE_ROLE,admin,Part 41 management resources,yes
+SECURITY_CLASSIFICATION,admin,Part 41 management resources,yes
+SECURITY_CLASSIFICATION_LEVEL,admin,Part 41 management resources,yes
+CERTIFICATION,admin,Part 41 management resources,yes
+CERTIFICATION_TYPE,admin,Part 41 management resources,yes
+CONTRACT,admin,Part 41 management resources,yes
+CONTRACT_TYPE,admin,Part 41 management resources,yes
+DOCUMENT,admin,Part 41 document,yes
+DOCUMENT_TYPE,admin,Part 41 document,yes
+DOCUMENT_FILE,admin,Part 41 document,yes
+DOCUMENT_REPRESENTATION_TYPE,admin,Part 41 document,yes
+IDENTIFICATION_ROLE,admin,Part 41 management resources,yes
+ID_ATTRIBUTE,admin,Part 41 basic attribute,yes
+NAME_ATTRIBUTE,admin,Part 41 basic attribute,yes
+DESCRIPTION_ATTRIBUTE,admin,Part 41 basic attribute,yes
+OBJECT_ROLE,admin,Part 41 basic attribute,yes
+ROLE_ASSOCIATION,admin,Part 41 basic attribute,yes
+EXTERNAL_SOURCE,admin,Part 41 external reference,yes
+CLASS,admin,Part 41 group,yes
+CC_DESIGN_APPROVAL,admin,AP203,no
+CC_DESIGN_CERTIFICATION,admin,AP203,no
+CC_DESIGN_CONTRACT,admin,AP203,no
+CC_DESIGN_DATE_AND_TIME_ASSIGNMENT,admin,AP203,no
+CC_DESIGN_PERSON_AND_ORGANIZATION_ASSIGNMENT,admin,AP203,no
+CC_DESIGN_SECURITY_CLASSIFICATION,admin,AP203,no
+CC_DESIGN_SPECIFICATION_REFERENCE,admin,AP203,no
+APPLIED_APPROVAL_ASSIGNMENT,admin,AP214/AP242,no
+APPLIED_CERTIFICATION_ASSIGNMENT,admin,AP214/AP242,no
+APPLIED_CONTRACT_ASSIGNMENT,admin,AP214/AP242,no
+APPLIED_DATE_AND_TIME_ASSIGNMENT,admin,AP214/AP242,no
+APPLIED_DATE_ASSIGNMENT,admin,AP214/AP242,no
+APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT,admin,AP214/AP242,no
+APPLIED_ORGANIZATION_ASSIGNMENT,admin,AP214/AP242,no
+APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT,admin,AP214/AP242,no
+APPLIED_DOCUMENT_REFERENCE,admin,AP214/AP242,no
+APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT,admin,AP214/AP242,no
+APPLIED_IDENTIFICATION_ASSIGNMENT,admin,AP214/AP242,no
+APPLIED_CLASSIFICATION_ASSIGNMENT,admin,AP214/AP242,no
+APPLIED_GROUP_ASSIGNMENT,admin,AP214/AP242,no
+SHAPE_ASPECT,pmi|product,Part 41 product property definition,yes
+COMPOSITE_SHAPE_ASPECT,pmi|product,Part 47 shape aspect,yes
+SHAPE_ASPECT_RELATIONSHIP,pmi|product,Part 41 product property definition,yes
+DATUM,pmi,Part 47 shape tolerance,yes
+DATUM_FEATURE,pmi,Part 47 shape tolerance,yes
+DATUM_REFERENCE,pmi,Part 47 shape tolerance,yes
+DATUM_REFERENCE_COMPARTMENT,pmi,Part 47 shape tolerance,yes
+DATUM_REFERENCE_ELEMENT,pmi,Part 47 shape tolerance,yes
+DATUM_SYSTEM,pmi,Part 47 shape tolerance,yes
+DATUM_TARGET,pmi,Part 47 shape tolerance,yes
+COMMON_DATUM,pmi,Part 47 shape tolerance,yes
+DIMENSIONAL_SIZE,pmi,Part 47 shape tolerance,yes
+DIMENSIONAL_LOCATION,pmi,Part 47 shape tolerance,yes
+ANGULAR_SIZE,pmi,Part 47 shape tolerance,yes
+ANGULAR_LOCATION,pmi,Part 47 shape tolerance,yes
+DIMENSIONAL_CHARACTERISTIC_REPRESENTATION,pmi,Part 47 shape tolerance,yes
+PLUS_MINUS_TOLERANCE,pmi,Part 47 shape tolerance,yes
+TOLERANCE_VALUE,pmi,Part 47 shape tolerance,yes
+LIMITS_AND_FITS,pmi,Part 47 shape tolerance,yes
+GEOMETRIC_TOLERANCE,pmi,Part 47 shape tolerance,yes
+GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE,pmi,Part 47 shape tolerance,yes
+FLATNESS_TOLERANCE,pmi,Part 47 shape tolerance,yes
+STRAIGHTNESS_TOLERANCE,pmi,Part 47 shape tolerance,yes
+ROUNDNESS_TOLERANCE,pmi,Part 47 shape tolerance,yes
+CYLINDRICITY_TOLERANCE,pmi,Part 47 shape tolerance,yes
+PERPENDICULARITY_TOLERANCE,pmi,Part 47 shape tolerance,yes
+PARALLELISM_TOLERANCE,pmi,Part 47 shape tolerance,yes
+ANGULARITY_TOLERANCE,pmi,Part 47 shape tolerance,yes
+POSITION_TOLERANCE,pmi,Part 47 shape tolerance,yes
+CONCENTRICITY_TOLERANCE,pmi,Part 47 shape tolerance,yes
+COAXIALITY_TOLERANCE,pmi,Part 47 shape tolerance,yes
+SYMMETRY_TOLERANCE,pmi,Part 47 shape tolerance,yes
+CIRCULAR_RUNOUT_TOLERANCE,pmi,Part 47 shape tolerance,yes
+TOTAL_RUNOUT_TOLERANCE,pmi,Part 47 shape tolerance,yes
+LINE_PROFILE_TOLERANCE,pmi,Part 47 shape tolerance,yes
+SURFACE_PROFILE_TOLERANCE,pmi,Part 47 shape tolerance,yes
+DRAUGHTING_CALLOUT,pmi|presentation,Part 46 visual presentation,yes
+ANNOTATION_OCCURRENCE,pmi|presentation,Part 46 visual presentation,yes
+ANNOTATION_CURVE_OCCURRENCE,pmi|presentation,Part 46 visual presentation,yes
+ANNOTATION_FILL_AREA_OCCURRENCE,pmi|presentation,Part 46 visual presentation,yes
+ANNOTATION_TEXT_OCCURRENCE,pmi|presentation,Part 46 visual presentation,yes
+ANNOTATION_SYMBOL_OCCURRENCE,pmi|presentation,Part 46 visual presentation,yes
+ANNOTATION_PLACEHOLDER_OCCURRENCE,pmi|presentation,AP242,yes
+TESSELLATED_ANNOTATION_OCCURRENCE,pmi|presentation,AP242,yes
+ANNOTATION_PLANE,pmi|presentation,AP242,yes
+DRAUGHTING_MODEL_ITEM_ASSOCIATION,pmi|presentation,AP242,no
+GEOMETRIC_ITEM_SPECIFIC_USAGE,pmi|representation,AP242,no
+ITEM_IDENTIFIED_REPRESENTATION_USAGE,pmi|representation,AP242,no
+PROPERTY_DEFINITION,properties|product,Part 41 product property definition,yes
+PROPERTY_DEFINITION_REPRESENTATION,properties|representation,Part 41 product property representation,yes
+GENERAL_PROPERTY,properties,Part 41 product property definition,yes
+GENERAL_PROPERTY_ASSOCIATION,properties,Part 41 product property definition,yes
+CHARACTERIZED_OBJECT,properties,Part 41 product property definition,yes
+MATERIAL_DESIGNATION,properties,Part 45 material,yes
+MATERIAL_PROPERTY,properties,Part 45 material,yes
+MATERIAL_PROPERTY_REPRESENTATION,properties|representation,Part 45 material,yes
+MEASURE_REPRESENTATION_ITEM,properties|units,Part 45 material,yes
+DESCRIPTIVE_REPRESENTATION_ITEM,properties,Part 41 qualified measure,yes
+VALUE_REPRESENTATION_ITEM,properties,Part 41 qualified measure,yes
+REPRESENTATION_ITEM,,Part 43 representation (neutral supertype),yes
+GEOMETRIC_REPRESENTATION_ITEM,,Part 42 geometry (neutral supertype),yes
+TOPOLOGICAL_REPRESENTATION_ITEM,,Part 42 topology (neutral supertype),yes

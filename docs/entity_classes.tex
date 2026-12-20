@@ -1,0 +1,479 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2cm,landscape]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\title{Classes of STEP (ISO 10303-21) entity types\\\large for filtering CAD entity graphs}
+\date{2026-12-20}
+\begin{document}
+\maketitle
+
+\section*{Purpose}
+Graphs built from STEP files mix the shape of a part with styling, viewing set-up,
+product and company metadata. To study similarity measures between CAD models, every
+entity type is assigned one or more \emph{classes}, so that parts of the graph can be
+left out or weighted, by domain knowledge or by training. The assignment follows the
+structure of ISO~10303 itself: each entity type is defined in an integrated resource
+(Part~41 product description and support, Part~42 geometry and topology, Part~43
+representation, Part~44 product structure, Part~45 material, Part~46 visual
+presentation, Part~47 shape tolerance) or in an application protocol (AP203, AP214,
+AP242). The machine-readable table is \texttt{entity\_classes.csv}; this document is
+generated from it.
+
+\section*{Classes by entity type}
+Shares are over the 3,752,983 entity instances of the 184 files in
+\texttt{test\_corpus} (ABC and Fusion~360 exports). \emph{By type}: instances whose type has
+the class. \emph{By context}: instances used in that context (see below); geometric
+primitives take the context of what uses them, so the topology context includes the
+points and curves of the solid. Classes overlap, so shares need not sum to 100\,\%.
+
+\begin{longtable}{>{\raggedright}p{3.2cm} >{\raggedright}p{5.6cm} >{\raggedright}p{3.6cm} >{\raggedright}p{6.6cm} r r}
+\toprule
+Class & Holds & Main STEP source & Most frequent in corpus & By type & By context\\
+\midrule\endhead
+
+\textbf{Topology / solid model}\newline\texttt{topology} & B-rep structure: vertices, edges, loops, faces, shells, solids; wireframe and surface models & Part 42 topology and geometric model & \texttt{ORIENTED\_\allowbreak{}EDGE}, \texttt{EDGE\_\allowbreak{}CURVE}, \texttt{VERTEX\_\allowbreak{}POINT}, \texttt{EDGE\_\allowbreak{}LOOP} & 28.7\,\% & 81.9\,\%\\[2pt]
+\textbf{Surface geometry}\newline\texttt{surface\_geometry} & carrier surfaces of faces: planes, cylinders, cones, tori, B-splines, sweeps & Part 42 geometry & \texttt{PLANE}, \texttt{CYLINDRICAL\_\allowbreak{}SURFACE}, \texttt{B\_\allowbreak{}SPLINE\_\allowbreak{}SURFACE\_\allowbreak{}WITH\_\allowbreak{}KNOTS}, \texttt{SURFACE} & 2.1\,\% & --\\[2pt]
+\textbf{Curve geometry}\newline\texttt{curve\_geometry} & carrier curves of edges: lines, circles, ellipses, B-splines, surface curves & Part 42 geometry & \texttt{LINE}, \texttt{CIRCLE}, \texttt{B\_\allowbreak{}SPLINE\_\allowbreak{}CURVE\_\allowbreak{}WITH\_\allowbreak{}KNOTS}, \texttt{CURVE} & 6.0\,\% & --\\[2pt]
+\textbf{Positioning}\newline\texttt{positioning} & points, directions, vectors, axis placements, transformation operators & Part 42 geometry & \texttt{CARTESIAN\_\allowbreak{}POINT}, \texttt{DIRECTION}, \texttt{AXIS2\_\allowbreak{}PLACEMENT\_\allowbreak{}3D}, \texttt{VECTOR} & 45.7\,\% & --\\[2pt]
+\textbf{Tessellated geometry}\newline\texttt{tessellation} & triangulated faces, shells and coordinate lists (AP242) & Part 42 tessellated geometry & \texttt{TESSELLATED\_\allowbreak{}ITEM}, \texttt{TESSELLATED\_\allowbreak{}SHELL}, \texttt{TESSELLATED\_\allowbreak{}SOLID} \emph{(not in corpus)} & 0 & 0\\[2pt]
+\textbf{Representation containers}\newline\texttt{representation} & representations, their contexts and relationships, mapped items & Part 43 representation; AICs & \texttt{SHAPE\_\allowbreak{}DEFINITION\_\allowbreak{}REPRESENTATION}, \texttt{PRODUCT\_\allowbreak{}DEFINITION\_\allowbreak{}SHAPE}, \texttt{MANIFOLD\_\allowbreak{}SURFACE\_\allowbreak{}SHAPE\_\allowbreak{}REPRESENTATION}, \texttt{ADVANCED\_\allowbreak{}BREP\_\allowbreak{}SHAPE\_\allowbreak{}REPRESENTATION} & 0.4\,\% & 0.9\,\%\\[2pt]
+\textbf{Product structure and identity}\newline\texttt{product} & products, versions, definitions, categories, application contexts & Part 41 product definition & \texttt{SHAPE\_\allowbreak{}DEFINITION\_\allowbreak{}REPRESENTATION}, \texttt{PRODUCT\_\allowbreak{}DEFINITION\_\allowbreak{}SHAPE}, \texttt{PRODUCT}, \texttt{PRODUCT\_\allowbreak{}DEFINITION} & 0.9\,\% & 0.9\,\%\\[2pt]
+\textbf{Assembly structure}\newline\texttt{assembly} & component usages and their placements & Part 44 product structure & \texttt{PRODUCT\_\allowbreak{}DEFINITION\_\allowbreak{}USAGE}, \texttt{ASSEMBLY\_\allowbreak{}COMPONENT\_\allowbreak{}USAGE}, \texttt{NEXT\_\allowbreak{}ASSEMBLY\_\allowbreak{}USAGE\_\allowbreak{}OCCURRENCE} \emph{(not in corpus)} & 0 & 0\\[2pt]
+\textbf{Units and precision}\newline\texttt{units} & SI and converted units, measures with units, uncertainty & Part 41 measure & \texttt{NAMED\_\allowbreak{}UNIT}, \texttt{SI\_\allowbreak{}UNIT}, \texttt{LENGTH\_\allowbreak{}UNIT}, \texttt{UNCERTAINTY\_\allowbreak{}MEASURE\_\allowbreak{}WITH\_\allowbreak{}UNIT} & $<$0.1\,\% & $<$0.1\,\%\\[2pt]
+\textbf{Visual presentation}\newline\texttt{presentation} & colours, surface and curve styles, layers, invisibility & Part 46 visual presentation & \texttt{STYLED\_\allowbreak{}ITEM}, \texttt{PRESENTATION\_\allowbreak{}STYLE\_\allowbreak{}ASSIGNMENT}, \texttt{COLOUR\_\allowbreak{}RGB}, \texttt{SURFACE\_\allowbreak{}STYLE\_\allowbreak{}USAGE} & 16.5\,\% & 16.5\,\%\\[2pt]
+\textbf{Views and draughting}\newline\texttt{views} & camera models, view volumes, saved views, draughting models & Part 46; AP242 & \texttt{DRAUGHTING\_\allowbreak{}MODEL}, \texttt{CAMERA\_\allowbreak{}MODEL\_\allowbreak{}D3}, \texttt{VIEW\_\allowbreak{}VOLUME}, \texttt{PLANAR\_\allowbreak{}BOX} & $<$0.1\,\% & $<$0.1\,\%\\[2pt]
+\textbf{Administrative metadata}\newline\texttt{admin} & people, organisations, approvals, dates, security, documents, their assignments & Part 41 management resources; AP203/AP214 assignments & \texttt{PRODUCT\_\allowbreak{}DEFINITION\_\allowbreak{}WITH\_\allowbreak{}ASSOCIATED\_\allowbreak{}DOCUMENTS}, \texttt{PERSON}, \texttt{ORGANIZATION} \emph{(not in corpus)} & 0 & 0\\[2pt]
+\textbf{Design intent / PMI}\newline\texttt{pmi} & dimensions, tolerances, datums, shape aspects, annotations & Part 47 shape tolerance; AP242 & \texttt{SHAPE\_\allowbreak{}ASPECT}, \texttt{COMPOSITE\_\allowbreak{}SHAPE\_\allowbreak{}ASPECT}, \texttt{SHAPE\_\allowbreak{}ASPECT\_\allowbreak{}RELATIONSHIP} \emph{(not in corpus)} & 0 & 0\\[2pt]
+\textbf{Properties and material}\newline\texttt{properties} & property definitions, material designations, measured values (e.g. mass, volume) & Part 41 product property; Part 45 material & \texttt{PROPERTY\_\allowbreak{}DEFINITION}, \texttt{PROPERTY\_\allowbreak{}DEFINITION\_\allowbreak{}REPRESENTATION}, \texttt{GENERAL\_\allowbreak{}PROPERTY} \emph{(not in corpus)} & 0 & 0\\[2pt]
+\bottomrule\end{longtable}
+Instances of unknown types: none in the corpus. Administrative metadata, PMI, assemblies, properties and tessellation do not occur in this corpus (clean ABC/Fusion~360 exports); industrial exports usually contain them, so their entries come from the standard rather than from observed data.
+
+\section*{Relevance (indicative)}
+\begin{tabularx}{\linewidth}{>{\raggedright}p{4cm} X}
+\toprule Class & Why it may matter or not \\ \midrule
+Topology / solid model & the shape's structure; core for any shape similarity\\
+Surface geometry & surface types carry feature-like meaning (a cylinder is a hole or shaft); parameters such as radii are design dimensions\\
+Curve geometry & as for surfaces\\
+Positioning & almost pure numbers (coordinates); candidates to fold into their parent as features\\
+Tessellated geometry & a mesh copy of the shape or of annotations\\
+Representation containers & glue between product and shape; also where units and precision attach\\
+Product structure and identity & identity and naming; mostly not shape, names may be company specific\\
+Assembly structure & how parts combine; relevant for assembly-level similarity\\
+Units and precision & needed to interpret numbers (mm vs inch), not structure\\
+Visual presentation & appearance only; exporter and company dependent\\
+Views and draughting & viewing set-up, rarely shape relevant\\
+Administrative metadata & company and workflow specific; main place for confidential metadata\\
+Design intent / PMI & explicit design intent; possibly highly relevant for designers\\
+Properties and material & functional information beyond geometry\\
+\bottomrule\end{tabularx}
+
+\section*{Overlap and context}
+\begin{itemize}
+\item \textbf{Overlap by type.} Some types belong to several classes, e.g.\
+\texttt{SHAPE\_DEFINITION\_REPRESENTATION} (product, representation),
+\texttt{NEXT\_ASSEMBLY\_USAGE\_OCCURRENCE} (product, assembly),
+\texttt{SHAPE\_ASPECT} (PMI, product), \texttt{ANNOTATION\_OCCURRENCE} (PMI, presentation).
+Complex instances get the union of the classes of their components.
+\item \textbf{Context by use.} Geometric primitives (classes positioning, curve geometry,
+surface geometry) have no role of their own: a \texttt{CARTESIAN\_POINT} can be a vertex of the
+solid, the position of a camera or the anchor of an annotation. Each instance therefore also
+gets a \emph{context}: non-geometric instances are their own context; geometric ones inherit the
+union of the contexts of the instances that reference them, transitively.
+\item \textbf{Assignments do not pass context on.} Entities such as \texttt{STYLED\_ITEM},
+\texttt{PRESENTATION\_LAYER\_ASSIGNMENT} or \texttt{APPLIED\_*\_ASSIGNMENT} point at the thing they
+annotate rather than use it (column \texttt{propagates = no}).
+\item \textbf{Filtering.} Dropping a set of classes removes an instance if one of its classes is in
+the set, or if its whole context is. Dropping presentation thus removes styling and geometry used
+only for styling, but keeps geometry shared with the shape. Keeping a set of classes drops all
+others. Command line: \texttt{swipl step2graph\_cli.pl -{}-drop=presentation,views FILE.step OUT.json};
+\texttt{-{}-summary} prints the counts per type, class and context of a file.
+\end{itemize}
+
+\section*{Attribute kinds (orthogonal to classes)}
+\begin{tabularx}{\linewidth}{>{\raggedright}p{4cm} >{\raggedright}p{5cm} X}
+\toprule Attribute kind & Carries & Relevance \\ \midrule
+References & structure (the graph) & topology-level similarity \\
+Enumerations, booleans & orientation, sense, flags & topology relevant, cheap \\
+Numbers & dimensions, positions, radii & parameter-level similarity (``which variant'') \\
+Strings & names, descriptions & mostly company metadata, sometimes meaningful names \\
+\bottomrule\end{tabularx}
+
+\section*{Caveats}
+The assignment was made by hand following the integrated-resource structure of ISO~10303 and
+should be validated against the EXPRESS long-form schemas of the application protocols used.
+The \emph{source} column names the part that defines the entity as far as known; AIC denotes an
+application interpreted construct. Relevance depends on the application; the classes are meant
+as switches whose effect is measured (for instance with \texttt{simbench}), not as a fixed filter.
+
+\newpage
+\section*{Appendix: all entity types}
+Entity types with their classes, source and whether they pass context on.
+Count: instances in the corpus (components of complex instances counted separately).
+
+\begin{longtable}{>{\raggedright}p{8.2cm} >{\raggedright}p{4.6cm} >{\raggedright}p{6.8cm} c r}
+\toprule Entity type & Classes & Source & Passes context & Count\\ \midrule\endhead
+\texttt{ADDRESS} & admin & Part 41 management resources & yes & \\
+\texttt{APPLIED\_APPROVAL\_ASSIGNMENT} & admin & AP214/AP242 & no & \\
+\texttt{APPLIED\_CERTIFICATION\_ASSIGNMENT} & admin & AP214/AP242 & no & \\
+\texttt{APPLIED\_CLASSIFICATION\_ASSIGNMENT} & admin & AP214/AP242 & no & \\
+\texttt{APPLIED\_CONTRACT\_ASSIGNMENT} & admin & AP214/AP242 & no & \\
+\texttt{APPLIED\_DATE\_AND\_TIME\_ASSIGNMENT} & admin & AP214/AP242 & no & \\
+\texttt{APPLIED\_DATE\_ASSIGNMENT} & admin & AP214/AP242 & no & \\
+\texttt{APPLIED\_DOCUMENT\_REFERENCE} & admin & AP214/AP242 & no & \\
+\texttt{APPLIED\_EXTERNAL\_IDENTIFICATION\_ASSIGNMENT} & admin & AP214/AP242 & no & \\
+\texttt{APPLIED\_GROUP\_ASSIGNMENT} & admin & AP214/AP242 & no & \\
+\texttt{APPLIED\_IDENTIFICATION\_ASSIGNMENT} & admin & AP214/AP242 & no & \\
+\texttt{APPLIED\_ORGANIZATION\_ASSIGNMENT} & admin & AP214/AP242 & no & \\
+\texttt{APPLIED\_PERSON\_AND\_ORGANIZATION\_ASSIGNMENT} & admin & AP214/AP242 & no & \\
+\texttt{APPLIED\_SECURITY\_CLASSIFICATION\_ASSIGNMENT} & admin & AP214/AP242 & no & \\
+\texttt{APPROVAL} & admin & Part 41 management resources & yes & \\
+\texttt{APPROVAL\_DATE\_TIME} & admin & Part 41 management resources & yes & \\
+\texttt{APPROVAL\_PERSON\_ORGANIZATION} & admin & Part 41 management resources & yes & \\
+\texttt{APPROVAL\_ROLE} & admin & Part 41 management resources & yes & \\
+\texttt{APPROVAL\_STATUS} & admin & Part 41 management resources & yes & \\
+\texttt{CALENDAR\_DATE} & admin & Part 41 date and time & yes & \\
+\texttt{CC\_DESIGN\_APPROVAL} & admin & AP203 & no & \\
+\texttt{CC\_DESIGN\_CERTIFICATION} & admin & AP203 & no & \\
+\texttt{CC\_DESIGN\_CONTRACT} & admin & AP203 & no & \\
+\texttt{CC\_DESIGN\_DATE\_AND\_TIME\_ASSIGNMENT} & admin & AP203 & no & \\
+\texttt{CC\_DESIGN\_PERSON\_AND\_ORGANIZATION\_ASSIGNMENT} & admin & AP203 & no & \\
+\texttt{CC\_DESIGN\_SECURITY\_CLASSIFICATION} & admin & AP203 & no & \\
+\texttt{CC\_DESIGN\_SPECIFICATION\_REFERENCE} & admin & AP203 & no & \\
+\texttt{CERTIFICATION} & admin & Part 41 management resources & yes & \\
+\texttt{CERTIFICATION\_TYPE} & admin & Part 41 management resources & yes & \\
+\texttt{CLASS} & admin & Part 41 group & yes & \\
+\texttt{CONTRACT} & admin & Part 41 management resources & yes & \\
+\texttt{CONTRACT\_TYPE} & admin & Part 41 management resources & yes & \\
+\texttt{COORDINATED\_UNIVERSAL\_TIME\_OFFSET} & admin & Part 41 date and time & yes & \\
+\texttt{DATE\_AND\_TIME} & admin & Part 41 date and time & yes & \\
+\texttt{DATE\_ROLE} & admin & Part 41 management resources & yes & \\
+\texttt{DATE\_TIME\_ROLE} & admin & Part 41 management resources & yes & \\
+\texttt{DESCRIPTION\_ATTRIBUTE} & admin & Part 41 basic attribute & yes & \\
+\texttt{DOCUMENT} & admin & Part 41 document & yes & \\
+\texttt{DOCUMENT\_FILE} & admin & Part 41 document & yes & \\
+\texttt{DOCUMENT\_REPRESENTATION\_TYPE} & admin & Part 41 document & yes & \\
+\texttt{DOCUMENT\_TYPE} & admin & Part 41 document & yes & \\
+\texttt{EXTERNAL\_SOURCE} & admin & Part 41 external reference & yes & \\
+\texttt{IDENTIFICATION\_ROLE} & admin & Part 41 management resources & yes & \\
+\texttt{ID\_ATTRIBUTE} & admin & Part 41 basic attribute & yes & \\
+\texttt{LOCAL\_TIME} & admin & Part 41 date and time & yes & \\
+\texttt{NAME\_ATTRIBUTE} & admin & Part 41 basic attribute & yes & \\
+\texttt{OBJECT\_ROLE} & admin & Part 41 basic attribute & yes & \\
+\texttt{ORGANIZATION} & admin & Part 41 management resources & yes & \\
+\texttt{ORGANIZATIONAL\_ADDRESS} & admin & Part 41 management resources & yes & \\
+\texttt{ORGANIZATION\_ROLE} & admin & Part 41 management resources & yes & \\
+\texttt{PERSON} & admin & Part 41 management resources & yes & \\
+\texttt{PERSONAL\_ADDRESS} & admin & Part 41 management resources & yes & \\
+\texttt{PERSON\_AND\_ORGANIZATION} & admin & Part 41 management resources & yes & \\
+\texttt{PERSON\_AND\_ORGANIZATION\_ROLE} & admin & Part 41 management resources & yes & \\
+\texttt{ROLE\_ASSOCIATION} & admin & Part 41 basic attribute & yes & \\
+\texttt{SECURITY\_CLASSIFICATION} & admin & Part 41 management resources & yes & \\
+\texttt{SECURITY\_CLASSIFICATION\_LEVEL} & admin & Part 41 management resources & yes & \\
+\texttt{CONTEXT\_DEPENDENT\_SHAPE\_REPRESENTATION} & assembly, representation & Part 41 product property representation & yes & \\
+\texttt{ITEM\_DEFINED\_TRANSFORMATION} & assembly, representation & Part 43 representation & yes & \\
+\texttt{REPRESENTATION\_RELATIONSHIP\_WITH\_TRANSFORMATION} & assembly, representation & Part 43 representation & yes & \\
+\texttt{BEZIER\_CURVE} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{BOUNDED\_CURVE} & curve\_geometry & Part 42 geometry & yes & 2555\\
+\texttt{B\_SPLINE\_CURVE} & curve\_geometry & Part 42 geometry & yes & 2555\\
+\texttt{B\_SPLINE\_CURVE\_WITH\_KNOTS} & curve\_geometry & Part 42 geometry & yes & 44839\\
+\texttt{CIRCLE} & curve\_geometry & Part 42 geometry & yes & 59457\\
+\texttt{COMPOSITE\_CURVE} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{COMPOSITE\_CURVE\_ON\_SURFACE} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{COMPOSITE\_CURVE\_SEGMENT} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{CONIC} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{CURVE} & curve\_geometry & Part 42 geometry & yes & 2555\\
+\texttt{CURVE\_REPLICA} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{DEFINITIONAL\_REPRESENTATION} & curve\_geometry, representation & Part 42 geometry & yes & \\
+\texttt{ELLIPSE} & curve\_geometry & Part 42 geometry & yes & 2420\\
+\texttt{HYPERBOLA} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{INTERSECTION\_CURVE} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{LINE} & curve\_geometry & Part 42 geometry & yes & 118368\\
+\texttt{OFFSET\_CURVE\_2D} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{OFFSET\_CURVE\_3D} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{PARABOLA} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{PCURVE} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{POLYLINE} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{QUASI\_UNIFORM\_CURVE} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{RATIONAL\_B\_SPLINE\_CURVE} & curve\_geometry & Part 42 geometry & yes & 2555\\
+\texttt{SEAM\_CURVE} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{SURFACE\_CURVE} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{TRIMMED\_CURVE} & curve\_geometry & Part 42 geometry & yes & 206\\
+\texttt{UNIFORM\_CURVE} & curve\_geometry & Part 42 geometry & yes & \\
+\texttt{ANGULARITY\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{ANGULAR\_LOCATION} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{ANGULAR\_SIZE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{ANNOTATION\_CURVE\_OCCURRENCE} & pmi, presentation & Part 46 visual presentation & yes & \\
+\texttt{ANNOTATION\_FILL\_AREA\_OCCURRENCE} & pmi, presentation & Part 46 visual presentation & yes & \\
+\texttt{ANNOTATION\_OCCURRENCE} & pmi, presentation & Part 46 visual presentation & yes & \\
+\texttt{ANNOTATION\_PLACEHOLDER\_OCCURRENCE} & pmi, presentation & AP242 & yes & \\
+\texttt{ANNOTATION\_PLANE} & pmi, presentation & AP242 & yes & \\
+\texttt{ANNOTATION\_SYMBOL\_OCCURRENCE} & pmi, presentation & Part 46 visual presentation & yes & \\
+\texttt{ANNOTATION\_TEXT\_OCCURRENCE} & pmi, presentation & Part 46 visual presentation & yes & \\
+\texttt{CIRCULAR\_RUNOUT\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{COAXIALITY\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{COMMON\_DATUM} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{COMPOSITE\_SHAPE\_ASPECT} & pmi, product & Part 47 shape aspect & yes & \\
+\texttt{CONCENTRICITY\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{CYLINDRICITY\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{DATUM} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{DATUM\_FEATURE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{DATUM\_REFERENCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{DATUM\_REFERENCE\_COMPARTMENT} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{DATUM\_REFERENCE\_ELEMENT} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{DATUM\_SYSTEM} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{DATUM\_TARGET} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{DIMENSIONAL\_CHARACTERISTIC\_REPRESENTATION} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{DIMENSIONAL\_LOCATION} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{DIMENSIONAL\_SIZE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{DRAUGHTING\_CALLOUT} & pmi, presentation & Part 46 visual presentation & yes & \\
+\texttt{DRAUGHTING\_MODEL\_ITEM\_ASSOCIATION} & pmi, presentation & AP242 & no & \\
+\texttt{FLATNESS\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{GEOMETRIC\_ITEM\_SPECIFIC\_USAGE} & pmi, representation & AP242 & no & \\
+\texttt{GEOMETRIC\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{GEOMETRIC\_TOLERANCE\_WITH\_DATUM\_REFERENCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{ITEM\_IDENTIFIED\_REPRESENTATION\_USAGE} & pmi, representation & AP242 & no & \\
+\texttt{LIMITS\_AND\_FITS} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{LINE\_PROFILE\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{PARALLELISM\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{PERPENDICULARITY\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{PLUS\_MINUS\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{POSITION\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{ROUNDNESS\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{SHAPE\_ASPECT} & pmi, product & Part 41 product property definition & yes & \\
+\texttt{SHAPE\_ASPECT\_RELATIONSHIP} & pmi, product & Part 41 product property definition & yes & \\
+\texttt{STRAIGHTNESS\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{SURFACE\_PROFILE\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{SYMMETRY\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{TESSELLATED\_ANNOTATION\_OCCURRENCE} & pmi, presentation & AP242 & yes & \\
+\texttt{TOLERANCE\_VALUE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{TOTAL\_RUNOUT\_TOLERANCE} & pmi & Part 47 shape tolerance & yes & \\
+\texttt{AXIS1\_PLACEMENT} & positioning & Part 42 geometry & yes & 10\\
+\texttt{AXIS2\_PLACEMENT\_2D} & positioning & Part 42 geometry & yes & \\
+\texttt{AXIS2\_PLACEMENT\_3D} & positioning & Part 42 geometry & yes & 136956\\
+\texttt{CARTESIAN\_POINT} & positioning & Part 42 geometry & yes & 1064960\\
+\texttt{CARTESIAN\_TRANSFORMATION\_OPERATOR} & positioning & Part 42 geometry & yes & \\
+\texttt{CARTESIAN\_TRANSFORMATION\_OPERATOR\_2D} & positioning & Part 42 geometry & yes & \\
+\texttt{CARTESIAN\_TRANSFORMATION\_OPERATOR\_3D} & positioning & Part 42 geometry & yes & \\
+\texttt{DIRECTION} & positioning & Part 42 geometry & yes & 393200\\
+\texttt{PLACEMENT} & positioning & Part 42 geometry & yes & \\
+\texttt{POINT} & positioning & Part 42 geometry & yes & \\
+\texttt{POINT\_ON\_CURVE} & positioning & Part 42 geometry & yes & \\
+\texttt{POINT\_ON\_SURFACE} & positioning & Part 42 geometry & yes & \\
+\texttt{VECTOR} & positioning & Part 42 geometry & yes & 119278\\
+\texttt{COLOUR} & presentation & Part 46 visual presentation & yes & \\
+\texttt{COLOUR\_RGB} & presentation & Part 46 visual presentation & yes & 77318\\
+\texttt{COLOUR\_SPECIFICATION} & presentation & Part 46 visual presentation & yes & \\
+\texttt{CONTEXT\_DEPENDENT\_OVER\_RIDING\_STYLED\_ITEM} & presentation & Part 46 visual presentation & no & \\
+\texttt{CURVE\_STYLE} & presentation & Part 46 visual presentation & yes & 134\\
+\texttt{CURVE\_STYLE\_FONT} & presentation & Part 46 visual presentation & yes & \\
+\texttt{DRAUGHTING\_PRE\_DEFINED\_COLOUR} & presentation & Part 46 visual presentation & yes & \\
+\texttt{DRAUGHTING\_PRE\_DEFINED\_CURVE\_FONT} & presentation & Part 46 visual presentation & yes & 134\\
+\texttt{DRAUGHTING\_PRE\_DEFINED\_TEXT\_FONT} & presentation & Part 46 visual presentation & yes & \\
+\texttt{FILL\_AREA\_STYLE} & presentation & Part 46 visual presentation & yes & 77184\\
+\texttt{FILL\_AREA\_STYLE\_COLOUR} & presentation & Part 46 visual presentation & yes & 77184\\
+\texttt{INVISIBILITY} & presentation & Part 46 visual presentation & no & \\
+\texttt{MECHANICAL\_DESIGN\_GEOMETRIC\_PRESENTATION\_REPRESENTATION} & presentation, representation & AP214/AP242 & yes & 181\\
+\texttt{MECHANICAL\_DESIGN\_SHADED\_PRESENTATION\_REPRESENTATION} & presentation, representation & AP214/AP242 & yes & \\
+\texttt{OVER\_RIDING\_STYLED\_ITEM} & presentation & Part 46 visual presentation & no & \\
+\texttt{POINT\_STYLE} & presentation & Part 46 visual presentation & yes & \\
+\texttt{PRESENTATION\_LAYER\_ASSIGNMENT} & presentation & Part 46 visual presentation & no & \\
+\texttt{PRESENTATION\_REPRESENTATION} & presentation, representation & Part 46 visual presentation & yes & \\
+\texttt{PRESENTATION\_STYLE\_ASSIGNMENT} & presentation & Part 46 visual presentation & yes & 77318\\
+\texttt{PRESENTATION\_STYLE\_BY\_CONTEXT} & presentation & Part 46 visual presentation & yes & \\
+\texttt{PRE\_DEFINED\_COLOUR} & presentation & Part 46 visual presentation & yes & \\
+\texttt{PRE\_DEFINED\_CURVE\_FONT} & presentation & Part 46 visual presentation & yes & \\
+\texttt{PRE\_DEFINED\_MARKER} & presentation & Part 46 visual presentation & yes & \\
+\texttt{STYLED\_ITEM} & presentation & Part 46 visual presentation & no & 77324\\
+\texttt{SURFACE\_SIDE\_STYLE} & presentation & Part 46 visual presentation & yes & 77184\\
+\texttt{SURFACE\_STYLE\_BOUNDARY} & presentation & Part 46 visual presentation & yes & \\
+\texttt{SURFACE\_STYLE\_CONTROL\_GRID} & presentation & Part 46 visual presentation & yes & \\
+\texttt{SURFACE\_STYLE\_FILL\_AREA} & presentation & Part 46 visual presentation & yes & 77184\\
+\texttt{SURFACE\_STYLE\_PARAMETER\_LINE} & presentation & Part 46 visual presentation & yes & \\
+\texttt{SURFACE\_STYLE\_REFLECTANCE\_AMBIENT} & presentation & Part 46 visual presentation & yes & \\
+\texttt{SURFACE\_STYLE\_REFLECTANCE\_AMBIENT\_DIFFUSE} & presentation & Part 46 visual presentation & yes & \\
+\texttt{SURFACE\_STYLE\_REFLECTANCE\_AMBIENT\_DIFFUSE\_SPECULAR} & presentation & Part 46 visual presentation & yes & \\
+\texttt{SURFACE\_STYLE\_RENDERING} & presentation & Part 46 visual presentation & yes & \\
+\texttt{SURFACE\_STYLE\_RENDERING\_WITH\_PROPERTIES} & presentation & Part 46 visual presentation & yes & 911\\
+\texttt{SURFACE\_STYLE\_SEGMENTATION\_CURVE} & presentation & Part 46 visual presentation & yes & \\
+\texttt{SURFACE\_STYLE\_SILHOUETTE} & presentation & Part 46 visual presentation & yes & \\
+\texttt{SURFACE\_STYLE\_TRANSPARENT} & presentation & Part 46 visual presentation & yes & 911\\
+\texttt{SURFACE\_STYLE\_USAGE} & presentation & Part 46 visual presentation & yes & 77184\\
+\texttt{TEXT\_STYLE} & presentation & Part 46 visual presentation & yes & \\
+\texttt{TEXT\_STYLE\_FOR\_DEFINED\_FONT} & presentation & Part 46 visual presentation & yes & \\
+\texttt{APPLICATION\_CONTEXT} & product & Part 41 application context & yes & 181\\
+\texttt{APPLICATION\_PROTOCOL\_DEFINITION} & product & Part 41 application context & yes & 181\\
+\texttt{ASSEMBLY\_COMPONENT\_USAGE} & product, assembly & Part 44 product structure & yes & \\
+\texttt{DESIGN\_CONTEXT} & product & Part 41 application context & yes & \\
+\texttt{MECHANICAL\_CONTEXT} & product & Part 41 application context & yes & \\
+\texttt{NEXT\_ASSEMBLY\_USAGE\_OCCURRENCE} & product, assembly & Part 44 product structure & yes & \\
+\texttt{PRODUCT} & product & Part 41 product definition & yes & 4701\\
+\texttt{PRODUCT\_CATEGORY} & product & Part 41 product definition & yes & 106\\
+\texttt{PRODUCT\_CATEGORY\_RELATIONSHIP} & product & Part 41 product definition & yes & 4624\\
+\texttt{PRODUCT\_CONTEXT} & product & Part 41 application context & yes & 181\\
+\texttt{PRODUCT\_DEFINITION} & product & Part 41 product definition & yes & 4701\\
+\texttt{PRODUCT\_DEFINITION\_CONTEXT} & product & Part 41 application context & yes & 181\\
+\texttt{PRODUCT\_DEFINITION\_FORMATION} & product & Part 41 product definition & yes & 75\\
+\texttt{PRODUCT\_DEFINITION\_FORMATION\_WITH\_SPECIFIED\_SOURCE} & product & Part 41 product definition & yes & 4626\\
+\texttt{PRODUCT\_DEFINITION\_RELATIONSHIP} & product & Part 41 product definition & yes & \\
+\texttt{PRODUCT\_DEFINITION\_SHAPE} & product, representation & Part 41 product property definition & yes & 4701\\
+\texttt{PRODUCT\_DEFINITION\_USAGE} & product, assembly & Part 44 product structure & yes & \\
+\texttt{PRODUCT\_DEFINITION\_WITH\_ASSOCIATED\_DOCUMENTS} & product, admin & Part 41 product definition & yes & \\
+\texttt{PRODUCT\_RELATED\_PRODUCT\_CATEGORY} & product & Part 41 product definition & yes & 4701\\
+\texttt{PROMISSORY\_USAGE\_OCCURRENCE} & product, assembly & Part 44 product structure & yes & \\
+\texttt{QUANTIFIED\_ASSEMBLY\_COMPONENT\_USAGE} & product, assembly & Part 44 product structure & yes & \\
+\texttt{SHAPE\_DEFINITION\_REPRESENTATION} & product, representation & Part 41 product property representation & yes & 4701\\
+\texttt{SPECIFIED\_HIGHER\_USAGE\_OCCURRENCE} & product, assembly & Part 44 product structure & yes & \\
+\texttt{CHARACTERIZED\_OBJECT} & properties & Part 41 product property definition & yes & \\
+\texttt{DESCRIPTIVE\_REPRESENTATION\_ITEM} & properties & Part 41 qualified measure & yes & \\
+\texttt{GENERAL\_PROPERTY} & properties & Part 41 product property definition & yes & \\
+\texttt{GENERAL\_PROPERTY\_ASSOCIATION} & properties & Part 41 product property definition & yes & \\
+\texttt{MATERIAL\_DESIGNATION} & properties & Part 45 material & yes & \\
+\texttt{MATERIAL\_PROPERTY} & properties & Part 45 material & yes & \\
+\texttt{MATERIAL\_PROPERTY\_REPRESENTATION} & properties, representation & Part 45 material & yes & \\
+\texttt{MEASURE\_REPRESENTATION\_ITEM} & properties, units & Part 45 material & yes & \\
+\texttt{PROPERTY\_DEFINITION} & properties, product & Part 41 product property definition & yes & \\
+\texttt{PROPERTY\_DEFINITION\_REPRESENTATION} & properties, representation & Part 41 product property representation & yes & \\
+\texttt{VALUE\_REPRESENTATION\_ITEM} & properties & Part 41 qualified measure & yes & \\
+\texttt{ADVANCED\_BREP\_SHAPE\_REPRESENTATION} & representation & AIC (application interpreted construct) & yes & 380\\
+\texttt{CONSTRUCTIVE\_GEOMETRY\_REPRESENTATION} & representation & AP242 & yes & \\
+\texttt{CONSTRUCTIVE\_GEOMETRY\_REPRESENTATION\_RELATIONSHIP} & representation & AP242 & yes & \\
+\texttt{EDGE\_BASED\_WIREFRAME\_SHAPE\_REPRESENTATION} & representation & AIC (application interpreted construct) & yes & \\
+\texttt{FACETED\_BREP\_SHAPE\_REPRESENTATION} & representation & AIC (application interpreted construct) & yes & \\
+\texttt{GEOMETRICALLY\_BOUNDED\_SURFACE\_SHAPE\_REPRESENTATION} & representation & AIC (application interpreted construct) & yes & \\
+\texttt{GEOMETRICALLY\_BOUNDED\_WIREFRAME\_SHAPE\_REPRESENTATION} & representation & AIC (application interpreted construct) & yes & 206\\
+\texttt{GEOMETRIC\_REPRESENTATION\_CONTEXT} & representation & Part 42 geometry & yes & 256\\
+\texttt{MANIFOLD\_SURFACE\_SHAPE\_REPRESENTATION} & representation & AIC (application interpreted construct) & yes & 4115\\
+\texttt{MAPPED\_ITEM} & representation & Part 43 representation & yes & 18\\
+\texttt{PARAMETRIC\_REPRESENTATION\_CONTEXT} & representation & Part 42 geometry & yes & \\
+\texttt{REPRESENTATION} & representation & Part 43 representation & yes & \\
+\texttt{REPRESENTATION\_CONTEXT} & representation & Part 43 representation & yes & 256\\
+\texttt{REPRESENTATION\_MAP} & representation & Part 43 representation & yes & 18\\
+\texttt{REPRESENTATION\_RELATIONSHIP} & representation & Part 43 representation & yes & \\
+\texttt{SHAPE\_REPRESENTATION} & representation & Part 41 product property representation & yes & 77\\
+\texttt{SHAPE\_REPRESENTATION\_RELATIONSHIP} & representation & Part 41 product property representation & yes & 77\\
+\texttt{BEZIER\_SURFACE} & surface\_geometry & Part 42 geometry & yes & \\
+\texttt{BOUNDED\_SURFACE} & surface\_geometry & Part 42 geometry & yes & 3890\\
+\texttt{B\_SPLINE\_SURFACE} & surface\_geometry & Part 42 geometry & yes & 3890\\
+\texttt{B\_SPLINE\_SURFACE\_WITH\_KNOTS} & surface\_geometry & Part 42 geometry & yes & 5906\\
+\texttt{CONICAL\_SURFACE} & surface\_geometry & Part 42 geometry & yes & 2211\\
+\texttt{CURVE\_BOUNDED\_SURFACE} & surface\_geometry & Part 42 geometry & yes & \\
+\texttt{CYLINDRICAL\_SURFACE} & surface\_geometry & Part 42 geometry & yes & 27900\\
+\texttt{DEGENERATE\_TOROIDAL\_SURFACE} & surface\_geometry & Part 42 geometry & yes & \\
+\texttt{ELEMENTARY\_SURFACE} & surface\_geometry & Part 42 geometry & yes & \\
+\texttt{OFFSET\_SURFACE} & surface\_geometry & Part 42 geometry & yes & 3\\
+\texttt{PLANE} & surface\_geometry & Part 42 geometry & yes & 35944\\
+\texttt{QUASI\_UNIFORM\_SURFACE} & surface\_geometry & Part 42 geometry & yes & \\
+\texttt{RATIONAL\_B\_SPLINE\_SURFACE} & surface\_geometry & Part 42 geometry & yes & 3890\\
+\texttt{RECTANGULAR\_COMPOSITE\_SURFACE} & surface\_geometry & Part 42 geometry & yes & \\
+\texttt{RECTANGULAR\_TRIMMED\_SURFACE} & surface\_geometry & Part 42 geometry & yes & \\
+\texttt{SPHERICAL\_SURFACE} & surface\_geometry & Part 42 geometry & yes & 1747\\
+\texttt{SURFACE} & surface\_geometry & Part 42 geometry & yes & 3890\\
+\texttt{SURFACE\_OF\_LINEAR\_EXTRUSION} & surface\_geometry & Part 42 geometry & yes & 910\\
+\texttt{SURFACE\_OF\_REVOLUTION} & surface\_geometry & Part 42 geometry & yes & 10\\
+\texttt{SURFACE\_REPLICA} & surface\_geometry & Part 42 geometry & yes & \\
+\texttt{SWEPT\_SURFACE} & surface\_geometry & Part 42 geometry & yes & \\
+\texttt{TOROIDAL\_SURFACE} & surface\_geometry & Part 42 geometry & yes & 2708\\
+\texttt{UNIFORM\_SURFACE} & surface\_geometry & Part 42 geometry & yes & \\
+\texttt{COMPLEX\_TRIANGULATED\_FACE} & tessellation & Part 42 tessellated geometry & yes & \\
+\texttt{COMPLEX\_TRIANGULATED\_SURFACE\_SET} & tessellation & Part 42 tessellated geometry & yes & \\
+\texttt{COORDINATES\_LIST} & tessellation & Part 42 tessellated geometry & yes & \\
+\texttt{TESSELLATED\_CURVE\_SET} & tessellation & Part 42 tessellated geometry & yes & \\
+\texttt{TESSELLATED\_FACE} & tessellation & Part 42 tessellated geometry & yes & \\
+\texttt{TESSELLATED\_GEOMETRIC\_SET} & tessellation & Part 42 tessellated geometry & yes & \\
+\texttt{TESSELLATED\_ITEM} & tessellation & Part 42 tessellated geometry & yes & \\
+\texttt{TESSELLATED\_SHAPE\_REPRESENTATION} & tessellation, representation & AIC (application interpreted construct) & yes & \\
+\texttt{TESSELLATED\_SHELL} & tessellation & Part 42 tessellated geometry & yes & \\
+\texttt{TESSELLATED\_SOLID} & tessellation & Part 42 tessellated geometry & yes & \\
+\texttt{TRIANGULATED\_FACE} & tessellation & Part 42 tessellated geometry & yes & \\
+\texttt{TRIANGULATED\_SURFACE\_SET} & tessellation & Part 42 tessellated geometry & yes & \\
+\texttt{ADVANCED\_FACE} & topology & Part 42 topology & yes & 73220\\
+\texttt{BOOLEAN\_RESULT} & topology & Part 42 geometric model & yes & \\
+\texttt{BREP\_WITH\_VOIDS} & topology & Part 42 geometric model & yes & 1\\
+\texttt{CLOSED\_SHELL} & topology & Part 42 topology & yes & 4499\\
+\texttt{CONNECTED\_EDGE\_SET} & topology & Part 42 topology & yes & \\
+\texttt{CONNECTED\_FACE\_SET} & topology & Part 42 topology & yes & \\
+\texttt{CSG\_SOLID} & topology & Part 42 geometric model & yes & \\
+\texttt{EDGE} & topology & Part 42 topology & yes & \\
+\texttt{EDGE\_BASED\_WIREFRAME\_MODEL} & topology & Part 42 geometric model & yes & \\
+\texttt{EDGE\_CURVE} & topology & Part 42 topology & yes & 223898\\
+\texttt{EDGE\_LOOP} & topology & Part 42 topology & yes & 92973\\
+\texttt{EXTRUDED\_AREA\_SOLID} & topology & Part 42 geometric model & yes & \\
+\texttt{FACE} & topology & Part 42 topology & yes & \\
+\texttt{FACETED\_BREP} & topology & Part 42 geometric model & yes & \\
+\texttt{FACE\_BOUND} & topology & Part 42 topology & yes & 17958\\
+\texttt{FACE\_OUTER\_BOUND} & topology & Part 42 topology & yes & 75190\\
+\texttt{FACE\_SURFACE} & topology & Part 42 topology & yes & 4115\\
+\texttt{GEOMETRIC\_CURVE\_SET} & topology & Part 42 geometric model & yes & 206\\
+\texttt{GEOMETRIC\_SET} & topology & Part 42 geometric model & yes & \\
+\texttt{LOOP} & topology & Part 42 topology & yes & \\
+\texttt{MANIFOLD\_SOLID\_BREP} & topology & Part 42 geometric model & yes & 379\\
+\texttt{OPEN\_PATH} & topology & Part 42 topology & yes & \\
+\texttt{OPEN\_SHELL} & topology & Part 42 topology & yes & \\
+\texttt{ORIENTED\_CLOSED\_SHELL} & topology & Part 42 topology & yes & 4\\
+\texttt{ORIENTED\_EDGE} & topology & Part 42 topology & yes & 424774\\
+\texttt{ORIENTED\_FACE} & topology & Part 42 topology & yes & \\
+\texttt{ORIENTED\_OPEN\_SHELL} & topology & Part 42 topology & yes & \\
+\texttt{ORIENTED\_PATH} & topology & Part 42 topology & yes & \\
+\texttt{PATH} & topology & Part 42 topology & yes & \\
+\texttt{POLY\_LOOP} & topology & Part 42 topology & yes & \\
+\texttt{REVOLVED\_AREA\_SOLID} & topology & Part 42 geometric model & yes & \\
+\texttt{SHELL\_BASED\_SURFACE\_MODEL} & topology & Part 42 geometric model & yes & 4115\\
+\texttt{SHELL\_BASED\_WIREFRAME\_MODEL} & topology & Part 42 geometric model & yes & \\
+\texttt{SOLID\_MODEL} & topology & Part 42 geometric model & yes & \\
+\texttt{SUBEDGE} & topology & Part 42 topology & yes & \\
+\texttt{SUBFACE} & topology & Part 42 topology & yes & \\
+\texttt{SWEPT\_AREA\_SOLID} & topology & Part 42 geometric model & yes & \\
+\texttt{VERTEX} & topology & Part 42 topology & yes & \\
+\texttt{VERTEX\_LOOP} & topology & Part 42 topology & yes & 57\\
+\texttt{VERTEX\_POINT} & topology & Part 42 topology & yes & 154288\\
+\texttt{VERTEX\_SHELL} & topology & Part 42 topology & yes & \\
+\texttt{WIRE\_SHELL} & topology & Part 42 topology & yes & \\
+\texttt{AREA\_MEASURE\_WITH\_UNIT} & units & Part 41 measure & yes & \\
+\texttt{AREA\_UNIT} & units & Part 41 measure & yes & \\
+\texttt{CONTEXT\_DEPENDENT\_UNIT} & units & Part 41 measure & yes & \\
+\texttt{CONVERSION\_BASED\_UNIT} & units & Part 41 measure & yes & 104\\
+\texttt{DERIVED\_UNIT} & units & Part 41 measure & yes & \\
+\texttt{DERIVED\_UNIT\_ELEMENT} & units & Part 41 measure & yes & \\
+\texttt{DIMENSIONAL\_EXPONENTS} & units & Part 41 measure & yes & 208\\
+\texttt{GLOBAL\_UNCERTAINTY\_ASSIGNED\_CONTEXT} & units, representation & Part 43 representation & yes & 256\\
+\texttt{GLOBAL\_UNIT\_ASSIGNED\_CONTEXT} & units, representation & Part 43 representation & yes & 256\\
+\texttt{LENGTH\_MEASURE\_WITH\_UNIT} & units & Part 41 measure & yes & 104\\
+\texttt{LENGTH\_UNIT} & units & Part 41 measure & yes & 285\\
+\texttt{MASS\_MEASURE\_WITH\_UNIT} & units & Part 41 measure & yes & \\
+\texttt{MASS\_UNIT} & units & Part 41 measure & yes & \\
+\texttt{MEASURE\_WITH\_UNIT} & units & Part 41 measure & yes & \\
+\texttt{NAMED\_UNIT} & units & Part 41 measure & yes & 647\\
+\texttt{PLANE\_ANGLE\_MEASURE\_WITH\_UNIT} & units & Part 41 measure & yes & \\
+\texttt{PLANE\_ANGLE\_UNIT} & units & Part 41 measure & yes & 181\\
+\texttt{RATIO\_MEASURE\_WITH\_UNIT} & units & Part 41 measure & yes & \\
+\texttt{RATIO\_UNIT} & units & Part 41 measure & yes & \\
+\texttt{SI\_UNIT} & units & Part 41 measure & yes & 543\\
+\texttt{SOLID\_ANGLE\_MEASURE\_WITH\_UNIT} & units & Part 41 measure & yes & \\
+\texttt{SOLID\_ANGLE\_UNIT} & units & Part 41 measure & yes & 181\\
+\texttt{THERMODYNAMIC\_TEMPERATURE\_UNIT} & units & Part 41 measure & yes & \\
+\texttt{TIME\_UNIT} & units & Part 41 measure & yes & \\
+\texttt{UNCERTAINTY\_MEASURE\_WITH\_UNIT} & units & Part 43 representation & yes & 257\\
+\texttt{VOLUME\_MEASURE\_WITH\_UNIT} & units & Part 41 measure & yes & \\
+\texttt{VOLUME\_UNIT} & units & Part 41 measure & yes & \\
+\texttt{CAMERA\_MODEL} & views & Part 46 visual presentation & yes & \\
+\texttt{CAMERA\_MODEL\_D3} & views & Part 46 visual presentation & yes & 16\\
+\texttt{CAMERA\_MODEL\_D3\_WITH\_HLHSR} & views & Part 46 visual presentation & yes & \\
+\texttt{CAMERA\_USAGE} & views & Part 46 visual presentation & yes & \\
+\texttt{DEFAULT\_MODEL\_GEOMETRIC\_VIEW} & views & AP242 & yes & 3\\
+\texttt{DRAUGHTING\_MODEL} & views, representation & Part 46 visual presentation & yes & 18\\
+\texttt{MECHANICAL\_DESIGN\_AND\_DRAUGHTING\_RELATIONSHIP} & views, representation & AP242 & yes & 16\\
+\texttt{MODEL\_GEOMETRIC\_VIEW} & views & AP242 & yes & 14\\
+\texttt{PLANAR\_BOX} & views & Part 46 visual presentation & yes & 16\\
+\texttt{PLANAR\_EXTENT} & views & Part 46 visual presentation & yes & \\
+\texttt{PRESENTATION\_AREA} & views & Part 46 visual presentation & yes & \\
+\texttt{PRESENTATION\_VIEW} & views & Part 46 visual presentation & yes & \\
+\texttt{VIEW\_VOLUME} & views & Part 46 visual presentation & yes & 16\\
+\texttt{GEOMETRIC\_REPRESENTATION\_ITEM} & \emph{neutral} & Part 42 geometry (neutral supertype) & yes & 6445\\
+\texttt{REPRESENTATION\_ITEM} & \emph{neutral} & Part 43 representation (neutral supertype) & yes & 6445\\
+\texttt{TOPOLOGICAL\_REPRESENTATION\_ITEM} & \emph{neutral} & Part 42 topology (neutral supertype) & yes & \\
+\bottomrule\end{longtable}
+\end{document}

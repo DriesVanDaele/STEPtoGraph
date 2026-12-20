@@ -4,3 +4,9 @@ simbench/bank/
 gcn_runs/
 *_graphs/
 __pycache__/
+# LaTeX build files
+docs/*.aux
+docs/*.log
+docs/*.fls
+docs/*.fdb_latexmk
+docs/*.out

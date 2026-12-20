@@ -60,7 +60,7 @@ class AttentionPooling(nn.Module):
         counts = torch.zeros(num_graphs, device=u.device).index_add_(
             0, batch, torch.ones_like(batch, dtype=torch.float))
         mean = torch.zeros(num_graphs, dim, device=u.device).index_add_(
-            0, batch, u @ self.weight) / counts.unsqueeze(1)
+            0, batch, u @ self.weight) / counts.clamp(min=1).unsqueeze(1)   # empty graph -> 0
         context = torch.tanh(mean)                                  # (G, D)
         scores = torch.sigmoid((u * context[batch]).sum(1, keepdim=True))
         return torch.zeros(num_graphs, dim, device=u.device).index_add_(

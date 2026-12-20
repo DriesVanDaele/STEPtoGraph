@@ -21,7 +21,7 @@ import torch
 import torch.nn.functional as F
 
 from .model import StepGCN
-from .step_dataset import TypeVocabulary, collate, load_dataset
+from .step_dataset import TypeVocabulary, cache_suffix, collate, filter_flags, load_dataset
 
 
 def stratified_split(graphs, test_frac, val_frac, seed):
@@ -81,7 +81,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("data_dir")
-    ap.add_argument("--cache-dir", default=None, help="default: DATA_DIR/../<name>_graphs")
+    ap.add_argument("--cache-dir", default=None,
+                    help="default: DATA_DIR/../<name>_graphs[_<filter>]")
+    ap.add_argument("--drop", default=None,
+                    help="entity classes to leave out, e.g. presentation,views (see entity_classes.csv)")
+    ap.add_argument("--keep", default=None, help="keep only these entity classes")
     ap.add_argument("--out-dir", default="gcn_runs")
     ap.add_argument("--epochs", type=int, default=50)
     ap.add_argument("--lr", type=float, default=5e-4)
@@ -98,8 +102,9 @@ def main():
     torch.manual_seed(args.seed)
 
     data_dir = Path(args.data_dir).resolve()
-    cache_dir = args.cache_dir or data_dir.parent / f"{data_dir.name}_graphs"
-    classes, graphs = load_dataset(data_dir, cache_dir, args.max_nodes)
+    flags = filter_flags(args.drop, args.keep)
+    cache_dir = args.cache_dir or data_dir.parent / f"{data_dir.name}_graphs{cache_suffix(flags)}"
+    classes, graphs = load_dataset(data_dir, cache_dir, args.max_nodes, flags=flags)
     train, val, test = stratified_split(graphs, 0.1, 0.1, args.seed)
     vocab = TypeVocabulary(train)
     sizes = [len(g.types) for g in graphs]

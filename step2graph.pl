@@ -2,12 +2,16 @@
           [ step_file/2,          % +File, -step(Header, Entities)
             step_codes/2,         % +Codes/String, -step(Header, Entities)
             step_graph/2,         % +File, -graph(Nodes, Edges)
+            step_graph/3,         % +File, +Options, -graph(Nodes, Edges)
             entities_graph/2,     % +Entities, -graph(Nodes, Edges)
+            entities_graph/3,     % +Entities, +Options, -graph(Nodes, Edges)
+            class_summary/2,      % +Entities, -Summary
             stepfile_to_json/2,   % +File, -JSONDict (Cytoscape elements)
             graph_to_json/2,      % +Graph, -JSONDict
             write_graph_csv/2,    % +Graph, +File      (source,target rows)
             write_graph_json/2,   % +Graph, +File
             convert_file/2,       % +StepFile, +OutFile (.json or CSV)
+            convert_file/3,       % +StepFile, +OutFile, +Options
             convert_directory/2,  % +StepDir, +OutDir   (*.graph CSV files)
             cli/1                 % +Argv: command line entry (see step2graph_cli.pl)
           ]).
@@ -62,6 +66,9 @@ the attribute of entity type Record in which reference #To occurs.
 :- use_module(library(apply)).
 :- use_module(library(lists)).
 :- use_module(library(debug)).
+:- use_module(library(assoc)).
+:- use_module(library(option)).
+:- use_module(step_classes).
 
 :- set_prolog_flag(double_quotes, codes).
 
@@ -103,8 +110,15 @@ step_codes(Text, Step) :-
     phrase(exchange_file(Step), Codes).
 
 step_graph(File, Graph) :-
+    step_graph(File, [], Graph).
+
+%!  step_graph(+File, +Options, -Graph) is det.
+%
+%   Options as for entities_graph/3.
+
+step_graph(File, Options, Graph) :-
     step_file(File, step(_Header, Entities)),
-    entities_graph(Entities, Graph).
+    entities_graph(Entities, Options, Graph).
 
 stepfile_to_json(File, JSON) :-
     step_graph(File, Graph),
@@ -482,11 +496,87 @@ prolog:error_message(syntax_error(step(Expected, Near))) -->
 %   in its attributes. References to undefined instances get a node with
 %   label '$undefined' so that the graph stays well formed.
 
-entities_graph(Entities, graph(Nodes, Edges)) :-
-    maplist(entity_node, Entities, Nodes0),
-    foldl(entity_edges, Entities, Edges, []),
+entities_graph(Entities, Graph) :-
+    entities_graph(Entities, [], Graph).
+
+%!  entities_graph(+Entities, +Options, -Graph) is det.
+%
+%   Options (see step_classes.pl for the classes and their semantics):
+%
+%     drop(+Classes)    leave out instances of these classes
+%     keep(+Classes)    leave out instances of all other classes
+%     annotate(true)    nodes become node(Id, Label, [classes(Cs), context(Ctx)])
+%
+%   Edges to left-out instances are removed (they do not become
+%   '$undefined' nodes). Contexts are computed on the complete file, before
+%   anything is left out.
+
+entities_graph(Entities, Options, graph(Nodes, Edges)) :-
+    (   ( option(annotate(true), Options) ; option(drop(_), Options) ; option(keep(_), Options) )
+    ->  entity_annotations(Entities, Ann),
+        annotations_dropped(Ann, Options, Dropped)
+    ;   Dropped = []
+    ),
+    pairs_keys_values(DPairs, Dropped, Dropped),
+    list_to_assoc(DPairs, DroppedA),
+    exclude(dropped_entity(DroppedA), Entities, Kept),
+    maplist(entity_node, Kept, Nodes0),
+    foldl(entity_edges, Kept, Edges0, []),
+    exclude(edge_to_dropped(DroppedA), Edges0, Edges),
     dangling_nodes(Nodes0, Edges, Dangling),
-    append(Nodes0, Dangling, Nodes).
+    append(Nodes0, Dangling, Nodes1),
+    (   option(annotate(true), Options)
+    ->  maplist(annotate_node(Ann), Nodes1, Nodes)
+    ;   Nodes = Nodes1
+    ).
+
+%   Note: closures over big assocs are plain predicates, not yall lambdas;
+%   a lambda would copy the assoc on every call.
+
+edge_to_dropped(DroppedA, edge(_, To, _)) :-
+    get_assoc(To, DroppedA, _).
+
+dropped_entity(DroppedA, E) :-
+    arg(1, E, Id),
+    get_assoc(Id, DroppedA, _).
+
+annotate_node(Ann, node(Id, Label), node(Id, Label, [classes(Cs), context(Ctx)])) :-
+    (   get_assoc(Id, Ann, annot(Cs, Ctx))
+    ->  true
+    ;   Cs = [], Ctx = []                       % '$undefined' placeholder
+    ).
+
+%!  class_summary(+Entities, -Summary) is det.
+%
+%   Summary = summary(TypeCounts, ClassCounts, ContextCounts, Unclassified):
+%   Type-Count pairs (components of complex instances counted separately),
+%   Class-Count and Context-Count pairs (an instance counts once for each of
+%   its classes / context classes), and the unknown entity types.
+
+class_summary(Entities, summary(TypeCounts, ClassCounts, ContextCounts, Unclassified)) :-
+    findall(T, ( member(E, Entities),
+                 ( E = entity(_, T, _) -> true ; E = entity(_, Rs), member(entity(T, _), Rs) ) ),
+            Types),
+    counts(Types, TypeCounts),
+    entity_annotations(Entities, Ann),
+    assoc_to_values(Ann, Annots),
+    findall(C, ( member(annot(Cs, _), Annots), member(C, Cs) ), Classes),
+    counts(Classes, ClassCounts),
+    findall(C, ( member(annot(_, Ctx), Annots), member(C, Ctx) ), Ctxs),
+    counts(Ctxs, ContextCounts),
+    unclassified_types(Entities, Unclassified).
+
+counts(Items, Counts) :-
+    msort(Items, Sorted),
+    clumped_pairs(Sorted, Counts).
+
+clumped_pairs(Sorted, Counts) :-
+    maplist([X, X-1]>>true, Sorted, Pairs),
+    foldl(add_count, Pairs, [], Rev),
+    reverse(Rev, Counts).
+
+add_count(K-N, [K-M|T], [K-M1|T]) :- !, M1 is M + N.
+add_count(P, Acc, [P|Acc]).
 
 entity_node(entity(Id, Name, _), node(Id, Name)).
 entity_node(entity(Id, Records), node(Id, Label)) :-
@@ -550,6 +640,11 @@ graph_to_json(graph(Nodes, Edges), _{nodes: NodesJ, edges: EdgesJ}) :-
 
 node_json(node(Id, Label), _{data: _{id: IdS, label: Label}}) :-
     format(atom(IdS), '~w', [Id]).
+node_json(node(Id, Label, Attrs), _{data: _{id: IdS, label: Label,
+                                            classes: Cs, context: Ctx}}) :-
+    format(atom(IdS), '~w', [Id]),
+    memberchk(classes(Cs), Attrs),
+    memberchk(context(Ctx), Attrs).
 
 edge_json(edge(F, T, Record-Attr), _{data: _{id: Id, source: FS, target: TS,
                                              record: Record, attribute: Attr}},
@@ -572,7 +667,14 @@ write_graph_json(Graph, File) :-
 %   a two column CSV edge list.
 
 convert_file(StepFile, OutFile) :-
-    step_graph(StepFile, Graph),
+    convert_file(StepFile, OutFile, []).
+
+%!  convert_file(+StepFile, +OutFile, +Options) is det.
+%
+%   Options as for entities_graph/3; annotate(true) only affects JSON.
+
+convert_file(StepFile, OutFile, Options) :-
+    step_graph(StepFile, Options, Graph),
     (   file_name_extension(_, json, OutFile)
     ->  write_graph_json(Graph, OutFile)
     ;   write_graph_csv(Graph, OutFile)
@@ -584,6 +686,9 @@ convert_file(StepFile, OutFile) :-
 %   Files that fail to parse are reported and skipped.
 
 convert_directory(StepDir, OutDir) :-
+    convert_directory(StepDir, OutDir, []).
+
+convert_directory(StepDir, OutDir, Options) :-
     make_directory_path(OutDir),
     directory_files(StepDir, Files0),
     msort(Files0, Files),
@@ -594,7 +699,7 @@ convert_directory(StepDir, OutDir) :-
            ( directory_file_path(StepDir, File, In),
              file_name_extension(Base, graph, OutFile),
              directory_file_path(OutDir, OutFile, Out),
-             catch(( convert_file(In, Out),
+             catch(( convert_file(In, Out, Options),
                      print_message(informational, format('~w -> ~w', [In, Out])) ),
                    E,
                    print_message(error, E)) )).
@@ -603,21 +708,87 @@ convert_directory(StepDir, OutDir) :-
 %
 %   Command line usage (via step2graph_cli.pl):
 %
-%     swipl step2graph_cli.pl FILE.step [OUT.csv|OUT.json]
-%     swipl step2graph_cli.pl STEP_DIR OUT_DIR
+%     swipl step2graph_cli.pl [OPTIONS] FILE.step [OUT.csv|OUT.json]
+%     swipl step2graph_cli.pl [OPTIONS] STEP_DIR OUT_DIR
+%     swipl step2graph_cli.pl --summary FILE.step
+%     swipl step2graph_cli.pl --dropped=CLASS,... FILE.step
 %
-%   Without OUT the CSV edge list is written to standard output.
+%   Options:  --drop=CLASS,...   --keep=CLASS,...   --annotate (JSON only)
+%   Without OUT the CSV edge list is written to standard output. --summary
+%   prints entity counts per type, class and context, and unknown types.
+%   --dropped prints, per class, the instance ids that --drop=CLASS would
+%   leave out, one line "CLASS: ID ID ..." per class.
 
-cli([In, Out]) :-
+cli(Argv) :-
+    partition([A]>>sub_atom(A, 0, _, _, '--'), Argv, Flags, Args),
+    maplist(cli_flag, Flags, Options0),
+    exclude([O]>>(O == summary ; O = dropped(_)), Options0, Options),
+    (   memberchk(summary, Options0)
+    ->  cli_summary(Args)
+    ;   memberchk(dropped(Classes), Options0)
+    ->  cli_dropped(Args, Classes)
+    ;   cli_run(Args, Options)
+    ).
+
+cli_flag(Flag, Option) :-
+    (   atom_concat('--drop=', Cs, Flag)
+    ->  atomic_list_concat(L, ',', Cs), Option = drop(L)
+    ;   atom_concat('--keep=', Cs, Flag)
+    ->  atomic_list_concat(L, ',', Cs), Option = keep(L)
+    ;   Flag == '--annotate'
+    ->  Option = annotate(true)
+    ;   Flag == '--summary'
+    ->  Option = summary
+    ;   atom_concat('--dropped=', Cs, Flag)
+    ->  atomic_list_concat(L, ',', Cs), Option = dropped(L)
+    ;   format(user_error, 'Unknown option ~w~n', [Flag]),
+        cli_usage
+    ).
+
+cli_run([In, Out], Options) :-
     exists_directory(In), !,
-    convert_directory(In, Out).
-cli([In, Out]) :- !,
-    convert_file(In, Out).
-cli([In]) :- !,
-    step_graph(In, graph(_, Edges)),
+    convert_directory(In, Out, Options).
+cli_run([In, Out], Options) :- !,
+    convert_file(In, Out, Options).
+cli_run([In], Options) :- !,
+    step_graph(In, Options, graph(_, Edges)),
     forall(member(edge(F, T, _), Edges), format('~w,~w~n', [F, T])).
-cli(_) :-
+cli_run(_, _) :-
+    cli_usage.
+
+cli_summary([In]) :- !,
+    step_file(In, step(_, Entities)),
+    class_summary(Entities, summary(Types, Classes, Contexts, Unknown)),
+    length(Entities, N),
+    format('~w: ~D instances~n~nclass,instances~n', [In, N]),
+    forall(member(C-K, Classes), format('~w,~w~n', [C, K])),
+    format('~ncontext,instances~n', []),
+    forall(member(C-K, Contexts), format('~w,~w~n', [C, K])),
+    format('~ntype,count,classes~n', []),
+    forall(member(T-K, Types),
+           ( ( type_classes(T, Cs) -> true ; Cs = [unclassified] ),
+             atomic_list_concat(Cs, '|', CsA),
+             format('~w,~w,~w~n', [T, K, CsA]) )),
+    (   Unknown == []
+    ->  true
+    ;   format('~nunclassified types: ~w~n', [Unknown])
+    ).
+cli_summary(_) :-
+    cli_usage.
+
+cli_dropped([In], Classes) :- !,
+    step_file(In, step(_, Entities)),
+    entity_annotations(Entities, Ann),
+    forall(member(C, Classes),
+           ( annotations_dropped(Ann, [drop([C])], Ids),
+             atomic_list_concat(Ids, ' ', IdsA),
+             format('~w: ~w~n', [C, IdsA]) )).
+cli_dropped(_, _) :-
+    cli_usage.
+
+cli_usage :-
     format(user_error,
-           'Usage: swipl step2graph_cli.pl FILE.step [OUT.csv|OUT.json]~n~w~n',
-           ['       swipl step2graph_cli.pl STEP_DIR OUT_DIR']),
+           'Usage: swipl step2graph_cli.pl [--drop=C,..] [--keep=C,..] [--annotate] FILE.step [OUT.csv|OUT.json]~n~w~n~w~n',
+           ['       swipl step2graph_cli.pl [options] STEP_DIR OUT_DIR',
+            '       swipl step2graph_cli.pl --summary FILE.step   |   --dropped=C,.. FILE.step']),
     halt(1).
