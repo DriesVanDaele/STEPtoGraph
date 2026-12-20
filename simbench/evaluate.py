@@ -2,7 +2,7 @@
 
     python -m simbench.evaluate [--bank simbench/bank]
                                 [--methods random,types,wl2,gcn-random]
-                                [--drop CLASSES] [--keep CLASSES]
+                                [--drop CLASSES] [--keep CLASSES] [--features PROFILE]
                                 [--labelled DATA_DIR] [--out results.csv]
 
 Tasks (all use cosine similarity; the gallery is every original in the bank):
@@ -101,11 +101,13 @@ def main():
     ap.add_argument("--methods", default="random,types,wl2,gcn-random")
     ap.add_argument("--drop", default=None, help="entity classes to leave out of every graph")
     ap.add_argument("--keep", default=None, help="keep only these entity classes")
+    ap.add_argument("--features", default=None,
+                    help="node feature profile (feature_rules.csv) for the graph methods")
     ap.add_argument("--labelled", default=None)
     ap.add_argument("--out", default=None, help="also write results as CSV (method,task,metric,value)")
     args = ap.parse_args()
     bank = Path(args.bank)
-    flags = filter_flags(args.drop, args.keep)
+    flags = filter_flags(args.drop, args.keep, args.features)
 
     rows, graphs = load_bank(bank, flags)
     kind = np.array([r["kind"] for r in rows])

@@ -52,6 +52,7 @@ test(syntax_error, error(syntax_error(step(')', _)))) :-
 :- end_tests(step2graph).
 
 :- use_module(step_classes).
+:- use_module(step_features).
 
 %   A vertex, a camera and a styled item, all using geometry:
 %   #3 is used by the vertex (topology), #5 by the camera (views),
@@ -114,3 +115,71 @@ test(filtered_graph_has_no_dangling_nodes, Undefined == []) :-
     append(Undefined0, Missing, Undefined).
 
 :- end_tests(step_classes).
+
+%   ------------------------------------------------------------------
+%   step_features: declarative node features (feature_rules.csv)
+%   ------------------------------------------------------------------
+
+%   A circle and an edge in a file whose length unit is the metre (as in
+%   Onshape exports), and a B-spline curve given as a complex instance.
+features_sample(Es) :-
+    data("#1=CARTESIAN_POINT('',(0.,0.,0.));
+#2=DIRECTION('',(0.,0.,2.));
+#3=DIRECTION('',(1.,0.,0.));
+#4=AXIS2_PLACEMENT_3D('',#1,#2,#3);
+#5=CIRCLE('',#4,0.002);
+#6=CARTESIAN_POINT('',(0.003,0.004,0.));
+#7=VERTEX_POINT('',#1);
+#8=VERTEX_POINT('',#6);
+#9=EDGE_CURVE('',#7,#8,#5,.F.);
+#10=(BOUNDED_CURVE()B_SPLINE_CURVE(2,(#1,#6,#1),.UNSPECIFIED.,.F.,.F.)B_SPLINE_CURVE_WITH_KNOTS((3,3),(0.,1.),.UNSPECIFIED.)CURVE()GEOMETRIC_REPRESENTATION_ITEM()REPRESENTATION_ITEM(''));
+#11=(GEOMETRIC_REPRESENTATION_CONTEXT(3)GLOBAL_UNIT_ASSIGNED_CONTEXT((#12))REPRESENTATION_CONTEXT('',''));
+#12=(CONVERSION_BASED_UNIT('METRE',#13)LENGTH_UNIT()NAMED_UNIT(*));
+#13=LENGTH_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.),#14);
+#14=(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT($,.METRE.));", T),
+    step_codes(T, step(_, Es)).
+
+feature(Es, Profile, Id, Name, Vs) :-
+    entities_features(Es, Profile, _, A),
+    get_assoc(Id, A, Fs),
+    memberchk(f(Name, Vs, _), Fs).
+
+close_to(Xs, Ys) :- maplist([X, Y]>>(abs(X - Y) < 1.0e-9), Xs, Ys).
+
+:- begin_tests(step_features).
+
+test(fold_positioning, F == [1, 2, 3, 4, 6]) :-
+    features_sample(Es), entities_features(Es, invariant, F, _).
+
+test(radius_in_mm_from_metre_file, true(close_to(R, [2.0]))) :-
+    features_sample(Es), feature(Es, invariant, 5, radius, R).
+
+test(chord_through_vertex_paths, true(close_to(C, [5.0]))) :-
+    features_sample(Es), feature(Es, invariant, 9, chord, C).
+
+test(bool_flag, S == [0]) :-
+    features_sample(Es), feature(Es, invariant, 9, same_sense, S).
+
+test(raw_position_through_folded_placement, true(close_to(PA, [0, 0, 0, 0, 0, 1]))) :-
+    features_sample(Es),
+    feature(Es, raw, 5, point, P), feature(Es, raw, 5, axis, A),
+    append(P, A, PA).
+
+test(complex_instance_attributes, [D, N] == [[2], [3]]) :-
+    features_sample(Es),
+    feature(Es, invariant, 10, degree, D), feature(Es, invariant, 10, n_ctrl, N).
+
+test(invariant_has_no_positions, fail) :-
+    features_sample(Es), feature(Es, invariant, 5, point, _).
+
+test(graph_without_folded_nodes, Labels == ['CIRCLE', 'VERTEX_POINT', 'VERTEX_POINT', 'EDGE_CURVE']) :-
+    features_sample(Es),
+    entities_graph(Es, [features(invariant)], graph(Ns, _)),
+    findall(L, ( member(node(_, L, _), Ns),
+                 memberchk(L, ['CIRCLE', 'VERTEX_POINT', 'EDGE_CURVE', 'CARTESIAN_POINT',
+                               'DIRECTION', 'AXIS2_PLACEMENT_3D', '$undefined']) ), Labels).
+
+test(unknown_profile, error(domain_error(_, nope))) :-
+    features_sample(Es), entities_features(Es, nope, _, _).
+
+:- end_tests(step_features).

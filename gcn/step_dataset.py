@@ -30,6 +30,8 @@ import torch
 REPO = Path(__file__).resolve().parent.parent
 CLI = REPO / "step2graph_cli.pl"
 CLASS_TABLE = REPO / "entity_classes.csv"
+FEATURE_RULES = REPO / "feature_rules.csv"
+SCHEMA = REPO / "step_schema.csv"
 STEP_SUFFIXES = {".stp", ".step"}
 
 
@@ -39,15 +41,19 @@ class StepGraph:
     label: int
     types: list          # entity type name per node
     edges: np.ndarray    # (2, E) int64, both directions, no self loops
+    features: list = None   # per node: {name: [values]} or None (parser --features)
+    spec: dict = None       # name -> {"dim": k, "bin": "abs:W" | "log:W" | ""}
 
 
-def filter_flags(drop=None, keep=None):
-    """Command line flags for the parser's class filter.
+def filter_flags(drop=None, keep=None, features=None):
+    """Command line flags for the parser's class filter and feature profile.
 
-    drop/keep: comma separated class names or lists of them."""
+    drop/keep: comma separated class names or lists of them; features: a
+    profile of feature_rules.csv (fold, raw, invariant, scale_invariant)."""
     def join(c):
         return c if isinstance(c, str) else ",".join(c)
-    return ([f"--drop={join(drop)}"] if drop else []) + ([f"--keep={join(keep)}"] if keep else [])
+    return ([f"--drop={join(drop)}"] if drop else []) + ([f"--keep={join(keep)}"] if keep else []) \
+        + ([f"--features={features}"] if features and features != "none" else [])
 
 
 def cache_suffix(flags):
@@ -74,7 +80,8 @@ def convert(step_file, cache_dir, data_dir, flags=()):
     out = Path(cache_dir) / rel.with_suffix(".json")
     newest = Path(step_file).stat().st_mtime
     if flags:
-        newest = max(newest, CLASS_TABLE.stat().st_mtime)
+        newest = max(newest, CLASS_TABLE.stat().st_mtime,
+                     FEATURE_RULES.stat().st_mtime, SCHEMA.stat().st_mtime)
     if out.exists() and out.stat().st_mtime >= newest:
         return out
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -99,7 +106,9 @@ def load_graph(json_path, step_path, label):
     pairs = pairs[pairs[:, 0] != pairs[:, 1]]
     pairs = np.unique(np.sort(pairs, axis=1), axis=0)        # undirected, no duplicates
     edges = np.concatenate([pairs, pairs[:, ::-1]]).T.copy()
-    return StepGraph(str(step_path), label, types, edges)
+    spec = g.get("feature_spec")
+    feats = [n["data"].get("features") or None for n in g["nodes"]] if spec is not None else None
+    return StepGraph(str(step_path), label, types, edges, feats, spec)
 
 
 def load_dataset(data_dir, cache_dir, max_nodes=None, workers=os.cpu_count(), flags=()):
@@ -123,17 +132,86 @@ def load_dataset(data_dir, cache_dir, max_nodes=None, workers=os.cpu_count(), fl
 
 
 class TypeVocabulary:
-    """Entity type -> one-hot index; index 0 is reserved for unseen types."""
+    """Node encoder: one-hot entity type (index 0 = unseen type), followed,
+    when the graphs carry features (parser --features), by one slot per
+    feature (values log-transformed if their bin is log:..., then
+    standardised over the graphs the vocabulary was built from) and one
+    presence bit per feature."""
 
     def __init__(self, graphs):
         names = sorted({t for g in graphs for t in g.types})
         self.index = {t: i + 1 for i, t in enumerate(names)}
+        spec = {}
+        for g in graphs:
+            spec.update(g.spec or {})
+        self.slots = {}                 # name -> [offset, dim, log]
+        off = 0
+        for name in sorted(spec):
+            self.slots[name] = [off, spec[name]["dim"], spec[name]["bin"].startswith("log:")]
+            off += spec[name]["dim"]
+        self.mean, self.std = np.zeros(off), np.ones(off)
+        if off:
+            cols = [[] for _ in range(off)]
+            for g in graphs:
+                for f in g.features or ():
+                    for name, vals in (f or {}).items():
+                        o, d, lg = self.slots[name]
+                        for k, v in enumerate(self._values(vals, lg)[:d]):
+                            cols[o + k].append(v)
+            for c, vs in enumerate(cols):
+                if vs:
+                    self.mean[c], self.std[c] = np.mean(vs), max(np.std(vs), 1e-6)
+
+    @staticmethod
+    def _values(vals, log):
+        return [np.log(max(abs(v), 1e-12)) for v in vals] if log else list(vals)
 
     def __len__(self):
         return len(self.index) + 1
 
+    @property
+    def n_features(self):
+        return len(self.mean)
+
+    @property
+    def dim(self):
+        """Input dimension of a node: types + feature values + presence bits."""
+        return len(self) + self.n_features + len(self.slots)
+
     def encode(self, types):
         return torch.tensor([self.index.get(t, 0) for t in types], dtype=torch.long)
+
+    def encode_nodes(self, g):
+        """(n, dim) float tensor for the nodes of graph g."""
+        x = torch.nn.functional.one_hot(self.encode(g.types), len(self)).float()
+        if not self.slots:
+            return x
+        vals = np.zeros((len(g.types), self.n_features), dtype=np.float32)
+        mask = np.zeros((len(g.types), len(self.slots)), dtype=np.float32)
+        order = {name: i for i, name in enumerate(self.slots)}
+        for v, f in enumerate(g.features or [None] * len(g.types)):
+            for name, fv in (f or {}).items():
+                if name not in self.slots:
+                    continue
+                o, d, lg = self.slots[name]
+                z = (np.array(self._values(fv, lg)[:d]) - self.mean[o:o + d]) / self.std[o:o + d]
+                vals[v, o:o + len(z)] = z
+                mask[v, order[name]] = 1
+        return torch.cat([x, torch.from_numpy(vals), torch.from_numpy(mask)], 1)
+
+    def state(self):
+        return {"index": self.index, "slots": self.slots,
+                "mean": self.mean.tolist(), "std": self.std.tolist()}
+
+    @classmethod
+    def from_state(cls, st):
+        v = cls([])
+        if "index" in st and isinstance(st["index"], dict):
+            v.index, v.slots = st["index"], st["slots"]
+            v.mean, v.std = np.array(st["mean"]), np.array(st["std"])
+        else:                                   # older checkpoints: plain index
+            v.index = st
+        return v
 
 
 def collate(graphs, vocab):
@@ -141,10 +219,10 @@ def collate(graphs, vocab):
     xs, edges, batch, offset = [], [], [], 0
     for i, g in enumerate(graphs):
         n = len(g.types)
-        xs.append(vocab.encode(g.types))
+        xs.append(vocab.encode_nodes(g))
         edges.append(torch.from_numpy(g.edges) + offset)
         batch.append(torch.full((n,), i))
         offset += n
-    x = torch.nn.functional.one_hot(torch.cat(xs), len(vocab)).float()
+    x = torch.cat(xs) if xs else torch.zeros(0, vocab.dim)
     y = torch.tensor([g.label for g in graphs])
     return x, torch.cat(edges, 1), torch.cat(batch), len(graphs), y

@@ -1,0 +1,51 @@
+profiles,entity,attribute,encoding,name,bin
+fold raw invariant scale_invariant,CARTESIAN_POINT,,fold,,
+fold raw invariant scale_invariant,DIRECTION,,fold,,
+fold raw invariant scale_invariant,VECTOR,,fold,,
+fold raw invariant scale_invariant,AXIS1_PLACEMENT,,fold,,
+fold raw invariant scale_invariant,AXIS2_PLACEMENT_2D,,fold,,
+fold raw invariant scale_invariant,AXIS2_PLACEMENT_3D,,fold,,
+raw invariant scale_invariant,ORIENTED_EDGE,orientation,bool,orientation,abs:1
+raw invariant scale_invariant,EDGE_CURVE,same_sense,bool,same_sense,abs:1
+raw invariant scale_invariant,FACE_SURFACE,same_sense,bool,same_sense,abs:1
+raw invariant scale_invariant,FACE_BOUND,orientation,bool,orientation,abs:1
+raw invariant scale_invariant,ORIENTED_CLOSED_SHELL,orientation,bool,orientation,abs:1
+raw,VERTEX_POINT,vertex_geometry.coordinates,point,point,abs:0.1 abs:1 abs:10
+raw,LINE,pnt.coordinates,point,point,abs:0.1 abs:1 abs:10
+raw,LINE,dir.orientation.direction_ratios,direction,axis,abs:0.05 abs:0.5
+raw,CONIC,position.location.coordinates,point,point,abs:0.1 abs:1 abs:10
+raw,CONIC,position.axis.direction_ratios,direction,axis,abs:0.05 abs:0.5
+raw,CONIC,position.ref_direction.direction_ratios,direction,ref_direction,abs:0.05 abs:0.5
+raw,ELEMENTARY_SURFACE,position.location.coordinates,point,point,abs:0.1 abs:1 abs:10
+raw,ELEMENTARY_SURFACE,position.axis.direction_ratios,direction,axis,abs:0.05 abs:0.5
+raw,ELEMENTARY_SURFACE,position.ref_direction.direction_ratios,direction,ref_direction,abs:0.05 abs:0.5
+raw,B_SPLINE_CURVE,control_points_list,points_bbox,ctrl_bbox,abs:0.1 abs:1 abs:10
+raw,B_SPLINE_SURFACE,control_points_list,points_bbox,ctrl_bbox,abs:0.1 abs:1 abs:10
+raw invariant,CIRCLE,radius,length,radius,log:0.05 log:0.3 log:1
+raw invariant,ELLIPSE,semi_axis_1,length,radius,log:0.05 log:0.3 log:1
+raw invariant,ELLIPSE,semi_axis_2,length,radius2,log:0.05 log:0.3 log:1
+raw invariant,CYLINDRICAL_SURFACE,radius,length,radius,log:0.05 log:0.3 log:1
+raw invariant,CONICAL_SURFACE,radius,length,radius,log:0.05 log:0.3 log:1
+raw invariant,SPHERICAL_SURFACE,radius,length,radius,log:0.05 log:0.3 log:1
+raw invariant,TOROIDAL_SURFACE,major_radius,length,radius,log:0.05 log:0.3 log:1
+raw invariant,TOROIDAL_SURFACE,minor_radius,length,radius2,log:0.05 log:0.3 log:1
+raw invariant,EDGE_CURVE,edge_start.vertex_geometry.coordinates|edge_end.vertex_geometry.coordinates,distance,chord,log:0.05 log:0.3 log:1
+scale_invariant,CIRCLE,radius,length_rel,radius,log:0.05 log:0.3 log:1
+scale_invariant,ELLIPSE,semi_axis_1,length_rel,radius,log:0.05 log:0.3 log:1
+scale_invariant,ELLIPSE,semi_axis_2,length_rel,radius2,log:0.05 log:0.3 log:1
+scale_invariant,CYLINDRICAL_SURFACE,radius,length_rel,radius,log:0.05 log:0.3 log:1
+scale_invariant,CONICAL_SURFACE,radius,length_rel,radius,log:0.05 log:0.3 log:1
+scale_invariant,SPHERICAL_SURFACE,radius,length_rel,radius,log:0.05 log:0.3 log:1
+scale_invariant,TOROIDAL_SURFACE,major_radius,length_rel,radius,log:0.05 log:0.3 log:1
+scale_invariant,TOROIDAL_SURFACE,minor_radius,length_rel,radius2,log:0.05 log:0.3 log:1
+scale_invariant,EDGE_CURVE,edge_start.vertex_geometry.coordinates|edge_end.vertex_geometry.coordinates,distance_rel,chord,log:0.05 log:0.3 log:1
+raw invariant scale_invariant,CONICAL_SURFACE,semi_angle,angle,angle,abs:0.01 abs:0.1
+raw invariant scale_invariant,B_SPLINE_CURVE,degree,int,degree,abs:1
+raw invariant scale_invariant,B_SPLINE_CURVE,control_points_list,count,n_ctrl,log:0.1 log:0.5 log:1.5
+invariant,B_SPLINE_CURVE,control_points_list,points_spread,ctrl_spread,log:0.05 log:0.3 log:1
+scale_invariant,B_SPLINE_CURVE,control_points_list,points_spread_rel,ctrl_spread,log:0.05 log:0.3 log:1
+raw invariant scale_invariant,B_SPLINE_SURFACE,u_degree,int,degree,abs:1
+raw invariant scale_invariant,B_SPLINE_SURFACE,v_degree,int,degree2,abs:1
+raw invariant scale_invariant,B_SPLINE_SURFACE,control_points_list,count,n_ctrl,log:0.1 log:0.5 log:1.5
+invariant,B_SPLINE_SURFACE,control_points_list,points_spread,ctrl_spread,log:0.05 log:0.3 log:1
+scale_invariant,B_SPLINE_SURFACE,control_points_list,points_spread_rel,ctrl_spread,log:0.05 log:0.3 log:1

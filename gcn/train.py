@@ -86,6 +86,8 @@ def main():
     ap.add_argument("--drop", default=None,
                     help="entity classes to leave out, e.g. presentation,views (see entity_classes.csv)")
     ap.add_argument("--keep", default=None, help="keep only these entity classes")
+    ap.add_argument("--features", default=None,
+                    help="node feature profile of feature_rules.csv (fold, raw, invariant, scale_invariant)")
     ap.add_argument("--out-dir", default="gcn_runs")
     ap.add_argument("--epochs", type=int, default=50)
     ap.add_argument("--lr", type=float, default=5e-4)
@@ -102,7 +104,7 @@ def main():
     torch.manual_seed(args.seed)
 
     data_dir = Path(args.data_dir).resolve()
-    flags = filter_flags(args.drop, args.keep)
+    flags = filter_flags(args.drop, args.keep, args.features)
     cache_dir = args.cache_dir or data_dir.parent / f"{data_dir.name}_graphs{cache_suffix(flags)}"
     classes, graphs = load_dataset(data_dir, cache_dir, args.max_nodes, flags=flags)
     train, val, test = stratified_split(graphs, 0.1, 0.1, args.seed)
@@ -111,7 +113,7 @@ def main():
     print(f"{len(graphs)} graphs (nodes: median {int(np.median(sizes))}, max {max(sizes)}); "
           f"split {len(train)}/{len(val)}/{len(test)}; {len(vocab) - 1} entity types")
 
-    model = StepGCN(len(vocab), len(classes), dropout=args.dropout)
+    model = StepGCN(vocab.dim, len(classes), dropout=args.dropout)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -130,7 +132,7 @@ def main():
             note += f" lr->{optimizer.param_groups[0]['lr']:.1e}"
         if (vacc, -vloss) > (best[0], -best[1]):
             best = (vacc, vloss)
-            torch.save({"model": model.state_dict(), "vocab": vocab.index,
+            torch.save({"model": model.state_dict(), "vocab": vocab.state(),
                         "classes": classes, "args": vars(args)}, out_dir / "model.pt")
             note += " saved"
         print(f"epoch {epoch:3d} {time.time() - t0:5.1f}s  train loss {loss:.3f} acc {acc:.1%}"

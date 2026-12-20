@@ -69,6 +69,7 @@ the attribute of entity type Record in which reference #To occurs.
 :- use_module(library(assoc)).
 :- use_module(library(option)).
 :- use_module(step_classes).
+:- use_module(step_features).
 
 :- set_prolog_flag(double_quotes, codes).
 
@@ -505,7 +506,12 @@ entities_graph(Entities, Graph) :-
 %
 %     drop(+Classes)    leave out instances of these classes
 %     keep(+Classes)    leave out instances of all other classes
-%     annotate(true)    nodes become node(Id, Label, [classes(Cs), context(Ctx)])
+%     annotate(true)    nodes get attributes classes(Cs) and context(Ctx)
+%     features(Profile) nodes get attribute features([f(Name, Values, Bin)..]),
+%                       and the profile's fold types are left out (see
+%                       step_features.pl, feature_rules.csv); none = off
+%
+%   Nodes with attributes are node(Id, Label, Attrs).
 %
 %   Edges to left-out instances are removed (they do not become
 %   '$undefined' nodes). Contexts are computed on the complete file, before
@@ -517,7 +523,13 @@ entities_graph(Entities, Options, graph(Nodes, Edges)) :-
         annotations_dropped(Ann, Options, Dropped)
     ;   Dropped = []
     ),
-    pairs_keys_values(DPairs, Dropped, Dropped),
+    (   option(features(Profile), Options), Profile \== none
+    ->  entities_features(Entities, Profile, Folded, FeatA),
+        ord_union(Dropped, Folded, Removed)
+    ;   FeatA = none,
+        Removed = Dropped
+    ),
+    pairs_keys_values(DPairs, Removed, Removed),
     list_to_assoc(DPairs, DroppedA),
     exclude(dropped_entity(DroppedA), Entities, Kept),
     maplist(entity_node, Kept, Nodes0),
@@ -526,9 +538,18 @@ entities_graph(Entities, Options, graph(Nodes, Edges)) :-
     dangling_nodes(Nodes0, Edges, Dangling),
     append(Nodes0, Dangling, Nodes1),
     (   option(annotate(true), Options)
-    ->  maplist(annotate_node(Ann), Nodes1, Nodes)
-    ;   Nodes = Nodes1
+    ->  maplist(annotate_node(Ann), Nodes1, Nodes2)
+    ;   Nodes2 = Nodes1
+    ),
+    (   FeatA == none
+    ->  Nodes = Nodes2
+    ;   maplist(feature_node(FeatA), Nodes2, Nodes)
     ).
+
+feature_node(FeatA, N0, node(Id, Label, Attrs)) :-
+    (   N0 = node(Id, Label) -> A0 = [] ; N0 = node(Id, Label, A0) ),
+    (   get_assoc(Id, FeatA, Fs) -> true ; Fs = [] ),
+    append(A0, [features(Fs)], Attrs).
 
 %   Note: closures over big assocs are plain predicates, not yall lambdas;
 %   a lambda would copy the assoc on every call.
@@ -594,9 +615,11 @@ record_edges(Id, entity(Name, Params), E0, E) :-
 attribute_edges([], _, _, _, E, E).
 attribute_edges([P|Ps], I, Id, Name, E0, E) :-
     param_refs(P, Refs, []),
-    foldl([To, [edge(Id, To, Name-I)|T], T]>>true, Refs, E0, E1),
+    foldl(ref_edge(Id, Name, I), Refs, E0, E1),
     I1 is I + 1,
     attribute_edges(Ps, I1, Id, Name, E1, E).
+
+ref_edge(Id, Name, I, To, [edge(Id, To, Name-I)|T], T).
 
 param_refs(ref(N), [N|T], T) :- !.
 param_refs(list(Ps), R, T) :- !, foldl(param_refs, Ps, R, T).
@@ -634,17 +657,37 @@ write_graph_csv(graph(_, Edges), File) :-
 %
 %   Cytoscape.js elements format.
 
-graph_to_json(graph(Nodes, Edges), _{nodes: NodesJ, edges: EdgesJ}) :-
+graph_to_json(graph(Nodes, Edges), JSON) :-
     maplist(node_json, Nodes, NodesJ),
-    foldl(edge_json, Edges, EdgesJ, 1, _).
+    foldl(edge_json, Edges, EdgesJ, 1, _),
+    graph_feature_spec(Nodes, Spec),
+    (   dict_pairs(Spec, _, []), \+ ( member(node(_, _, A), Nodes), memberchk(features(_), A) )
+    ->  JSON = _{nodes: NodesJ, edges: EdgesJ}
+    ;   JSON = _{nodes: NodesJ, edges: EdgesJ, feature_spec: Spec}
+    ).
 
 node_json(node(Id, Label), _{data: _{id: IdS, label: Label}}) :-
     format(atom(IdS), '~w', [Id]).
-node_json(node(Id, Label, Attrs), _{data: _{id: IdS, label: Label,
-                                            classes: Cs, context: Ctx}}) :-
+node_json(node(Id, Label, Attrs), _{data: Data}) :-
     format(atom(IdS), '~w', [Id]),
-    memberchk(classes(Cs), Attrs),
-    memberchk(context(Ctx), Attrs).
+    foldl(node_attr_json, Attrs, _{id: IdS, label: Label}, Data).
+
+node_attr_json(classes(Cs), D0, D) :- put_dict(classes, D0, Cs, D).
+node_attr_json(context(Cs), D0, D) :- put_dict(context, D0, Cs, D).
+node_attr_json(features(Fs), D0, D) :-
+    foldl(feature_json, Fs, _{}, FD),
+    put_dict(features, D0, FD, D).
+
+feature_json(f(N, Vs, _), F0, F) :- put_dict(N, F0, Vs, F).
+
+%   feature_spec: name -> {dim, bin} over all nodes (bins come from the rules)
+graph_feature_spec(Nodes, Spec) :-
+    findall(N-_{dim: Dim, bin: B},
+            ( member(node(_, _, Attrs), Nodes), memberchk(features(Fs), Attrs),
+              member(f(N, Vs, B), Fs), length(Vs, Dim) ),
+            Pairs0),
+    sort(1, @<, Pairs0, Pairs),
+    dict_pairs(Spec, _, Pairs).
 
 edge_json(edge(F, T, Record-Attr), _{data: _{id: Id, source: FS, target: TS,
                                              record: Record, attribute: Attr}},
@@ -714,6 +757,8 @@ convert_directory(StepDir, OutDir, Options) :-
 %     swipl step2graph_cli.pl --dropped=CLASS,... FILE.step
 %
 %   Options:  --drop=CLASS,...   --keep=CLASS,...   --annotate (JSON only)
+%             --features=PROFILE (JSON only; profiles in feature_rules.csv:
+%             fold, raw, invariant, scale_invariant; none = off)
 %   Without OUT the CSV edge list is written to standard output. --summary
 %   prints entity counts per type, class and context, and unknown types.
 %   --dropped prints, per class, the instance ids that --drop=CLASS would
@@ -737,6 +782,8 @@ cli_flag(Flag, Option) :-
     ->  atomic_list_concat(L, ',', Cs), Option = keep(L)
     ;   Flag == '--annotate'
     ->  Option = annotate(true)
+    ;   atom_concat('--features=', P, Flag)
+    ->  Option = features(P)
     ;   Flag == '--summary'
     ->  Option = summary
     ;   atom_concat('--dropped=', Cs, Flag)
@@ -788,7 +835,7 @@ cli_dropped(_, _) :-
 
 cli_usage :-
     format(user_error,
-           'Usage: swipl step2graph_cli.pl [--drop=C,..] [--keep=C,..] [--annotate] FILE.step [OUT.csv|OUT.json]~n~w~n~w~n',
+           'Usage: swipl step2graph_cli.pl [--drop=C,..] [--keep=C,..] [--annotate] [--features=P] FILE.step [OUT.csv|OUT.json]~n~w~n~w~n',
            ['       swipl step2graph_cli.pl [options] STEP_DIR OUT_DIR',
             '       swipl step2graph_cli.pl --summary FILE.step   |   --dropped=C,.. FILE.step']),
     halt(1).

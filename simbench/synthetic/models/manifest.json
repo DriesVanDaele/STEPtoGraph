@@ -1,0 +1,1811 @@
+{
+ "groups": [
+  {
+   "name": "spiky_sphere",
+   "note": "thin spikes: few surface samples land on them, but each adds faces",
+   "models": [
+    {
+     "name": "smooth",
+     "file": "spiky_sphere/smooth.step",
+     "mesh": "spiky_sphere/smooth.npz",
+     "design": {
+      "radius": 10,
+      "spikes": 0,
+      "spike_base": 0,
+      "height": 0,
+      "seed": 0
+     },
+     "export": {},
+     "signature": {
+      "faces": 1,
+      "edges": 1,
+      "vertices": 2,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "SPHERE": 1
+      }
+     },
+     "volume": 4188.790204786391
+    },
+    {
+     "name": "spikes20_h0.1",
+     "file": "spiky_sphere/spikes20_h0.1.step",
+     "mesh": "spiky_sphere/spikes20_h0.1.npz",
+     "design": {
+      "radius": 10,
+      "spikes": 20,
+      "spike_base": 0.3,
+      "height": 0.1,
+      "seed": 0
+     },
+     "export": {},
+     "signature": {
+      "faces": 21,
+      "edges": 41,
+      "vertices": 42,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "SPHERE": 1,
+       "CONE": 20
+      }
+     },
+     "volume": 4188.795451784237
+    },
+    {
+     "name": "spikes20_h0.3",
+     "file": "spiky_sphere/spikes20_h0.3.step",
+     "mesh": "spiky_sphere/spikes20_h0.3.npz",
+     "design": {
+      "radius": 10,
+      "spikes": 20,
+      "spike_base": 0.3,
+      "height": 0.3,
+      "seed": 0
+     },
+     "export": {},
+     "signature": {
+      "faces": 21,
+      "edges": 41,
+      "vertices": 42,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "SPHERE": 1,
+       "CONE": 20
+      }
+     },
+     "volume": 4188.869967546138
+    },
+    {
+     "name": "spikes20_h1",
+     "file": "spiky_sphere/spikes20_h1.step",
+     "mesh": "spiky_sphere/spikes20_h1.npz",
+     "design": {
+      "radius": 10,
+      "spikes": 20,
+      "spike_base": 0.3,
+      "height": 1,
+      "seed": 0
+     },
+     "export": {},
+     "signature": {
+      "faces": 21,
+      "edges": 41,
+      "vertices": 42,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "SPHERE": 1,
+       "CONE": 20
+      }
+     },
+     "volume": 4189.630486292847
+    },
+    {
+     "name": "spikes20_h3",
+     "file": "spiky_sphere/spikes20_h3.step",
+     "mesh": "spiky_sphere/spikes20_h3.npz",
+     "design": {
+      "radius": 10,
+      "spikes": 20,
+      "spike_base": 0.3,
+      "height": 3,
+      "seed": 0
+     },
+     "export": {},
+     "signature": {
+      "faces": 21,
+      "edges": 41,
+      "vertices": 42,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "SPHERE": 1,
+       "CONE": 20
+      }
+     },
+     "volume": 4192.951548289368
+    },
+    {
+     "name": "spikes20_h3_moved",
+     "file": "spiky_sphere/spikes20_h3_moved.step",
+     "mesh": "spiky_sphere/spikes20_h3_moved.npz",
+     "design": {
+      "radius": 10,
+      "spikes": 20,
+      "spike_base": 0.3,
+      "height": 3,
+      "seed": 1
+     },
+     "export": {},
+     "signature": {
+      "faces": 21,
+      "edges": 44,
+      "vertices": 44,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "SPHERE": 1,
+       "CONE": 20
+      }
+     },
+     "volume": 4192.952010531473
+    },
+    {
+     "name": "spikes21_h3",
+     "file": "spiky_sphere/spikes21_h3.step",
+     "mesh": "spiky_sphere/spikes21_h3.npz",
+     "design": {
+      "radius": 10,
+      "spikes": 21,
+      "spike_base": 0.3,
+      "height": 3,
+      "seed": 0
+     },
+     "export": {},
+     "signature": {
+      "faces": 22,
+      "edges": 43,
+      "vertices": 44,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "SPHERE": 1,
+       "CONE": 21
+      }
+     },
+     "volume": 4193.159750459795
+    }
+   ],
+   "geometry": [
+    [
+     0.0,
+     1.253462639851021e-06,
+     1.9041465692308347e-05,
+     0.00020055044338903902,
+     0.0009924359125553991,
+     0.000992497337739257,
+     0.001042073387797435
+    ],
+    [
+     1.253462639851021e-06,
+     0.0,
+     1.778941753970335e-05,
+     0.0001992986259258958,
+     0.0009911851483718071,
+     0.0009937488272274229,
+     0.0010427763518343293
+    ],
+    [
+     1.9041465692308347e-05,
+     1.778941753970335e-05,
+     0.0,
+     0.0001815068305471717,
+     0.0009734074404794433,
+     0.001011508437617974,
+     0.0010531817383215088
+    ],
+    [
+     0.00020055044338903902,
+     0.0001992986259258958,
+     0.0001815068305471717,
+     0.0,
+     0.0007920324402745618,
+     0.0011922871048284428,
+     0.001171837155556755
+    ],
+    [
+     0.0009924359125553991,
+     0.0009911851483718071,
+     0.0009734074404794433,
+     0.0007920324402745618,
+     0.0,
+     0.0019800857867722484,
+     0.0018048303565258745
+    ],
+    [
+     0.000992497337739257,
+     0.0009937488272274229,
+     0.001011508437617974,
+     0.0011922871048284428,
+     0.0019800857867722484,
+     0.0,
+     0.0020320279736399088
+    ],
+    [
+     0.001042073387797435,
+     0.0010427763518343293,
+     0.0010531817383215088,
+     0.001171837155556755,
+     0.0018048303565258745,
+     0.0020320279736399088,
+     0.0
+    ]
+   ],
+   "sweep": [
+    "smooth",
+    [
+     "spikes20_h0.1",
+     "spikes20_h0.3",
+     "spikes20_h1",
+     "spikes20_h3"
+    ],
+    "height"
+   ]
+  },
+  {
+   "name": "spike_count",
+   "note": "100 vs 101 spikes: every method should call these near; calibrates 'near'",
+   "models": [
+    {
+     "name": "spikes50",
+     "file": "spike_count/spikes50.step",
+     "mesh": "spike_count/spikes50.npz",
+     "design": {
+      "radius": 10,
+      "spikes": 50,
+      "spike_base": 0.3,
+      "height": 1,
+      "seed": 0
+     },
+     "export": {},
+     "signature": {
+      "faces": 51,
+      "edges": 104,
+      "vertices": 104,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "SPHERE": 1,
+       "CONE": 50
+      }
+     },
+     "volume": 4190.890869949362
+    },
+    {
+     "name": "spikes100",
+     "file": "spike_count/spikes100.step",
+     "mesh": "spike_count/spikes100.npz",
+     "design": {
+      "radius": 10,
+      "spikes": 100,
+      "spike_base": 0.3,
+      "height": 1,
+      "seed": 0
+     },
+     "export": {},
+     "signature": {
+      "faces": 101,
+      "edges": 210,
+      "vertices": 208,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "SPHERE": 1,
+       "CONE": 100
+      }
+     },
+     "volume": 4192.99156855654
+    },
+    {
+     "name": "spikes101",
+     "file": "spike_count/spikes101.step",
+     "mesh": "spike_count/spikes101.npz",
+     "design": {
+      "radius": 10,
+      "spikes": 101,
+      "spike_base": 0.3,
+      "height": 1,
+      "seed": 0
+     },
+     "export": {},
+     "signature": {
+      "faces": 102,
+      "edges": 212,
+      "vertices": 210,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "SPHERE": 1,
+       "CONE": 101
+      }
+     },
+     "volume": 4193.033624646981
+    }
+   ],
+   "geometry": [
+    [
+     0.0,
+     0.0015022518781794166,
+     0.001512289535990161
+    ],
+    [
+     0.0015022518781794166,
+     0.0,
+     0.0010105218009024144
+    ],
+    [
+     0.001512289535990161,
+     0.0010105218009024144,
+     0.0
+    ]
+   ],
+   "sweep": null
+  },
+  {
+   "name": "plate_hole",
+   "note": "a tiny hole: geometrically nothing, topologically (and functionally) a feature",
+   "models": [
+    {
+     "name": "plain",
+     "file": "plate_hole/plain.step",
+     "mesh": "plate_hole/plain.npz",
+     "design": {
+      "hole_r": 0,
+      "hole_x": 0,
+      "hole_y": 0
+     },
+     "export": {},
+     "signature": {
+      "faces": 6,
+      "edges": 12,
+      "vertices": 8,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6
+      }
+     },
+     "volume": 6000.0
+    },
+    {
+     "name": "hole_r0.1",
+     "file": "plate_hole/hole_r0.1.step",
+     "mesh": "plate_hole/hole_r0.1.npz",
+     "design": {
+      "hole_r": 0.1,
+      "hole_x": 20,
+      "hole_y": 15
+     },
+     "export": {},
+     "signature": {
+      "faces": 7,
+      "edges": 15,
+      "vertices": 10,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6,
+       "CYLINDER": 1
+      }
+     },
+     "volume": 5999.8429203673195
+    },
+    {
+     "name": "hole_r0.5",
+     "file": "plate_hole/hole_r0.5.step",
+     "mesh": "plate_hole/hole_r0.5.npz",
+     "design": {
+      "hole_r": 0.5,
+      "hole_x": 20,
+      "hole_y": 15
+     },
+     "export": {},
+     "signature": {
+      "faces": 7,
+      "edges": 15,
+      "vertices": 10,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6,
+       "CYLINDER": 1
+      }
+     },
+     "volume": 5996.073009183013
+    },
+    {
+     "name": "hole_r3",
+     "file": "plate_hole/hole_r3.step",
+     "mesh": "plate_hole/hole_r3.npz",
+     "design": {
+      "hole_r": 3,
+      "hole_x": 20,
+      "hole_y": 15
+     },
+     "export": {},
+     "signature": {
+      "faces": 7,
+      "edges": 15,
+      "vertices": 10,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6,
+       "CYLINDER": 1
+      }
+     },
+     "volume": 5858.62833058846
+    },
+    {
+     "name": "hole_r3_corner",
+     "file": "plate_hole/hole_r3_corner.step",
+     "mesh": "plate_hole/hole_r3_corner.npz",
+     "design": {
+      "hole_r": 3,
+      "hole_x": 6,
+      "hole_y": 6
+     },
+     "export": {},
+     "signature": {
+      "faces": 7,
+      "edges": 15,
+      "vertices": 10,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6,
+       "CYLINDER": 1
+      }
+     },
+     "volume": 5858.62833058846
+    }
+   ],
+   "geometry": [
+    [
+     0.0,
+     2.6179938779932858e-05,
+     0.0006544984694977151,
+     0.0235619449019235,
+     0.0235619449019235
+    ],
+    [
+     2.6179938779932858e-05,
+     0.0,
+     0.0006283349804891048,
+     0.023536381144160724,
+     0.023588124840703432
+    ],
+    [
+     0.0006544984694977151,
+     0.0006283349804891048,
+     0.0,
+     0.022922449140304956,
+     0.024216443371421516
+    ],
+    [
+     0.0235619449019235,
+     0.023536381144160724,
+     0.022922449140304956,
+     0.0,
+     0.047123889803847
+    ],
+    [
+     0.0235619449019235,
+     0.023588124840703432,
+     0.024216443371421516,
+     0.047123889803847,
+     0.0
+    ]
+   ],
+   "sweep": [
+    "plain",
+    [
+     "hole_r0.1",
+     "hole_r0.5",
+     "hole_r3"
+    ],
+    "hole_r"
+   ]
+  },
+  {
+   "name": "ring",
+   "note": "a cut ring: tiny geometric gap, change of genus",
+   "models": [
+    {
+     "name": "closed",
+     "file": "ring/closed.step",
+     "mesh": "ring/closed.npz",
+     "design": {
+      "gap": 0
+     },
+     "export": {},
+     "signature": {
+      "faces": 4,
+      "edges": 6,
+      "vertices": 4,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "CYLINDER": 2,
+       "PLANE": 2
+      }
+     },
+     "volume": 480.66367599923825
+    },
+    {
+     "name": "gap0.1",
+     "file": "ring/gap0.1.step",
+     "mesh": "ring/gap0.1.npz",
+     "design": {
+      "gap": 0.1
+     },
+     "export": {},
+     "signature": {
+      "faces": 6,
+      "edges": 12,
+      "vertices": 8,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "CYLINDER": 2,
+       "PLANE": 4
+      }
+     },
+     "volume": 479.7636706420056
+    },
+    {
+     "name": "gap2",
+     "file": "ring/gap2.step",
+     "mesh": "ring/gap2.npz",
+     "design": {
+      "gap": 2
+     },
+     "export": {},
+     "signature": {
+      "faces": 6,
+      "edges": 12,
+      "vertices": 8,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "CYLINDER": 2,
+       "PLANE": 4
+      }
+     },
+     "volume": 462.6205288574871
+    }
+   ],
+   "geometry": [
+    [
+     0.0,
+     0.0018724222406897337,
+     0.037537987667243235
+    ],
+    [
+     0.0018724222406897337,
+     0.0,
+     0.0357324717012818
+    ],
+    [
+     0.037537987667243235,
+     0.0357324717012818,
+     0.0
+    ]
+   ],
+   "sweep": [
+    "closed",
+    [
+     "gap0.1",
+     "gap2"
+    ],
+    "gap"
+   ]
+  },
+  {
+   "name": "edge_finish",
+   "note": "cosmetic edge treatment multiplies the faces; fillet vs chamfer differ in surface type",
+   "models": [
+    {
+     "name": "sharp",
+     "file": "edge_finish/sharp.step",
+     "mesh": "edge_finish/sharp.npz",
+     "design": {
+      "finish": "none",
+      "size": 0
+     },
+     "export": {},
+     "signature": {
+      "faces": 6,
+      "edges": 12,
+      "vertices": 8,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6
+      }
+     },
+     "volume": 7999.999999999998
+    },
+    {
+     "name": "fillet0.5",
+     "file": "edge_finish/fillet0.5.step",
+     "mesh": "edge_finish/fillet0.5.npz",
+     "design": {
+      "finish": "fillet",
+      "size": 0.5
+     },
+     "export": {},
+     "signature": {
+      "faces": 26,
+      "edges": 48,
+      "vertices": 24,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6,
+       "CYLINDER": 12,
+       "SPHERE": 8
+      }
+     },
+     "volume": 7987.291294089254
+    },
+    {
+     "name": "fillet2",
+     "file": "edge_finish/fillet2.step",
+     "mesh": "edge_finish/fillet2.npz",
+     "design": {
+      "finish": "fillet",
+      "size": 2
+     },
+     "export": {},
+     "signature": {
+      "faces": 26,
+      "edges": 48,
+      "vertices": 24,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6,
+       "CYLINDER": 12,
+       "SPHERE": 8
+      }
+     },
+     "volume": 7804.696111127531
+    },
+    {
+     "name": "chamfer0.5",
+     "file": "edge_finish/chamfer0.5.step",
+     "mesh": "edge_finish/chamfer0.5.npz",
+     "design": {
+      "finish": "chamfer",
+      "size": 0.5
+     },
+     "export": {},
+     "signature": {
+      "faces": 26,
+      "edges": 48,
+      "vertices": 24,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 26
+      }
+     },
+     "volume": 7970.666666666664
+    },
+    {
+     "name": "chamfer2",
+     "file": "edge_finish/chamfer2.step",
+     "mesh": "edge_finish/chamfer2.npz",
+     "design": {
+      "finish": "chamfer",
+      "size": 2
+     },
+     "export": {},
+     "signature": {
+      "faces": 26,
+      "edges": 48,
+      "vertices": 24,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 26
+      }
+     },
+     "volume": 7562.666666666664
+    }
+   ],
+   "geometry": [
+    [
+     0.0,
+     0.0015885882388431585,
+     0.024412986109058468,
+     0.0036666666666667434,
+     0.05466666666666675
+    ],
+    [
+     0.0015885882388431585,
+     0.0,
+     0.02286071413181667,
+     0.0020813848913825406,
+     0.053162531800589136
+    ],
+    [
+     0.024412986109058468,
+     0.02286071413181667,
+     0.0,
+     0.020822669229566583,
+     0.03101074545564858
+    ],
+    [
+     0.0036666666666667434,
+     0.0020813848913825406,
+     0.020822669229566583,
+     0.0,
+     0.051187688190030126
+    ],
+    [
+     0.05466666666666675,
+     0.053162531800589136,
+     0.03101074545564858,
+     0.051187688190030126,
+     0.0
+    ]
+   ],
+   "sweep": [
+    "sharp",
+    [
+     "fillet0.5",
+     "fillet2"
+    ],
+    "size"
+   ]
+  },
+  {
+   "name": "box_family",
+   "note": "same volume and identical topology, very different shapes",
+   "models": [
+    {
+     "name": "cube",
+     "file": "box_family/cube.step",
+     "mesh": "box_family/cube.npz",
+     "design": {
+      "x": 10,
+      "y": 10,
+      "z": 10
+     },
+     "export": {},
+     "signature": {
+      "faces": 6,
+      "edges": 12,
+      "vertices": 8,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6
+      }
+     },
+     "volume": 999.9999999999998
+    },
+    {
+     "name": "bar",
+     "file": "box_family/bar.step",
+     "mesh": "box_family/bar.npz",
+     "design": {
+      "x": 5,
+      "y": 5,
+      "z": 40
+     },
+     "export": {},
+     "signature": {
+      "faces": 6,
+      "edges": 12,
+      "vertices": 8,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6
+      }
+     },
+     "volume": 999.9999999999998
+    },
+    {
+     "name": "slab",
+     "file": "box_family/slab.step",
+     "mesh": "box_family/slab.npz",
+     "design": {
+      "x": 20,
+      "y": 20,
+      "z": 2.5
+     },
+     "export": {},
+     "signature": {
+      "faces": 6,
+      "edges": 12,
+      "vertices": 8,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6
+      }
+     },
+     "volume": 999.9999999999998
+    },
+    {
+     "name": "cube_bigger",
+     "file": "box_family/cube_bigger.step",
+     "mesh": "box_family/cube_bigger.npz",
+     "design": {
+      "x": 11,
+      "y": 11,
+      "z": 11
+     },
+     "export": {},
+     "signature": {
+      "faces": 6,
+      "edges": 12,
+      "vertices": 8,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6
+      }
+     },
+     "volume": 1330.9999999999998
+    }
+   ],
+   "geometry": [
+    [
+     0.0,
+     0.8571428571428571,
+     0.8571428571428571,
+     0.2486851990984223
+    ],
+    [
+     0.8571428571428571,
+     0.0,
+     0.967741935483871,
+     0.8662451361867703
+    ],
+    [
+     0.8571428571428571,
+     0.967741935483871,
+     0.0,
+     0.8508750308109441
+    ],
+    [
+     0.2486851990984223,
+     0.8662451361867703,
+     0.8508750308109441,
+     0.0
+    ]
+   ],
+   "sweep": null
+  },
+  {
+   "name": "bumps",
+   "note": "bumps and dimples: same face types and counts, opposite orientation",
+   "models": [
+    {
+     "name": "bumps_r2",
+     "file": "bumps/bumps_r2.step",
+     "mesh": "bumps/bumps_r2.npz",
+     "design": {
+      "kind": "bump",
+      "r": 2
+     },
+     "export": {},
+     "signature": {
+      "faces": 15,
+      "edges": 30,
+      "vertices": 26,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6,
+       "SPHERE": 9
+      }
+     },
+     "volume": 8150.79644737231
+    },
+    {
+     "name": "dimples_r2",
+     "file": "bumps/dimples_r2.step",
+     "mesh": "bumps/dimples_r2.npz",
+     "design": {
+      "kind": "dimple",
+      "r": 2
+     },
+     "export": {},
+     "signature": {
+      "faces": 15,
+      "edges": 30,
+      "vertices": 26,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6,
+       "SPHERE": 9
+      }
+     },
+     "volume": 7849.203552627689
+    },
+    {
+     "name": "bumps_r1",
+     "file": "bumps/bumps_r1.step",
+     "mesh": "bumps/bumps_r1.npz",
+     "design": {
+      "kind": "bump",
+      "r": 1
+     },
+     "export": {},
+     "signature": {
+      "faces": 15,
+      "edges": 30,
+      "vertices": 26,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6,
+       "SPHERE": 9
+      }
+     },
+     "volume": 8018.849555921536
+    }
+   ],
+   "geometry": [
+    [
+     0.0,
+     0.037001647224529796,
+     0.01618822066073078
+    ],
+    [
+     0.037001647224529796,
+     0.0,
+     0.021155902989671755
+    ],
+    [
+     0.01618822066073078,
+     0.021155902989671755,
+     0.0
+    ]
+   ],
+   "sweep": null
+  },
+  {
+   "name": "bracket",
+   "note": "one parameter edit away; mirror image is a different but closely related part",
+   "models": [
+    {
+     "name": "base",
+     "file": "bracket/base.step",
+     "mesh": "bracket/base.npz",
+     "design": {
+      "flange": 30,
+      "thickness": 3,
+      "hole_r": 2
+     },
+     "export": {},
+     "signature": {
+      "faces": 10,
+      "edges": 24,
+      "vertices": 16,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 8,
+       "CYLINDER": 2
+      }
+     },
+     "volume": 3344.6017763138448
+    },
+    {
+     "name": "flange40",
+     "file": "bracket/flange40.step",
+     "mesh": "bracket/flange40.npz",
+     "design": {
+      "flange": 40,
+      "thickness": 3,
+      "hole_r": 2
+     },
+     "export": {},
+     "signature": {
+      "faces": 10,
+      "edges": 24,
+      "vertices": 16,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 8,
+       "CYLINDER": 2
+      }
+     },
+     "volume": 3944.6017763138448
+    },
+    {
+     "name": "thick5",
+     "file": "bracket/thick5.step",
+     "mesh": "bracket/thick5.npz",
+     "design": {
+      "flange": 30,
+      "thickness": 5,
+      "hole_r": 2
+     },
+     "export": {},
+     "signature": {
+      "faces": 10,
+      "edges": 24,
+      "vertices": 16,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 8,
+       "CYLINDER": 2
+      }
+     },
+     "volume": 5374.336293856409
+    },
+    {
+     "name": "mirrored",
+     "file": "bracket/mirrored.step",
+     "mesh": "bracket/mirrored.npz",
+     "design": {
+      "flange": 30,
+      "thickness": 3,
+      "hole_r": 2,
+      "mirrored": true
+     },
+     "export": {},
+     "signature": {
+      "faces": 10,
+      "edges": 24,
+      "vertices": 16,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 8,
+       "CYLINDER": 2
+      }
+     },
+     "volume": 3344.6017763138448
+    }
+   ],
+   "geometry": [
+    [
+     0.0,
+     0.16959999825596825,
+     0.37767166149666226,
+     0.022291991806571047
+    ],
+    [
+     0.16959999825596825,
+     0.0,
+     0.4499528959300903,
+     0.16959999825596825
+    ],
+    [
+     0.37767166149666226,
+     0.4499528959300903,
+     0.0,
+     0.3889724629317418
+    ],
+    [
+     0.022291991806571047,
+     0.16959999825596825,
+     0.3889724629317418,
+     0.0
+    ]
+   ],
+   "sweep": null
+  },
+  {
+   "name": "representation",
+   "note": "the same design written differently should match; one real edit for contrast",
+   "models": [
+    {
+     "name": "base",
+     "file": "representation/base.step",
+     "mesh": "representation/base.npz",
+     "design": {
+      "flange": 30,
+      "thickness": 3,
+      "hole_r": 2,
+      "boss": true
+     },
+     "export": {},
+     "signature": {
+      "faces": 12,
+      "edges": 27,
+      "vertices": 18,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 9,
+       "CYLINDER": 3
+      }
+     },
+     "volume": 3570.7964473723114
+    },
+    {
+     "name": "moved",
+     "file": "representation/moved.step",
+     "mesh": "representation/moved.npz",
+     "design": {
+      "flange": 30,
+      "thickness": 3,
+      "hole_r": 2,
+      "boss": true
+     },
+     "export": {
+      "rotate": [
+       [
+        1,
+        1,
+        0
+       ],
+       37
+      ],
+      "translate": [
+       50,
+       -20,
+       10
+      ]
+     },
+     "signature": {
+      "faces": 12,
+      "edges": 27,
+      "vertices": 18,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 9,
+       "CYLINDER": 3
+      }
+     },
+     "volume": 3570.7964473723114
+    },
+    {
+     "name": "inch_to_mm",
+     "file": "representation/inch_to_mm.step",
+     "mesh": "representation/inch_to_mm.npz",
+     "design": {
+      "flange": 30,
+      "thickness": 3,
+      "hole_r": 2,
+      "boss": true
+     },
+     "export": {
+      "scale": 25.4
+     },
+     "signature": {
+      "faces": 12,
+      "edges": 27,
+      "vertices": 18,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 9,
+       "CYLINDER": 3
+      }
+     },
+     "volume": 3570.7964473723114
+    },
+    {
+     "name": "nurbs",
+     "file": "representation/nurbs.step",
+     "mesh": "representation/nurbs.npz",
+     "design": {
+      "flange": 30,
+      "thickness": 3,
+      "hole_r": 2,
+      "boss": true
+     },
+     "export": {
+      "nurbs": true
+     },
+     "signature": {
+      "faces": 12,
+      "edges": 27,
+      "vertices": 18,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "BSPLINE": 12
+      }
+     },
+     "volume": 3570.7964473723114
+    },
+    {
+     "name": "split_faces",
+     "file": "representation/split_faces.step",
+     "mesh": "representation/split_faces.npz",
+     "design": {
+      "flange": 30,
+      "thickness": 3,
+      "hole_r": 2,
+      "boss": true
+     },
+     "export": {
+      "split_x": 22
+     },
+     "signature": {
+      "faces": 21,
+      "edges": 51,
+      "vertices": 30,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 14,
+       "CYLINDER": 7
+      }
+     },
+     "volume": 3570.7964473723114
+    },
+    {
+     "name": "thick5",
+     "file": "representation/thick5.step",
+     "mesh": "representation/thick5.npz",
+     "design": {
+      "flange": 30,
+      "thickness": 5,
+      "hole_r": 2,
+      "boss": true
+     },
+     "export": {},
+     "signature": {
+      "faces": 12,
+      "edges": 27,
+      "vertices": 18,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 9,
+       "CYLINDER": 3
+      }
+     },
+     "volume": 5600.530964914876
+    }
+   ],
+   "geometry": [
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.3624182296746604
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.3624182296746604
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.3624182296746604
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.3624182296746604
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.3624182296746604
+    ],
+    [
+     0.3624182296746604,
+     0.3624182296746604,
+     0.3624182296746604,
+     0.3624182296746604,
+     0.3624182296746604,
+     0.0
+    ]
+   ],
+   "sweep": null
+  },
+  {
+   "name": "hole_pattern",
+   "note": "counts and arrangements of identical features",
+   "models": [
+    {
+     "name": "grid4",
+     "file": "hole_pattern/grid4.step",
+     "mesh": "hole_pattern/grid4.npz",
+     "design": {
+      "holes": 4,
+      "layout": "grid"
+     },
+     "export": {},
+     "signature": {
+      "faces": 10,
+      "edges": 24,
+      "vertices": 16,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6,
+       "CYLINDER": 4
+      }
+     },
+     "volume": 11748.67258771282
+    },
+    {
+     "name": "grid5",
+     "file": "hole_pattern/grid5.step",
+     "mesh": "hole_pattern/grid5.npz",
+     "design": {
+      "holes": 5,
+      "layout": "grid"
+     },
+     "export": {},
+     "signature": {
+      "faces": 11,
+      "edges": 27,
+      "vertices": 18,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6,
+       "CYLINDER": 5
+      }
+     },
+     "volume": 11685.840734641024
+    },
+    {
+     "name": "line6",
+     "file": "hole_pattern/line6.step",
+     "mesh": "hole_pattern/line6.npz",
+     "design": {
+      "holes": 6,
+      "layout": "line"
+     },
+     "export": {},
+     "signature": {
+      "faces": 12,
+      "edges": 30,
+      "vertices": 20,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6,
+       "CYLINDER": 6
+      }
+     },
+     "volume": 11623.008881569229
+    },
+    {
+     "name": "circle6",
+     "file": "hole_pattern/circle6.step",
+     "mesh": "hole_pattern/circle6.npz",
+     "design": {
+      "holes": 6,
+      "layout": "circle"
+     },
+     "export": {},
+     "signature": {
+      "faces": 12,
+      "edges": 30,
+      "vertices": 20,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6,
+       "CYLINDER": 6
+      }
+     },
+     "volume": 11623.008881569229
+    }
+   ],
+   "geometry": [
+    [
+     0.0,
+     0.0053479959206205975,
+     0.05235987755982933,
+     0.05235987755982933
+    ],
+    [
+     0.0053479959206205975,
+     0.0,
+     0.05759586531581226,
+     0.05759586531581226
+    ],
+    [
+     0.05235987755982933,
+     0.05759586531581226,
+     0.0,
+     0.04233119326714935
+    ],
+    [
+     0.05235987755982933,
+     0.05759586531581226,
+     0.04233119326714935,
+     0.0
+    ]
+   ],
+   "sweep": null
+  },
+  {
+   "name": "gear",
+   "note": "periodic detail; 40 fine teeth on the same diameter",
+   "models": [
+    {
+     "name": "teeth20",
+     "file": "gear/teeth20.step",
+     "mesh": "gear/teeth20.npz",
+     "design": {
+      "teeth": 20,
+      "module": 2
+     },
+     "export": {},
+     "signature": {
+      "faces": 83,
+      "edges": 243,
+      "vertices": 162,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 82,
+       "CYLINDER": 1
+      }
+     },
+     "volume": 5868.813004171156
+    },
+    {
+     "name": "teeth21",
+     "file": "gear/teeth21.step",
+     "mesh": "gear/teeth21.npz",
+     "design": {
+      "teeth": 21,
+      "module": 2
+     },
+     "export": {},
+     "signature": {
+      "faces": 87,
+      "edges": 255,
+      "vertices": 170,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 86,
+       "CYLINDER": 1
+      }
+     },
+     "volume": 6497.874845911375
+    },
+    {
+     "name": "teeth40",
+     "file": "gear/teeth40.step",
+     "mesh": "gear/teeth40.npz",
+     "design": {
+      "teeth": 40,
+      "module": 1
+     },
+     "export": {},
+     "signature": {
+      "faces": 163,
+      "edges": 483,
+      "vertices": 322,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 162,
+       "CYLINDER": 1
+      }
+     },
+     "volume": 5998.8334897329205
+    }
+   ],
+   "geometry": [
+    [
+     0.0,
+     0.224102635058391,
+     0.19103505533805737
+    ],
+    [
+     0.224102635058391,
+     0.0,
+     0.1810452440141995
+    ],
+    [
+     0.19103505533805737,
+     0.1810452440141995,
+     0.0
+    ]
+   ],
+   "sweep": null
+  },
+  {
+   "name": "hidden",
+   "note": "features not visible from every side, or not at all",
+   "models": [
+    {
+     "name": "solid",
+     "file": "hidden/solid.step",
+     "mesh": "hidden/solid.npz",
+     "design": {
+      "feature": "none"
+     },
+     "export": {},
+     "signature": {
+      "faces": 6,
+      "edges": 12,
+      "vertices": 8,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6
+      }
+     },
+     "volume": 27000.0
+    },
+    {
+     "name": "void",
+     "file": "hidden/void.step",
+     "mesh": "hidden/void.npz",
+     "design": {
+      "feature": "void"
+     },
+     "export": {},
+     "signature": {
+      "faces": 7,
+      "edges": 13,
+      "vertices": 10,
+      "shells": 2,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6,
+       "SPHERE": 1
+      }
+     },
+     "volume": 24855.339415149367
+    },
+    {
+     "name": "through",
+     "file": "hidden/through.step",
+     "mesh": "hidden/through.npz",
+     "design": {
+      "feature": "through"
+     },
+     "export": {},
+     "signature": {
+      "faces": 7,
+      "edges": 15,
+      "vertices": 10,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 6,
+       "CYLINDER": 1
+      }
+     },
+     "volume": 26151.76998353075
+    },
+    {
+     "name": "blind_top",
+     "file": "hidden/blind_top.step",
+     "mesh": "hidden/blind_top.npz",
+     "design": {
+      "feature": "blind_top"
+     },
+     "export": {},
+     "signature": {
+      "faces": 8,
+      "edges": 15,
+      "vertices": 10,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 7,
+       "CYLINDER": 1
+      }
+     },
+     "volume": 26717.256661176918
+    },
+    {
+     "name": "blind_bottom",
+     "file": "hidden/blind_bottom.step",
+     "mesh": "hidden/blind_bottom.npz",
+     "design": {
+      "feature": "blind_bottom"
+     },
+     "export": {},
+     "signature": {
+      "faces": 8,
+      "edges": 15,
+      "vertices": 10,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 7,
+       "CYLINDER": 1
+      }
+     },
+     "volume": 26717.256661176918
+    }
+   ],
+   "geometry": [
+    [
+     0.0,
+     0.07943187351298654,
+     0.031415926535898135,
+     0.010471975511965867,
+     0.010471975511965867
+    ],
+    [
+     0.07943187351298654,
+     0.0,
+     0.07983419887426081,
+     0.08446416110585711,
+     0.08446416110585737
+    ],
+    [
+     0.031415926535898135,
+     0.07983419887426081,
+     0.0,
+     0.021165596633574948,
+     0.021165596633574948
+    ],
+    [
+     0.010471975511965867,
+     0.08446416110585711,
+     0.021165596633574948,
+     0.0,
+     0.020943951023932535
+    ],
+    [
+     0.010471975511965867,
+     0.08446416110585737,
+     0.021165596633574948,
+     0.020943951023932535,
+     0.0
+    ]
+   ],
+   "sweep": null
+  },
+  {
+   "name": "two_blocks",
+   "note": "one solid vs two touching or nearly touching solids",
+   "models": [
+    {
+     "name": "fused",
+     "file": "two_blocks/fused.step",
+     "mesh": "two_blocks/fused.npz",
+     "design": {
+      "join": "fused",
+      "gap": 0
+     },
+     "export": {},
+     "signature": {
+      "faces": 8,
+      "edges": 18,
+      "vertices": 12,
+      "shells": 1,
+      "solids": 1,
+      "surface_types": {
+       "PLANE": 8
+      }
+     },
+     "volume": 2999.9999999999995
+    },
+    {
+     "name": "touching",
+     "file": "two_blocks/touching.step",
+     "mesh": "two_blocks/touching.npz",
+     "design": {
+      "join": "compound",
+      "gap": 0
+     },
+     "export": {},
+     "signature": {
+      "faces": 12,
+      "edges": 24,
+      "vertices": 16,
+      "shells": 2,
+      "solids": 2,
+      "surface_types": {
+       "PLANE": 12
+      }
+     },
+     "volume": 2999.999999999999
+    },
+    {
+     "name": "gap0.1",
+     "file": "two_blocks/gap0.1.step",
+     "mesh": "two_blocks/gap0.1.npz",
+     "design": {
+      "join": "compound",
+      "gap": 0.1
+     },
+     "export": {},
+     "signature": {
+      "faces": 12,
+      "edges": 24,
+      "vertices": 16,
+      "shells": 2,
+      "solids": 2,
+      "surface_types": {
+       "PLANE": 12
+      }
+     },
+     "volume": 2999.9999999999995
+    },
+    {
+     "name": "gap5",
+     "file": "two_blocks/gap5.step",
+     "mesh": "two_blocks/gap5.npz",
+     "design": {
+      "join": "compound",
+      "gap": 5
+     },
+     "export": {},
+     "signature": {
+      "faces": 12,
+      "edges": 24,
+      "vertices": 16,
+      "shells": 2,
+      "solids": 2,
+      "surface_types": {
+       "PLANE": 12
+      }
+     },
+     "volume": 2999.999999999999
+    }
+   ],
+   "geometry": [
+    [
+     0.0,
+     0.0,
+     0.006644518272424949,
+     0.28571428571428537
+    ],
+    [
+     0.0,
+     0.0,
+     0.006644518272424649,
+     0.28571428571428537
+    ],
+    [
+     0.006644518272424949,
+     0.006644518272424649,
+     0.0,
+     0.28080229226361014
+    ],
+    [
+     0.28571428571428537,
+     0.28571428571428537,
+     0.28080229226361014,
+     0.0
+    ]
+   ],
+   "sweep": null
+  }
+ ]
+}

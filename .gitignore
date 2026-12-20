@@ -10,3 +10,4 @@ docs/*.log
 docs/*.fls
 docs/*.fdb_latexmk
 docs/*.out
+simbench/synthetic/graphs*/
