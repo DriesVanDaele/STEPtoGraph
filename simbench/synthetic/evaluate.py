@@ -25,6 +25,12 @@ notions disagree. The tables show which notion each method follows.
 Methods:
   types, wl<h>, gcn-random, gcn:PATH   graph methods (simbench.methods) on the
                                        parser's graph; cosine distance
+  <graph method>-canon                 the same on the canonical graph
+                                       (canon/extract.py output in --canon)
+  rel                                  relational pattern kernel
+                                       (relational/kernel.py); cosine distance
+  A+B                                  vector methods combined: mean of their
+                                       cosine distances
   chamfer        mean nearest-neighbour distance, both ways, raw coordinates
   chamfer-norm   the same after centring and scaling to unit RMS radius
   hausdorff-norm max nearest-neighbour distance, normalised as above
@@ -48,11 +54,18 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from gcn.step_dataset import cache_suffix, convert, filter_flags, load_graph
+from relational.kernel import canon_graphs, pattern_vectors
 from simbench import methods as graph_methods
 
 HERE = Path(__file__).resolve().parent
 NOTIONS = ("geometry", "topology", "surfaces", "edits")
 GRAPH_METHODS = ("types", "wl", "gcn")
+
+
+def is_vector_method(base):
+    """Methods compared by cosine distance of per-model vectors."""
+    return all(p.startswith(GRAPH_METHODS) or p == "rel" or p.endswith("-canon")
+               for p in base.split("+"))
 
 
 # --------------------------------------------------------------------------
@@ -174,6 +187,8 @@ def main():
     ap.add_argument("--features", default="none",
                     help="comma separated feature profiles for the graph methods")
     ap.add_argument("--out", default=None, help="write per-group agreement as CSV")
+    ap.add_argument("--canon", default=str(HERE / "canon"),
+                    help="canonical representations (canon/extract.py --tree output)")
     args = ap.parse_args()
     root = Path(args.models)
     manifest = json.loads((root / "manifest.json").read_text())
@@ -200,9 +215,20 @@ def main():
         offsets[g["name"]] = k
         k += len(g["models"])
 
+    canon = Path(args.canon)
+    canon_stems = [canon / Path(m["file"]).with_suffix("") for _, m in models]
+
+    def vectors(part, prof):
+        """(n_models, d) vectors of one vector method."""
+        if part == "rel":
+            return pattern_vectors([f"{s}.pl" for s in canon_stems])
+        if part.endswith("-canon"):
+            return graph_methods.get(part[:-len("-canon")])(canon_graphs([f"{s}.json" for s in canon_stems]))
+        return graph_methods.get(part)(graph_sets[prof])
+
     names = []
     for name in args.methods.split(","):
-        if name.startswith(GRAPH_METHODS) and len(profiles) > 1:
+        if name.startswith(GRAPH_METHODS) and "-canon" not in name and len(profiles) > 1:
             names += [f"{name}[{p}]" for p in profiles]
         else:
             names.append(name)
@@ -210,12 +236,15 @@ def main():
     noise = {}         # method -> group -> (mean, spread) of resampling distances; 0 for graphs
     for name in names:
         base, _, npts = name.partition("@")
-        if base.startswith(GRAPH_METHODS):
+        if is_vector_method(base.partition("[")[0]):
             base, _, prof = base.partition("[")
-            graphs = graph_sets[prof.rstrip("]") or profiles[0]]
-            e = graph_methods.get(base)(graphs)
-            e = e / np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-12)
-            full = 1 - e @ e.T
+            prof = prof.rstrip("]") or profiles[0]
+            full = 0
+            parts = base.split("+")
+            for part in parts:
+                e = vectors(part, prof)
+                e = e / np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-12)
+                full = full + (1 - e @ e.T) / len(parts)
             dist[name] = {g["name"]: full[offsets[g["name"]]:offsets[g["name"]] + len(g["models"]),
                                           offsets[g["name"]]:offsets[g["name"]] + len(g["models"])]
                           for g in groups}
