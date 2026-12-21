@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>STEPtoGraph similarity viewer</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <h1>Similarity viewer</h1>
+  <label>Group <select id="group"></select></label>
+  <span id="group-note" class="note"></span>
+  <span class="spacer"></span>
+  <label><input type="checkbox" id="sync" checked> Sync views</label>
+  <label><input type="checkbox" id="common-scale" checked> Common scale</label>
+  <label><input type="checkbox" id="edges" checked> Edges</label>
+</header>
+
+<section id="viewers">
+  <div class="viewer" id="side-a">
+    <div class="caption">
+      <span class="tag a">A</span> <select id="model-a"></select>
+      <span class="info" id="info-a"></span>
+    </div>
+    <div class="canvas" id="canvas-a"></div>
+  </div>
+  <button id="swap" title="Swap A and B">&#8646;</button>
+  <div class="viewer" id="side-b">
+    <div class="caption">
+      <span class="tag b">B</span> <select id="model-b"></select>
+      <span class="info" id="info-b"></span>
+    </div>
+    <div class="canvas" id="canvas-b"></div>
+  </div>
+</section>
+
+<section id="panels">
+  <div class="panel" id="similarity-panel">
+    <h2>Similarity of B to A</h2>
+    <p class="hint">Rank: where B falls among A's neighbours in this group (1 = nearest).
+      Bar: distance relative to the largest distance in the group.
+      Point methods: distance as a multiple of their resampling noise.
+      Group agreement: per notion, how often the method orders triplets in this group
+      as that notion does (50% = chance).</p>
+    <table id="similarity"></table>
+  </div>
+
+  <div class="panel" id="explain-panel">
+    <nav class="tabs">
+      <button data-tab="patterns" class="active">Relational patterns</button>
+      <button data-tab="labels">Canonical graph</button>
+      <button data-tab="design">Design &amp; export</button>
+      <button data-tab="matrix">Distance matrix</button>
+    </nav>
+    <div class="tab" id="tab-patterns"></div>
+    <div class="tab hidden" id="tab-labels"></div>
+    <div class="tab hidden" id="tab-design"></div>
+    <div class="tab hidden" id="tab-matrix">
+      <label>Matrix <select id="matrix-source"></select></label>
+      <span class="hint">Click a cell to compare that pair (row = A, column = B).</span>
+      <div id="matrix"></div>
+    </div>
+  </div>
+</section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

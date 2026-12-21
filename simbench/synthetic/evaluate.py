@@ -173,6 +173,109 @@ def triplets(n):
             yield a, b, c
 
 
+
+# --------------------------------------------------------------------------
+#   Distances and agreement (shared with viewer/build.py)
+# --------------------------------------------------------------------------
+
+def parser_graphs(root, groups, profiles, drop=None, keep=None):
+    """{profile: parser graphs of all models}; graph methods share one
+    vocabulary over all groups."""
+    out = {}
+    for profile in profiles:
+        fl = filter_flags(drop, keep, profile)
+        cache = root.parent / f"graphs{cache_suffix(fl)}"
+        out[profile] = []
+        for g in groups:
+            for m in g["models"]:
+                js = convert(root / m["file"], cache, root, fl)
+                if js is None:
+                    raise SystemExit(f"parser failed on {m['file']}")
+                out[profile].append(load_graph(js, root / m["file"], 0))
+    return out
+
+
+def method_names(methods, profiles):
+    """Expand graph methods into one name per feature profile."""
+    names = []
+    for name in methods.split(","):
+        if name.startswith(GRAPH_METHODS) and "-canon" not in name and len(profiles) > 1:
+            names += [f"{name}[{p}]" for p in profiles]
+        else:
+            names.append(name)
+    return names
+
+
+def method_distances(names, groups, root, profiles, graph_sets, canon, points):
+    """dist[method][group] = distance matrix; noise[method][group] = (mean, spread)
+    of resampling distances (0 for vector methods)."""
+    models = [m for g in groups for m in g["models"]]
+    offsets, k = {}, 0
+    for g in groups:
+        offsets[g["name"]] = k
+        k += len(g["models"])
+    canon_stems = [canon / Path(m["file"]).with_suffix("") for m in models]
+
+    def vectors(part, prof):
+        """(n_models, d) vectors of one vector method."""
+        if part == "rel":
+            return pattern_vectors([f"{s}.pl" for s in canon_stems])
+        if part.endswith("-canon"):
+            return graph_methods.get(part[:-len("-canon")])(canon_graphs([f"{s}.json" for s in canon_stems]))
+        return graph_methods.get(part)(graph_sets[prof])
+
+    dist, noise = {}, {}
+    for name in names:
+        base, _, npts = name.partition("@")
+        if is_vector_method(base.partition("[")[0]):
+            base, _, prof = base.partition("[")
+            prof = prof.rstrip("]") or profiles[0]
+            full = 0
+            parts = base.split("+")
+            for part in parts:
+                e = vectors(part, prof)
+                e = e / np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-12)
+                full = full + (1 - e @ e.T) / len(parts)
+            dist[name] = {g["name"]: full[offsets[g["name"]]:offsets[g["name"]] + len(g["models"]),
+                                          offsets[g["name"]]:offsets[g["name"]] + len(g["models"])]
+                          for g in groups}
+            noise[name] = {g["name"]: (0.0, 0.0) for g in groups}
+        else:
+            n = int(npts or points)
+            dist[name], noise[name] = {}, {}
+            for g in groups:
+                seeds = [zlib.crc32(f"{g['name']}/{m['name']}".encode()) for m in g["models"]]
+                clouds = [sample(root / m["mesh"], n, s) for m, s in zip(g["models"], seeds)]
+                dist[name][g["name"]] = point_distances(base, clouds)
+                own = [self_distance(base, p, sample(root / m["mesh"], n, s + 1))
+                       for p, m, s in zip(clouds, g["models"], seeds)]
+                noise[name][g["name"]] = (float(np.mean(own)), float(np.ptp(own)))
+    return dist, noise
+
+
+def is_tie(x, y, spread):
+    return abs(x - y) <= max(spread, 1e-9 * max(1.0, abs(x), abs(y)))
+
+
+def agreement(names, groups, dist, noise):
+    """score[method][group][notion] = [agreement sum, triplets decided]."""
+    score = {nm: {g["name"]: {t: [0.0, 0] for t in NOTIONS} for g in groups} for nm in names}
+    for g in groups:
+        tr = truth(g)
+        for a, b, c in triplets(len(g["models"])):
+            for t in NOTIONS:
+                s = decides(tr[t], a, b, c, t)
+                if s == 0:
+                    continue
+                for nm in names:
+                    d = dist[nm][g["name"]]
+                    x, y = d[a, b], d[a, c]
+                    agree = 0.5 if is_tie(x, y, noise[nm][g["name"]][1]) else float((x < y) == (s > 0))
+                    cell = score[nm][g["name"]][t]
+                    cell[0] += agree
+                    cell[1] += 1
+    return score
+
 # --------------------------------------------------------------------------
 
 def main():
@@ -195,88 +298,13 @@ def main():
     groups = manifest["groups"]
     profiles = args.features.split(",")
     flags = filter_flags(args.drop, args.keep)
-    models = [(g["name"], m) for g in groups for m in g["models"]]
+    models = [m for g in groups for m in g["models"]]
+    graph_sets = parser_graphs(root, groups, profiles, args.drop, args.keep)
 
-    def graphs_for(profile):
-        """Graphs of all models (graph methods share one vocabulary over all groups)."""
-        fl = filter_flags(args.drop, args.keep, profile)
-        cache = root.parent / f"graphs{cache_suffix(fl)}"
-        out = []
-        for gname, m in models:
-            js = convert(root / m["file"], cache, root, fl)
-            if js is None:
-                raise SystemExit(f"parser failed on {m['file']}")
-            out.append(load_graph(js, root / m["file"], 0))
-        return out
-
-    graph_sets = {p: graphs_for(p) for p in profiles}
-    offsets, k = {}, 0
-    for g in groups:
-        offsets[g["name"]] = k
-        k += len(g["models"])
-
-    canon = Path(args.canon)
-    canon_stems = [canon / Path(m["file"]).with_suffix("") for _, m in models]
-
-    def vectors(part, prof):
-        """(n_models, d) vectors of one vector method."""
-        if part == "rel":
-            return pattern_vectors([f"{s}.pl" for s in canon_stems])
-        if part.endswith("-canon"):
-            return graph_methods.get(part[:-len("-canon")])(canon_graphs([f"{s}.json" for s in canon_stems]))
-        return graph_methods.get(part)(graph_sets[prof])
-
-    names = []
-    for name in args.methods.split(","):
-        if name.startswith(GRAPH_METHODS) and "-canon" not in name and len(profiles) > 1:
-            names += [f"{name}[{p}]" for p in profiles]
-        else:
-            names.append(name)
-    dist = {}          # method -> group -> matrix
-    noise = {}         # method -> group -> (mean, spread) of resampling distances; 0 for graphs
-    for name in names:
-        base, _, npts = name.partition("@")
-        if is_vector_method(base.partition("[")[0]):
-            base, _, prof = base.partition("[")
-            prof = prof.rstrip("]") or profiles[0]
-            full = 0
-            parts = base.split("+")
-            for part in parts:
-                e = vectors(part, prof)
-                e = e / np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-12)
-                full = full + (1 - e @ e.T) / len(parts)
-            dist[name] = {g["name"]: full[offsets[g["name"]]:offsets[g["name"]] + len(g["models"]),
-                                          offsets[g["name"]]:offsets[g["name"]] + len(g["models"])]
-                          for g in groups}
-            noise[name] = {g["name"]: (0.0, 0.0) for g in groups}
-        else:
-            n = int(npts or args.points)
-            dist[name], noise[name] = {}, {}
-            for g in groups:
-                seeds = [zlib.crc32(f"{g['name']}/{m['name']}".encode()) for m in g["models"]]
-                clouds = [sample(root / m["mesh"], n, s) for m, s in zip(g["models"], seeds)]
-                dist[name][g["name"]] = point_distances(base, clouds)
-                own = [self_distance(base, p, sample(root / m["mesh"], n, s + 1))
-                       for p, m, s in zip(clouds, g["models"], seeds)]
-                noise[name][g["name"]] = (float(np.mean(own)), float(np.ptp(own)))
-
-    # triplet agreement: score[method][group][notion] = (agree, count)
-    score = {nm: {g["name"]: {t: [0.0, 0] for t in NOTIONS} for g in groups} for nm in names}
-    for g in groups:
-        tr = truth(g)
-        for a, b, c in triplets(len(g["models"])):
-            for t in NOTIONS:
-                s = decides(tr[t], a, b, c, t)
-                if s == 0:
-                    continue
-                for nm in names:
-                    d = dist[nm][g["name"]]
-                    x, y = d[a, b], d[a, c]
-                    tie = abs(x - y) <= max(noise[nm][g["name"]][1], 1e-9 * max(1.0, abs(x), abs(y)))
-                    agree = 0.5 if tie else float((x < y) == (s > 0))
-                    cell = score[nm][g["name"]][t]
-                    cell[0] += agree
-                    cell[1] += 1
+    names = method_names(args.methods, profiles)
+    dist, noise = method_distances(names, groups, root, profiles, graph_sets,
+                                   Path(args.canon), args.points)
+    score = agreement(names, groups, dist, noise)
 
     w = max(14, max(len(n) for n in names) + 2)
     print(f"{len(groups)} groups, {len(models)} models"

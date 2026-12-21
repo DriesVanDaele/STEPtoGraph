@@ -1,0 +1,400 @@
+// Similarity viewer: two models side by side, every method's verdict, and why.
+// Data: viewer/data/index.json and meshes, written by `python -m viewer.build`.
+
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = (x, d = 3) => (x == null ? "–" : Math.abs(x) >= 1000 ? x.toFixed(0) : Number(x.toPrecision(d)).toString());
+
+const state = { data: null, group: null, a: 0, b: 1 };
+
+// ---------------------------------------------------------------- 3D views
+
+const CREASE = (30 * Math.PI) / 180;
+const meshCache = new Map();
+
+async function loadMesh(url) {
+  if (!meshCache.has(url)) {
+    meshCache.set(url, fetch("data/" + url).then((r) => r.arrayBuffer()).then((buf) => {
+      const [nv, nf] = new Uint32Array(buf, 0, 2);
+      const pos = new Float32Array(buf, 8, nv * 3);
+      const idx = new Uint32Array(buf, 8 + nv * 12, nf * 3);
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      g.setIndex(new THREE.BufferAttribute(idx, 1));
+      g.computeBoundingBox();
+      const edges = new THREE.EdgesGeometry(g, 30);
+      const shaded = toCreasedNormals(g, CREASE);
+      return { shaded, edges, box: g.boundingBox };
+    }));
+  }
+  return meshCache.get(url);
+}
+
+class View {
+  constructor(el, color) {
+    this.el = el;
+    this.color = color;
+    this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    this.renderer.setPixelRatio(window.devicePixelRatio);
+    this.renderer.setClearColor(0xffffff);
+    el.appendChild(this.renderer.domElement);
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(35, 1, 0.01, 1e5);
+    this.camera.position.set(1, -1.4, 1).multiplyScalar(3);
+    this.camera.up.set(0, 0, 1);
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.addEventListener("change", () => { this.render(); this.onChange?.(this); });
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a0, 1.6));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+    sun.position.set(2, -3, 4);
+    this.camera.add(sun);
+    this.scene.add(this.camera);
+    this.group = new THREE.Group();
+    this.scene.add(this.group);
+    this.radius = 1;
+    this.framed = 1;
+    new ResizeObserver(() => this.resize()).observe(el);
+  }
+  resize() {
+    const { clientWidth: w, clientHeight: h } = this.el;
+    this.renderer.setSize(w, h);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.render();
+  }
+  async show(url) {
+    this.url = url;
+    const loading = document.createElement("div");
+    loading.className = "loading";
+    loading.textContent = "loading…";
+    this.el.appendChild(loading);
+    const m = await loadMesh(url);
+    loading.remove();
+    if (this.url !== url) return;
+    this.group.clear();
+    const center = m.box.getCenter(new THREE.Vector3());
+    this.radius = m.box.getSize(new THREE.Vector3()).length() / 2 || 1;
+    const mesh = new THREE.Mesh(m.shaded, new THREE.MeshStandardMaterial({
+      color: this.color, roughness: 0.55, metalness: 0.05,
+      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+    }));
+    this.lines = new THREE.LineSegments(m.edges, new THREE.LineBasicMaterial({ color: 0x1d2330 }));
+    this.lines.visible = $("edges").checked;
+    for (const o of [mesh, this.lines]) { o.position.copy(center).negate(); this.group.add(o); }
+  }
+  frame(radius) {
+    const dir = this.camera.position.clone().sub(this.controls.target).normalize();
+    const dist = radius / Math.sin((this.camera.fov * Math.PI) / 360) * 1.05;
+    this.controls.target.set(0, 0, 0);
+    this.camera.position.copy(dir.multiplyScalar(dist));
+    this.camera.near = dist / 100;
+    this.camera.far = dist * 100;
+    this.camera.updateProjectionMatrix();
+    this.controls.update();
+    this.render();
+  }
+  copyFrom(other) {
+    // same direction and relative zoom; distances follow each view's framing radius
+    const k = this.framed / other.framed;
+    this.camera.position.copy(other.camera.position).multiplyScalar(k);
+    this.camera.quaternion.copy(other.camera.quaternion);
+    this.controls.target.copy(other.controls.target).multiplyScalar(k);
+    this.controls.update();
+    this.render();
+  }
+  render() { this.renderer.render(this.scene, this.camera); }
+}
+
+const views = [new View($("canvas-a"), 0x6f9be0), new View($("canvas-b"), 0xe5a464)];
+let syncing = false;
+for (const v of views) {
+  v.onChange = (src) => {
+    if (syncing || !$("sync").checked) return;
+    syncing = true;
+    for (const o of views) if (o !== src) o.copyFrom(src);
+    syncing = false;
+  };
+}
+
+async function updateViews() {
+  const g = state.group;
+  await Promise.all([views[0].show(g.models[state.a].mesh), views[1].show(g.models[state.b].mesh)]);
+  const common = Math.max(views[0].radius, views[1].radius);
+  syncing = true;
+  for (const v of views) { v.framed = $("common-scale").checked ? common : v.radius; v.frame(v.framed); }
+  syncing = false;
+}
+
+// ---------------------------------------------------------------- helpers
+
+function rankOf(row, a, b) {
+  // 1-based rank of b among a's neighbours; ties share the average rank
+  const d = row[b];
+  if (d == null) return null;
+  let less = 0, equal = 0, n = 0;
+  row.forEach((x, j) => {
+    if (j === a || x == null) return;
+    n++;
+    if (Math.abs(x - d) <= 1e-9 * Math.max(1, Math.abs(d))) equal++;
+    else if (x < d) less++;
+  });
+  return { rank: less + (equal + 1) / 2, n };
+}
+
+function groupMax(m) {
+  let mx = 0;
+  m.forEach((row, i) => row.forEach((x, j) => { if (i !== j && x != null) mx = Math.max(mx, x); }));
+  return mx || 1;
+}
+
+function agreeColor(p) {
+  // diverging around chance: red below, green above
+  const t = Math.max(-1, Math.min(1, (p - 0.5) * 2));
+  return t >= 0 ? `rgba(46,160,67,${0.12 + 0.5 * t})` : `rgba(207,34,46,${0.12 - 0.5 * t})`;
+}
+
+const methodNotes = () => Object.fromEntries(state.data.methods.map((m) => [m.name, m]));
+
+// ---------------------------------------------------------------- similarity table
+
+function renderSimilarity() {
+  const { data, group: g, a, b } = state;
+  const notions = data.notions;
+  const meta = methodNotes();
+  const head = `<tr><th>method</th><th class="num">distance</th><th></th><th class="num">rank</th>
+    <th>group agreement (${notions.map((t) => t[0]).join(" / ")})</th></tr>`;
+  const row = (label, title, m, extra, scale = 1, suffix = "") => {
+    const r = rankOf(m[a], a, b);
+    const mx = groupMax(m);
+    const d = m[a][b];
+    return `<tr><td class="method"><span title="${esc(title)}">${esc(label)}</span></td>
+      <td class="num">${d == null ? "–" : fmt(d / scale) + suffix}</td>
+      <td><div class="bar"><div style="width:${d == null ? 0 : (100 * d) / mx}%"></div></div></td>
+      <td class="num">${r ? `${fmt(r.rank, 2)}/${r.n}` : "–"}</td><td>${extra}</td></tr>`;
+  };
+  let html = head + `<tr class="section"><td colspan="5">Ground truth</td></tr>`;
+  for (const t of notions) html += row(t, data.notion_notes[t], g.truth[t], "");
+  html += `<tr class="section"><td colspan="5">Methods</td></tr>`;
+  for (const name of Object.keys(g.dist)) {
+    const sc = g.score[name];
+    const cells = notions.map((t) => {
+      const [s, c] = sc[t];
+      return c ? `<span class="agree" style="background:${agreeColor(s / c)}" title="${t}: ${c} triplets">${Math.round((100 * s) / c)}%</span>`
+               : `<span class="agree" title="${t} decides no triplets here">–</span>`;
+    }).join(" ");
+    const noise = g.noise[name][0];
+    html += row(name, meta[name].description, g.dist[name], cells, noise || 1, noise ? "×" : "");
+  }
+  $("similarity").innerHTML = html;
+}
+
+// ---------------------------------------------------------------- relational patterns
+
+function fmtArg(x) {
+  const n = Number(x);
+  if (x === "" || Number.isNaN(n)) return x;
+  return Number.isInteger(n) && !x.includes(".") ? x : Number(n.toPrecision(3)).toString();
+}
+const fmtInst = (inst) => `${inst[0]}(${inst.slice(1).map(fmtArg).join(", ")})`;
+
+function renderPatterns() {
+  const { data, group: g, a, b } = state;
+  const A = g.models[a], B = g.models[b];
+  const vocab = data.feature_vocab;
+  const norm = (f) => Math.sqrt(Object.values(f).reduce((s, v) => s + v * v, 0)) || 1;
+  const nA = norm(A.features), nB = norm(B.features);
+  const pname = (k) => vocab[k].slice(0, vocab[k].indexOf("("));
+  const byPattern = new Map();
+  const get = (p) => byPattern.get(p) ?? byPattern.set(p, { contrib: 0, a: [], b: [] }).get(p);
+  for (const [k, va] of Object.entries(A.features)) {
+    const vb = B.features[k];
+    if (vb) get(pname(+k)).contrib += (va * vb) / (nA * nB);
+  }
+  for (const inst of A.patterns) get(inst[0]).a.push(fmtInst(inst));
+  for (const inst of B.patterns) get(inst[0]).b.push(fmtInst(inst));
+  const sim = [...byPattern.values()].reduce((s, x) => s + x.contrib, 0);
+
+  const list = (mine, other) => {
+    const rest = [...other];
+    return `<ul>${mine.map((s) => {
+      const i = rest.indexOf(s);
+      if (i >= 0) rest.splice(i, 1);
+      return `<li class="${i >= 0 ? "shared" : "only"}">${esc(s)}</li>`;
+    }).join("") || "<li class='shared'>none</li>"}</ul>`;
+  };
+  const rows = [...byPattern.entries()]
+    .sort((x, y) => y[1].contrib - x[1].contrib || (y[1].a.length + y[1].b.length) - (x[1].a.length + x[1].b.length))
+    .map(([p, x]) => {
+      const same = x.a.length === x.b.length && list(x.a, x.b).indexOf('"only"') < 0;
+      return `<details${same ? "" : ' class="differs"'}>
+        <summary><span><code>${esc(p)}</code>${same ? "" : " <span class='bad' title='instances differ'>≠</span>"}</span>
+          <span class="num">${x.a.length}</span><span class="num">${x.b.length}</span>
+          <span><span class="bar" style="display:inline-block;width:80px;vertical-align:middle;margin:0">
+            <div style="width:${sim ? (100 * x.contrib) / sim : 0}%"></div></span>
+            <span class="num"> ${fmt(x.contrib, 2)}</span></span>
+        </summary>
+        <div class="instances"><div><span class="tag a">A</span>${list(x.a, x.b)}</div>
+          <div><span class="tag b">B</span>${list(x.b, x.a)}</div></div></details>`;
+    }).join("");
+  $("tab-patterns").innerHTML = `
+    <p class="hint">Pattern instances derived by <code>relational/patterns.pl</code> from each model's canonical facts.
+      Cosine similarity <b>${fmt(sim, 3)}</b> (distance ${fmt(1 - sim, 3)}) splits into the contributions of the
+      patterns: features shared at every level of detail, from the bare pattern to its binned values.
+      Bold instances have no identical counterpart on the other side (values rounded to 3 digits).
+      Values are relative to each model's scale L (A: ${fmt(A.canon.meta.scale_L)}, B: ${fmt(B.canon.meta.scale_L)} mm).</p>
+    <div class="pattern-head"><span>pattern</span><span class="num">A</span><span class="num">B</span><span>contribution</span></div>
+    ${rows || "<p class='hint'>no patterns</p>"}`;
+}
+
+// ---------------------------------------------------------------- canonical graph labels
+
+function renderLabels() {
+  const { group: g, a, b } = state;
+  const A = g.models[a].canon, B = g.models[b].canon;
+  const keys = [...new Set([...Object.keys(A.labels), ...Object.keys(B.labels)])].sort();
+  const metaKeys = [...new Set([...Object.keys(A.meta), ...Object.keys(B.meta)])].filter((k) => k !== "source");
+  const v = (x) => (typeof x === "number" ? fmt(x, 4) : x === undefined ? "–" : String(x));
+  const tr = (k, x, y) => `<tr class="${v(x) !== v(y) ? "diff" : ""}"><td class="mono">${esc(k)}</td>
+      <td class="num ${k === "valid" && x === false ? "bad" : ""}">${esc(v(x))}</td>
+      <td class="num ${k === "valid" && y === false ? "bad" : ""}">${esc(v(y))}</td></tr>`;
+  $("tab-labels").innerHTML = `
+    <p class="hint">Node labels of the canonical graph (<code>canon/extract.py</code>), the vocabulary of
+      <code>types-canon</code> and the first round of <code>wl3-canon</code>. Differing rows are highlighted.</p>
+    <table><tr><th>node label</th><th class="num">A</th><th class="num">B</th></tr>
+      ${keys.map((k) => tr(k, A.labels[k] ?? 0, B.labels[k] ?? 0)).join("")}
+      <tr class="section"><td colspan="3">extraction metadata</td></tr>
+      ${metaKeys.map((k) => tr(k, A.meta[k], B.meta[k])).join("")}</table>`;
+}
+
+// ---------------------------------------------------------------- design and export
+
+function renderDesign() {
+  const { group: g, a, b } = state;
+  const A = g.models[a], B = g.models[b];
+  const v = (x) => (x === undefined ? "–" : typeof x === "object" ? JSON.stringify(x) : typeof x === "number" ? fmt(x, 4) : String(x));
+  const block = (title, x, y) => {
+    const keys = [...new Set([...Object.keys(x), ...Object.keys(y)])];
+    if (!keys.length) return `<tr class="section"><td colspan="3">${title}: none</td></tr>`;
+    return `<tr class="section"><td colspan="3">${title}</td></tr>` + keys.map((k) =>
+      `<tr class="${v(x[k]) !== v(y[k]) ? "diff" : ""}"><td class="mono">${esc(k)}</td>
+        <td class="num">${esc(v(x[k]))}</td><td class="num">${esc(v(y[k]))}</td></tr>`).join("");
+  };
+  const { surface_types: sa, ...sigA } = A.signature;
+  const { surface_types: sb, ...sigB } = B.signature;
+  $("tab-design").innerHTML = `
+    <p class="hint">Generator parameters (<code>simbench/synthetic/generate.py</code>): the ground truth.
+      Differing rows are highlighted.</p>
+    <table><tr><th></th><th class="num">A: ${esc(A.name)}</th><th class="num">B: ${esc(B.name)}</th></tr>
+      ${block("design parameters", A.design, B.design)}
+      ${block("export variant", A.export, B.export)}
+      ${block("B-rep signature", sigA, sigB)}
+      ${block("faces per surface type", sa, sb)}
+      ${block("other", { volume: A.volume, file: A.file, triangles: A.triangles },
+                       { volume: B.volume, file: B.file, triangles: B.triangles })}</table>`;
+}
+
+// ---------------------------------------------------------------- distance matrix
+
+function renderMatrix() {
+  const { data, group: g, a, b } = state;
+  const src = $("matrix-source").value;
+  const m = src.startsWith("truth:") ? g.truth[src.slice(6)] : g.dist[src];
+  const n = g.models.length, mx = groupMax(m);
+  const el = $("matrix");
+  el.style.gridTemplateColumns = `minmax(60px,140px) repeat(${n}, minmax(34px,1fr))`;
+  let html = "<div></div>" + g.models.map((x, j) => `<div class="collab ${j === b ? "b" : ""}" title="${esc(x.name)}">${esc(x.name)}</div>`).join("");
+  m.forEach((row, i) => {
+    html += `<div class="rowlab ${i === a ? "a" : ""}" title="${esc(g.models[i].name)}">${esc(g.models[i].name)}</div>`;
+    row.forEach((x, j) => {
+      const t = x == null ? 0 : x / mx;
+      const bg = x == null ? "#eee" : `rgb(${Math.round(255 - 190 * t)},${Math.round(255 - 140 * t)},${Math.round(255 - 40 * t)})`;
+      html += `<div class="cell ${i === a && j === b ? "sel" : ""}" data-i="${i}" data-j="${j}"
+        style="background:${bg};color:${t > 0.6 ? "#fff" : "#1d2330"}" title="${esc(g.models[i].name)} → ${esc(g.models[j].name)}: ${fmt(x, 4)}">${x == null ? "" : fmt(x, 2)}</div>`;
+    });
+  });
+  el.innerHTML = html;
+}
+
+$("matrix").addEventListener("click", (e) => {
+  const c = e.target.closest(".cell");
+  if (!c || c.dataset.i === c.dataset.j) return;
+  select(+c.dataset.i, +c.dataset.j);
+});
+
+// ---------------------------------------------------------------- selection and state
+
+function info(m) {
+  const s = m.signature, meta = m.canon.meta;
+  return `${s.faces} faces · ${s.edges} edges · ${s.solids} solid${s.solids === 1 ? "" : "s"}` +
+    (Object.keys(m.export).length ? ` · export: ${esc(Object.entries(m.export).map(([k, v]) => `${k}=${v}`).join(", "))}` : "") +
+    (meta.valid === false ? ` · <span class="bad" title="OpenCascade's reading of this file is not a valid shape">invalid after reading</span>` : "");
+}
+
+function renderAll() {
+  const g = state.group;
+  $("model-a").value = state.a;
+  $("model-b").value = state.b;
+  $("info-a").innerHTML = info(g.models[state.a]);
+  $("info-b").innerHTML = info(g.models[state.b]);
+  renderSimilarity();
+  renderPatterns();
+  renderLabels();
+  renderDesign();
+  renderMatrix();
+  location.hash = new URLSearchParams({ group: g.name, a: g.models[state.a].name, b: g.models[state.b].name });
+  updateViews();
+}
+
+function select(a, b) {
+  state.a = a;
+  state.b = b;
+  renderAll();
+}
+
+function setGroup(name, aName, bName) {
+  const g = state.data.groups.find((x) => x.name === name) ?? state.data.groups[0];
+  state.group = g;
+  $("group").value = g.name;
+  $("group-note").textContent = g.note;
+  for (const id of ["model-a", "model-b"])
+    $(id).innerHTML = g.models.map((m, i) => `<option value="${i}">${esc(m.name)}</option>`).join("");
+  const ia = g.models.findIndex((m) => m.name === aName);
+  const ib = g.models.findIndex((m) => m.name === bName);
+  const a = ia >= 0 ? ia : 0;
+  select(a, ib >= 0 && ib !== a ? ib : a === 0 ? 1 : 0);
+}
+
+async function main() {
+  const data = await (await fetch("data/index.json")).json();
+  state.data = data;
+  $("group").innerHTML = data.groups.map((g) => `<option>${esc(g.name)}</option>`).join("");
+  $("matrix-source").innerHTML =
+    data.notions.map((t) => `<option value="truth:${t}">truth: ${t}</option>`).join("") +
+    data.methods.map((m) => `<option value="${esc(m.name)}">${esc(m.name)}</option>`).join("");
+  $("matrix-source").value = data.methods.find((m) => m.name === "rel")?.name ?? data.methods[0].name;
+
+  $("group").onchange = (e) => setGroup(e.target.value);
+  $("model-a").onchange = (e) => select(+e.target.value, state.b);
+  $("model-b").onchange = (e) => select(state.a, +e.target.value);
+  $("swap").onclick = () => select(state.b, state.a);
+  $("matrix-source").onchange = renderMatrix;
+  $("common-scale").onchange = updateViews;
+  $("sync").onchange = () => { if ($("sync").checked) views[1].copyFrom(views[0]); };
+  $("edges").onchange = () => views.forEach((v) => { if (v.lines) v.lines.visible = $("edges").checked; v.render(); });
+  document.querySelectorAll(".tabs button").forEach((btn) => btn.onclick = () => {
+    document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x === btn));
+    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("hidden", t.id !== "tab-" + btn.dataset.tab));
+  });
+
+  const h = new URLSearchParams(location.hash.slice(1));
+  setGroup(h.get("group") ?? "representation", h.get("a"), h.get("b"));
+}
+
+main().catch((e) => {
+  document.body.insertAdjacentHTML("afterbegin",
+    `<p class="bad" style="padding:8px 16px">Could not load data/index.json (${esc(e.message)}). Run <code>python -m viewer.build</code> first and serve the viewer folder over HTTP.</p>`);
+});
