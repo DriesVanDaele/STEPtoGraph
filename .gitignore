@@ -11,3 +11,4 @@ docs/*.fls
 docs/*.fdb_latexmk
 docs/*.out
 simbench/synthetic/graphs*/
+data/nist_pmi/
