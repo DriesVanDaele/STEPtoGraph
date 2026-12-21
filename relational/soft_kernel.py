@@ -197,7 +197,7 @@ def load_model(path):
 
 def family_data(split):
     """(parts, fact files, family per part, design distance within families)."""
-    from simbench.families.evaluate import design_vectors, load_parts
+    from simbench.families.data import design_vectors, load_parts
     root = FAMILIES / "models"
     parts = load_parts(root, split)
     fam = np.array([p["family"] for p in parts])

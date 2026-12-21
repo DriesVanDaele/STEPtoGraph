@@ -18,13 +18,20 @@ the setting for methods trained on the train families):
 
 Methods: types, wl<h>, gcn-random (parser graph); <method>-canon and
 rel[-log][-block] (canonical facts, --canon); soft:MODEL.pt (learned soft
-pattern kernel, relational/soft_kernel.py); d2, chamfer-norm (point clouds);
+pattern kernel, relational/soft_kernel.py); deeplog:RULE[-all][:MODEL.json]
+(neural-SLP rules explains / match, relational/deeplog_sim.py; -all: all
+patterns, not only the structural ones; run in the deeplog env:
+$DEEPLOG_PYTHON, default ~/anaconda3/envs/deeplog/bin/python); d2,
+chamfer-norm (point clouds);
 A+B averages the similarities of its parts.
 """
 
 import argparse
 import csv
 import json
+import os
+import subprocess
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -32,15 +39,11 @@ import numpy as np
 from gcn.step_dataset import cache_suffix, convert, filter_flags, load_graph
 from relational.kernel import canon_graphs, pattern_vectors
 from simbench import methods
+from simbench.families.data import design_vectors, load_parts
 from simbench.evaluate import normalise, retrieval
 from simbench.synthetic.evaluate import chamfer, d2_hist, normalised, sample
 
 HERE = Path(__file__).resolve().parent
-
-
-def load_parts(root, split):
-    fams = json.loads((root / "manifest.json").read_text())["families"]
-    return [p for f in fams if split == "all" or f["split"] == split for p in f["parts"]]
 
 
 def part_similarity(part, parts, root, canon):
@@ -48,6 +51,8 @@ def part_similarity(part, parts, root, canon):
     if part.startswith("soft:"):
         from relational.soft_kernel import load_model
         return load_model(part[5:]).similarity([f"{s}.pl" for s in stems])
+    if part.startswith("deeplog:"):
+        return deeplog_similarity(part, [f"{s}.pl" for s in stems])
     if part.split("-")[0] == "rel":
         e = normalise(pattern_vectors([f"{s}.pl" for s in stems], part))
         return e @ e.T
@@ -77,26 +82,25 @@ def part_similarity(part, parts, root, canon):
     return e @ e.T
 
 
+def deeplog_similarity(part, facts):
+    """deeplog:RULE[:MODEL] through relational.deeplog_sim in the deeplog env."""
+    rule, _, model = part[8:].partition(":")
+    python = os.environ.get("DEEPLOG_PYTHON", str(Path.home() / "anaconda3/envs/deeplog/bin/python"))
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "sim.npy"
+        rule, _, pats = (rule or "match").partition("-")
+        cmd = [python, "-m", "relational.deeplog_sim", "similarity", "--rule", rule, "--out", str(out)]
+        if pats:
+            cmd += ["--patterns", pats]
+        if model:
+            cmd += ["--model", model]
+        subprocess.run(cmd + facts, check=True, cwd=HERE.parent.parent, stdout=subprocess.DEVNULL)
+        return np.load(out)
+
+
 def similarity(name, parts, root, canon):
     ps = name.split("+")
     return sum(part_similarity(p, parts, root, canon) for p in ps) / len(ps)
-
-
-def design_vectors(parts):
-    """Standardised parameter vectors (one family): log for positive reals."""
-    def flat(p):
-        out = {}
-        for k, v in p.items():
-            for j, x in enumerate(v if isinstance(v, list) else [v]):
-                key = f"{k}[{j}]" if isinstance(v, list) else k
-                x = float(x)
-                out[key] = np.log(x) if (x > 0 and not isinstance(v, bool) and not float(x).is_integer()) else x
-        return out
-    rows = [flat(p["params"]) for p in parts]
-    keys = sorted({k for r in rows for k in r})
-    m = np.array([[r.get(k, 0.0) for k in keys] for r in rows])
-    sd = m.std(0)
-    return (m - m.mean(0)) / np.where(sd > 0, sd, 1)
 
 
 def rank_scores(sim, parts, fam):
