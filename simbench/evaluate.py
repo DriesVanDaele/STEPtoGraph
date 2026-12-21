@@ -1,7 +1,7 @@
 """Evaluate similarity methods on the test bank (see make_bank.py).
 
     python -m simbench.evaluate [--bank simbench/bank]
-                                [--methods random,types,wl2,gcn-random]
+                                [--methods random,types,wl2,gcn-random,wl3-canon,rel-log]
                                 [--drop CLASSES] [--keep CLASSES] [--features PROFILE]
                                 [--subset ORIGINALS.txt]
                                 [--labelled DATA_DIR] [--out results.csv]
@@ -21,6 +21,13 @@ Tasks (all use cosine similarity; the gallery is every original in the bank):
   class    only with --labelled DATA_DIR (DATA_DIR/<class>/*.step, e.g. the
            paper's TraceParts set): leave-one-out retrieval, relevant = same
            class. This is the paper's retrieval protocol.
+
+Methods: those of simbench.methods on the parser's graph; <method>-canon on
+the canonical graph and rel[-log][-block] (relational pattern kernel) on the
+canonical facts, both read from --canon (canon/extract.py --tree output of
+the bank; files OpenCascade cannot read get a zero vector, so they tie with
+everything); soft:MODEL.json is the learned soft pattern kernel
+(relational/soft_kernel.py); A+B averages the similarities of its parts.
 
 --drop / --keep apply the parser's class filter to every graph (queries and
 gallery alike) before the methods see them, so a method can be evaluated
@@ -44,6 +51,7 @@ import numpy as np
 from sklearn.metrics import average_precision_score
 
 from gcn.step_dataset import cache_suffix, convert, filter_flags, load_dataset, load_graph
+from relational.kernel import canon_graphs, pattern_vectors
 from . import methods
 
 REPO = Path(__file__).resolve().parent.parent
@@ -66,7 +74,51 @@ def load_bank(bank, flags=(), subset=None):
 
 
 def normalise(x):
+    x = np.asarray(x, np.float64)                # float32 leaves ~1e-7 noise in cosines
     return x / np.maximum(np.linalg.norm(x, axis=1, keepdims=True), 1e-12)
+
+
+def is_canon(part):
+    return part.endswith("-canon") or part.split("-")[0] == "rel" or part.startswith("soft:")
+
+
+def part_vectors(part, rows, graphs, canon):
+    """(n, d) vectors of one method part for the bank rows."""
+    if not is_canon(part):
+        return methods.get(part)(graphs)
+    stems = [canon / Path(r["file"]).with_suffix("") for r in rows]
+    ok = [i for i, st in enumerate(stems) if Path(f"{st}.json").exists()]
+    if part.split("-")[0] == "rel":
+        v = pattern_vectors([f"{stems[i]}.pl" for i in ok], part)
+    else:
+        v = methods.get(part[:-len("-canon")])(canon_graphs([f"{stems[i]}.json" for i in ok]))
+    out = np.zeros((len(rows), v.shape[1]), np.float64)
+    out[ok] = v
+    return out
+
+
+def soft_similarity(path, rows, canon):
+    """Similarity of a learned soft pattern kernel (relational/soft_kernel.py);
+    files without a canonical extraction get similarity 0."""
+    from relational.soft_kernel import load_model
+    stems = [canon / Path(r["file"]).with_suffix("") for r in rows]
+    ok = [i for i, st in enumerate(stems) if Path(f"{st}.pl").exists()]
+    out = np.zeros((len(rows), len(rows)))
+    out[np.ix_(ok, ok)] = load_model(path).similarity([f"{stems[i]}.pl" for i in ok])
+    return out
+
+
+def similarity(name, rows, graphs, canon):
+    """Cosine similarity matrix of a method; A+B averages its parts'."""
+    parts = name.split("+")
+    sim = 0
+    for part in parts:
+        if part.startswith("soft:"):
+            sim = sim + soft_similarity(part[5:], rows, canon) / len(parts)
+            continue
+        e = normalise(part_vectors(part, rows, graphs, canon))
+        sim = sim + (e @ e.T) / len(parts)
+    return sim
 
 
 def target_ranks(sim, queries, targets, gallery):
@@ -110,9 +162,12 @@ def main():
                     help="file listing originals (one per line): evaluate only those and their variants, "
                          "e.g. the held-out list of gcn.contrastive")
     ap.add_argument("--labelled", default=None)
+    ap.add_argument("--canon", default=None,
+                    help="canonical representations of the bank (default BANK/canon)")
     ap.add_argument("--out", default=None, help="also write results as CSV (method,task,metric,value)")
     args = ap.parse_args()
     bank = Path(args.bank)
+    canon = Path(args.canon) if args.canon else bank / "canon"
     flags = filter_flags(args.drop, args.keep, args.features)
 
     subset = set(Path(args.subset).read_text().split()) if args.subset else None
@@ -145,9 +200,7 @@ def main():
     results, mrr_lines = [], []
     for name in args.methods.split(","):
         t0 = time.time()
-        sim_of = methods.get(name)
-        e = normalise(sim_of(graphs))
-        sim = e @ e.T
+        sim = similarity(name, rows, graphs, canon)
         cells, mrrs, tied_reser = [], [], 0
         for k in variant_kinds:
             q = np.where(kind == k)[0]
@@ -162,8 +215,10 @@ def main():
         m, p = retrieval(sub, fam[gallery], [local[i] for i in fam_queries])
         cells += [f"{m:.3f}", f"{p:.3f}"]
         results += [(name, "family", "map", m), (name, "family", "p@1", p)]
-        if labelled:
-            le = normalise(sim_of(labelled[0]))
+        if labelled and any(is_canon(p) for p in name.split("+")):
+            cells += ["-", "-"]                       # no canonical extraction of that set
+        elif labelled:
+            le = normalise(methods.get(name)(labelled[0]))
             m, p = retrieval(le @ le.T, labelled[1], range(len(labelled[1])))
             cells += [f"{m:.3f}", f"{p:.3f}"]
             results += [(name, "class", "map", m), (name, "class", "p@1", p)]

@@ -17,7 +17,8 @@ abstracted; real arguments are abstracted or binned on a log scale at three
 widths (coarse to fine), as the multi-resolution bins of feature_rules.csv.
 A part's vector counts its features; parts are compared by cosine
 similarity. Variants (method names rel[-log][-block], see weigh()): log
-damps repeated instances, block gives every pattern a weight of its own
+damps repeated instances (rel-log is the default: on the synthetic benchmark
+it gains over raw counts and loses nowhere), block gives every pattern a weight of its own
 (relational/pattern_weights.csv: a prior; to be learned later) instead of
 letting patterns with many instances dominate. Two parts share a feature when they have instances of a pattern
 that agree at that level of detail, so this is a kernel on derivations,
@@ -159,7 +160,7 @@ def weigh(vocab, m, counts="raw", block=False, weights=None):
     return out
 
 
-def pattern_vectors(fact_files, name="rel", weights=None):
+def pattern_vectors(fact_files, name="rel-log", weights=None):
     """(n, d) vectors of pattern kernel `name` (see variant), one row per file."""
     opts = variant(name)
     vocab, m = pattern_counts(fact_files)

@@ -1,0 +1,16 @@
+# Pattern weights learned on the ABC bank families (relational/learn_weights.py,
+# counts log, l2 0.01); normalised to mean 1.
+pattern,weight,note
+surface,2.0547,fold range 1.67-2.17
+family,1.8425,fold range 1.63-2.61
+bevel,1.1834,fold range 0.83-1.46
+boss,1.0285,fold range 0.50-1.43
+plane_gap,0.8878,fold range 0.66-1.19
+hole,0.8482,fold range 0.71-0.95
+coaxial,0.8148,fold range 0.66-0.91
+circular_pattern,0.8130,fold range 0.72-1.10
+linear_pattern,0.7944,fold range 0.65-1.11
+body,0.7928,fold range 0.70-1.07
+fillet,0.7341,fold range 0.66-0.86
+hole_end,0.6845,fold range 0.63-0.74
+adjacency,0.5213,fold range 0.35-0.62

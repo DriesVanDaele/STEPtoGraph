@@ -37,8 +37,8 @@ from simbench.synthetic import evaluate as ev
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(__file__).resolve().parent / "data"
 
-DEFAULT_METHODS = ("types,wl3,types-canon,wl3-canon,rel,rel-log,rel-block,rel-log-block,"
-                   "rel-log-block+wl3-canon,chamfer-norm,d2")
+DEFAULT_METHODS = ("types,wl3,types-canon,wl3-canon,rel-log,rel,rel-block,rel-log-block,"
+                   "rel-log+wl3-canon,rel-log-block+wl3-canon,chamfer-norm,d2")
 
 DESCRIPTIONS = {
     "types": "histogram of node labels of the parser's entity graph",

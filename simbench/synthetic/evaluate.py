@@ -1,7 +1,7 @@
 """Score similarity methods on the synthetic benchmark (run in the smartem env).
 
     python -m simbench.synthetic.evaluate [--models simbench/synthetic/models]
-        [--methods types,wl2,wl3,gcn-random,chamfer,chamfer-norm,hausdorff-norm,d2]
+        [--methods types,wl2,wl3,gcn-random,wl3-canon,rel-log,chamfer,chamfer-norm,hausdorff-norm,d2]
         [--points 2048] [--drop CLASSES] [--keep CLASSES]
         [--features none,fold,raw,invariant,scale_invariant] [--out results.csv]
 
@@ -27,7 +27,7 @@ Methods:
                                        parser's graph; cosine distance
   <graph method>-canon                 the same on the canonical graph
                                        (canon/extract.py output in --canon)
-  rel, rel-log, rel-block, rel-log-block
+  rel-log, rel, rel-block, rel-log-block
                                        relational pattern kernel
                                        (relational/kernel.py): raw or log-damped
                                        counts, one vector or weighted per-pattern
@@ -236,9 +236,11 @@ def method_distances(names, groups, root, profiles, graph_sets, canon, points):
             full = 0
             parts = base.split("+")
             for part in parts:
-                e = vectors(part, prof)
+                e = np.asarray(vectors(part, prof), np.float64)     # float32 leaves ~1e-7 noise
                 e = e / np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-12)
-                full = full + (1 - e @ e.T) / len(parts)
+                d = np.clip(1 - e @ e.T, 0.0, 2.0)
+                np.fill_diagonal(d, 0.0)
+                full = full + d / len(parts)
             dist[name] = {g["name"]: full[offsets[g["name"]]:offsets[g["name"]] + len(g["models"]),
                                           offsets[g["name"]]:offsets[g["name"]] + len(g["models"])]
                           for g in groups}
@@ -286,7 +288,7 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--models", default=str(HERE / "models"))
     ap.add_argument("--methods",
-                    default="types,wl2,wl3,gcn-random,chamfer,chamfer-norm,hausdorff-norm,d2")
+                    default="types,wl2,wl3,gcn-random,wl3-canon,rel-log,chamfer,chamfer-norm,hausdorff-norm,d2")
     ap.add_argument("--points", type=int, default=2048)
     ap.add_argument("--drop", default=None, help="entity classes left out of the graphs")
     ap.add_argument("--keep", default=None, help="keep only these entity classes in the graphs")

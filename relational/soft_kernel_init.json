@@ -1,0 +1,237 @@
+{
+ "arity": {
+  "adjacency": 0,
+  "bevel": 1,
+  "body": 0,
+  "boss": 1,
+  "circular_pattern": 2,
+  "coaxial": 0,
+  "family": 2,
+  "fillet": 1,
+  "hole": 1,
+  "hole_end": 1,
+  "linear_pattern": 2,
+  "plane_gap": 1,
+  "surface": 1
+ },
+ "state": {
+  "w_raw": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "g_raw": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "log_tau": -2.995732273553991,
+  "lam_raw.bevel": [
+   0.0
+  ],
+  "lam_raw.boss": [
+   0.0
+  ],
+  "lam_raw.circular_pattern": [
+   0.0,
+   0.0
+  ],
+  "lam_raw.family": [
+   0.0,
+   0.0
+  ],
+  "lam_raw.fillet": [
+   0.0
+  ],
+  "lam_raw.hole": [
+   0.0
+  ],
+  "lam_raw.hole_end": [
+   0.0
+  ],
+  "lam_raw.linear_pattern": [
+   0.0,
+   0.0
+  ],
+  "lam_raw.plane_gap": [
+   0.0
+  ],
+  "lam_raw.surface": [
+   0.0
+  ],
+  "sig_raw.bevel": [
+   -1.2039728043259361
+  ],
+  "sig_raw.boss": [
+   -1.2039728043259361
+  ],
+  "sig_raw.circular_pattern": [
+   -1.2039728043259361,
+   -1.2039728043259361
+  ],
+  "sig_raw.family": [
+   -1.2039728043259361,
+   -1.2039728043259361
+  ],
+  "sig_raw.fillet": [
+   -1.2039728043259361
+  ],
+  "sig_raw.hole": [
+   -1.2039728043259361
+  ],
+  "sig_raw.hole_end": [
+   -1.2039728043259361
+  ],
+  "sig_raw.linear_pattern": [
+   -1.2039728043259361,
+   -1.2039728043259361
+  ],
+  "sig_raw.plane_gap": [
+   -1.2039728043259361
+  ],
+  "sig_raw.surface": [
+   -1.2039728043259361
+  ]
+ },
+ "readable": {
+  "adjacency": {
+   "weight": 1.0,
+   "gamma": 0.5
+  },
+  "bevel": {
+   "weight": 1.0,
+   "gamma": 0.5,
+   "lambda": [
+    0.5
+   ],
+   "sigma": [
+    0.3
+   ]
+  },
+  "body": {
+   "weight": 1.0,
+   "gamma": 0.5
+  },
+  "boss": {
+   "weight": 1.0,
+   "gamma": 0.5,
+   "lambda": [
+    0.5
+   ],
+   "sigma": [
+    0.3
+   ]
+  },
+  "circular_pattern": {
+   "weight": 1.0,
+   "gamma": 0.5,
+   "lambda": [
+    0.5,
+    0.5
+   ],
+   "sigma": [
+    0.3,
+    0.3
+   ]
+  },
+  "coaxial": {
+   "weight": 1.0,
+   "gamma": 0.5
+  },
+  "family": {
+   "weight": 1.0,
+   "gamma": 0.5,
+   "lambda": [
+    0.5,
+    0.5
+   ],
+   "sigma": [
+    0.3,
+    0.3
+   ]
+  },
+  "fillet": {
+   "weight": 1.0,
+   "gamma": 0.5,
+   "lambda": [
+    0.5
+   ],
+   "sigma": [
+    0.3
+   ]
+  },
+  "hole": {
+   "weight": 1.0,
+   "gamma": 0.5,
+   "lambda": [
+    0.5
+   ],
+   "sigma": [
+    0.3
+   ]
+  },
+  "hole_end": {
+   "weight": 1.0,
+   "gamma": 0.5,
+   "lambda": [
+    0.5
+   ],
+   "sigma": [
+    0.3
+   ]
+  },
+  "linear_pattern": {
+   "weight": 1.0,
+   "gamma": 0.5,
+   "lambda": [
+    0.5,
+    0.5
+   ],
+   "sigma": [
+    0.3,
+    0.3
+   ]
+  },
+  "plane_gap": {
+   "weight": 1.0,
+   "gamma": 0.5,
+   "lambda": [
+    0.5
+   ],
+   "sigma": [
+    0.3
+   ]
+  },
+  "surface": {
+   "weight": 1.0,
+   "gamma": 0.5,
+   "lambda": [
+    0.5
+   ],
+   "sigma": [
+    0.3
+   ]
+  }
+ },
+ "trained": false
+}

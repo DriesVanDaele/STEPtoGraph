@@ -1,7 +1,8 @@
 """Canonical representation, first slice (run in the cadquery env).
 
     python -m canon.extract FILE.step [-o OUT_STEM]          one file
-    python -m canon.extract --tree MODELS_DIR --out OUT_DIR  every .step below
+    python -m canon.extract --tree MODELS_DIR --out OUT_DIR  every .step/.stp below
+                            [--jobs N] [--skip-existing]
 
 Writes OUT_STEM.pl (Prolog facts, spec 6.2), OUT_STEM.json (the same graph,
 with attributes, for Python consumers) and OUT_STEM.mesh.npz (a triangulation
@@ -29,6 +30,7 @@ sort, not a canonical form).
 
 import argparse
 import json
+from concurrent.futures import ProcessPoolExecutor
 import math
 import sys
 from pathlib import Path
@@ -124,12 +126,35 @@ def line_distance(p, q, d):
 #   Reading and analysing faces and edges
 # --------------------------------------------------------------------------
 
+# shape representations to transfer directly when the file has no product
+# structure (OpenCascade finds its transfer roots through PRODUCT_DEFINITION)
+FALLBACK_TYPES = (
+    ("StepShape_AdvancedBrepShapeRepresentation", "StepShape_ManifoldSurfaceShapeRepresentation",
+     "StepShape_FacetedBrepShapeRepresentation", "StepShape_ShapeRepresentation"),
+    ("StepShape_ManifoldSolidBrep", "StepShape_BrepWithVoids", "StepShape_FacetedBrep",
+     "StepShape_ShellBasedSurfaceModel"),
+)
+
+
 def read_step(path):
+    """(shape, how): how is "roots", or "representations" when the file has no
+    product structure and its shape representations were transferred directly
+    (recorded in meta, spec 5.1: every repair is visible)."""
     r = STEPControl_Reader()
     if r.ReadFile(str(path)) != IFSelect_RetDone:
         raise ValueError(f"cannot read {path}")
-    r.TransferRoots()
-    return r.OneShape()
+    if r.NbRootsForTransfer() > 0:
+        r.TransferRoots()
+        return r.OneShape(), "roots"
+    model = r.WS().Model()
+    names = {i: model.Value(i).DynamicType().Name() for i in range(1, model.NbEntities() + 1)}
+    for types in FALLBACK_TYPES:
+        chosen = [i for i, n in names.items() if n in types]
+        for i in chosen:
+            r.TransferOne(i)                    # by entity number (TransferEntity fails here)
+        if r.NbShapes() > 0:
+            return r.OneShape(), "representations"
+    raise ValueError(f"no shape in {path}")
 
 
 def indexed(shape, kind):
@@ -394,7 +419,7 @@ def cluster(items, same):
 # --------------------------------------------------------------------------
 
 def extract(path):
-    shape = read_step(path)
+    shape, how = read_step(path)
     vp = GProp_GProps()
     BRepGProp.VolumeProperties_s(shape, vp)
     if vp.Mass() > 1e-9:
@@ -566,7 +591,7 @@ def extract(path):
     ccl, creps = cluster([p for _, p in centre_items], lambda a, b: norm(sub(a, b)) < EPS)
 
     return {
-        "meta": {"source": str(path), "scale_L": L, "epsilon_mm": EPS, "kind": kind,
+        "meta": {"source": str(path), "scale_L": L, "epsilon_mm": EPS, "kind": kind, "reader": how,
                  "valid": BRepCheck_Analyzer(shape).IsValid(),     # healing level 0
                  "volume": vp.Mass(), "faces_before_merge": len(recs), "edges_before_merge": len(erecs)},
         "faces": faces, "edges": edges, "vertices": vertices, "bodies": bodies,
@@ -670,6 +695,7 @@ def write_outputs(rep, stem):
     lines.append(f"meta(epsilon_mm, {num(m['epsilon_mm'])}).")
     lines.append(f"meta(kind, {m['kind']}).")
     lines.append(f"meta(valid, {'true' if m['valid'] else 'false'}).")
+    lines.append(f"meta(reader, {m.get('reader', 'roots')}).")
     lines.append(f"meta(faces_before_merge, {m['faces_before_merge']}).")
     lines.append(f"meta(edges_before_merge, {m['edges_before_merge']}).")
     for b, body in enumerate(rep["bodies"], 1):
@@ -736,6 +762,18 @@ def write_outputs(rep, stem):
         np.savez_compressed(f"{stem}.mesh.npz", **rep["mesh"])
 
 
+def _extract_one(job):
+    """Worker: extract one file; (path, error or None, seconds)."""
+    import time
+    p, stem = job
+    t0 = time.time()
+    try:
+        write_outputs(extract(p), stem)
+        return p, None, time.time() - t0
+    except Exception as e:                             # report and continue
+        return p, f"{type(e).__name__}: {e}", time.time() - t0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -743,18 +781,26 @@ def main():
     ap.add_argument("-o", "--out-stem")
     ap.add_argument("--tree")
     ap.add_argument("--out")
+    ap.add_argument("--jobs", type=int, default=None, help="worker processes (default: all cores)")
+    ap.add_argument("--skip-existing", action="store_true")
     args = ap.parse_args()
     if args.tree:
         root, out = Path(args.tree), Path(args.out)
+        files = sorted(p for p in root.rglob("*") if p.suffix.lower() in (".step", ".stp"))
+        jobs = [(p, out / p.relative_to(root).with_suffix("")) for p in files]
+        if args.skip_existing:
+            jobs = [(p, s) for p, s in jobs if not Path(f"{s}.json").exists()]
         fails = 0
-        for p in sorted(root.rglob("*.step")):
-            stem = out / p.relative_to(root).with_suffix("")
-            try:
-                write_outputs(extract(p), stem)
-            except Exception as e:                     # report and continue
-                fails += 1
-                print(f"FAILED {p}: {e}", file=sys.stderr)
-        print(f"done, {fails} failures")
+        with ProcessPoolExecutor(args.jobs) as pool:
+            for k, (p, err, secs) in enumerate(pool.map(_extract_one, jobs), 1):
+                if err:
+                    fails += 1
+                    print(f"FAILED {p}: {err}", file=sys.stderr, flush=True)
+                elif secs > 30:
+                    print(f"slow: {p} {secs:.0f} s", flush=True)
+                if k % 50 == 0:
+                    print(f"{k}/{len(jobs)} files, {fails} failures", flush=True)
+        print(f"done, {len(jobs)} files, {fails} failures")
     else:
         rep = extract(args.file)
         write_outputs(rep, args.out_stem or Path(args.file).with_suffix(""))
