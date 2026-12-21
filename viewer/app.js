@@ -14,30 +14,51 @@ const state = { data: null, group: null, a: 0, b: 1 };
 // ---------------------------------------------------------------- 3D views
 
 const CREASE = (30 * Math.PI) / 180;
+const NONE = 0xffffffff;
 const meshCache = new Map();
 
 async function loadMesh(url) {
+  // see viewer/build.py for the binary layout
   if (!meshCache.has(url)) {
     meshCache.set(url, fetch("data/" + url).then((r) => r.arrayBuffer()).then((buf) => {
-      const [nv, nf] = new Uint32Array(buf, 0, 2);
-      const pos = new Float32Array(buf, 8, nv * 3);
-      const idx = new Uint32Array(buf, 8 + nv * 12, nf * 3);
+      const [nv, nt, nep, ne] = new Uint32Array(buf, 0, 4);
+      let o = 16;
+      const take = (T, n) => { const a = new T(buf, o, n); o += n * 4; return a; };
+      const pos = take(Float32Array, nv * 3), idx = take(Uint32Array, nt * 3), tfid = take(Uint32Array, nt);
+      const epts = take(Float32Array, nep * 3), eoff = take(Uint32Array, ne + 1);
+      // face id per vertex: OpenCascade triangulates face by face, so vertices are not shared
+      const vfid = new Float32Array(nv);
+      for (let t = 0; t < nt; t++) for (let k = 0; k < 3; k++) vfid[idx[3 * t + k]] = tfid[t] === NONE ? -1 : tfid[t];
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      g.setAttribute("fid", new THREE.BufferAttribute(vfid, 1));
       g.setIndex(new THREE.BufferAttribute(idx, 1));
       g.computeBoundingBox();
-      const edges = new THREE.EdgesGeometry(g, 30);
-      const shaded = toCreasedNormals(g, CREASE);
-      return { shaded, edges, box: g.boundingBox };
+      const shaded = toCreasedNormals(g, CREASE);          // non-indexed, keeps fid
+      let edges, eid;
+      if (ne > 0) {
+        edges = new THREE.BufferGeometry();
+        edges.setAttribute("position", new THREE.BufferAttribute(epts, 3));
+        eid = new Int32Array(nep);
+        for (let e = 0; e < ne; e++) eid.fill(e, eoff[e], eoff[e + 1]);
+      } else {
+        edges = new THREE.EdgesGeometry(g, 30);
+        eid = new Int32Array(edges.getAttribute("position").count).fill(-1);
+      }
+      return { shaded, edges, eid, box: g.boundingBox };
     }));
   }
   return meshCache.get(url);
 }
 
+const BASE_EDGE = new THREE.Color(0x1d2330), HI = new THREE.Color(0xffc21a), HI_EDGE = new THREE.Color(0xd0201b);
+
 class View {
-  constructor(el, color) {
+  constructor(el, color, side) {
     this.el = el;
-    this.color = color;
+    this.side = side;
+    this.color = new THREE.Color(color);
+    this.dim = this.color.clone().lerp(new THREE.Color(0xffffff), 0.55);
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(window.devicePixelRatio);
     this.renderer.setClearColor(0xffffff);
@@ -57,6 +78,13 @@ class View {
     this.scene.add(this.group);
     this.radius = 1;
     this.framed = 1;
+    this.raycaster = new THREE.Raycaster();
+    const canvas = this.renderer.domElement;
+    canvas.addEventListener("pointerdown", (e) => { this.down = [e.clientX, e.clientY]; });
+    canvas.addEventListener("pointerup", (e) => {
+      if (!this.down || Math.hypot(e.clientX - this.down[0], e.clientY - this.down[1]) > 4) return;
+      this.onPick?.(this, this.pick(e));
+    });
     new ResizeObserver(() => this.resize()).observe(el);
   }
   resize() {
@@ -78,13 +106,57 @@ class View {
     this.group.clear();
     const center = m.box.getCenter(new THREE.Vector3());
     this.radius = m.box.getSize(new THREE.Vector3()).length() / 2 || 1;
-    const mesh = new THREE.Mesh(m.shaded, new THREE.MeshStandardMaterial({
-      color: this.color, roughness: 0.55, metalness: 0.05,
+    // own colour buffers, shared positions (the same model may be on both sides)
+    const geo = new THREE.BufferGeometry();
+    for (const k of ["position", "normal", "fid"]) geo.setAttribute(k, m.shaded.getAttribute(k));
+    geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(geo.getAttribute("position").count * 3), 3));
+    const lgeo = new THREE.BufferGeometry();
+    lgeo.setAttribute("position", m.edges.getAttribute("position"));
+    lgeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(lgeo.getAttribute("position").count * 3), 3));
+    this.fid = geo.getAttribute("fid").array;
+    this.eid = m.eid;
+    this.mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness: 0.55, metalness: 0.05,
       polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
     }));
-    this.lines = new THREE.LineSegments(m.edges, new THREE.LineBasicMaterial({ color: 0x1d2330 }));
+    this.lines = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ vertexColors: true }));
     this.lines.visible = $("edges").checked;
-    for (const o of [mesh, this.lines]) { o.position.copy(center).negate(); this.group.add(o); }
+    for (const o of [this.mesh, this.lines]) { o.position.copy(center).negate(); this.group.add(o); }
+    this.highlight(this.current ?? null);
+  }
+  // nodes: null, or a Set of canonical node ids ("f3", "e12") to highlight
+  highlight(nodes) {
+    this.current = nodes;
+    if (!this.mesh) return;
+    const faces = new Set(), edges = new Set();
+    if (nodes) for (const n of nodes) {
+      if (n[0] === "f") faces.add(+n.slice(1) - 1);
+      else if (n[0] === "e") edges.add(+n.slice(1) - 1);
+    }
+    const any = faces.size + edges.size > 0;
+    const col = this.mesh.geometry.getAttribute("color");
+    for (let i = 0; i < this.fid.length; i++) {
+      const c = faces.has(this.fid[i]) ? HI : any ? this.dim : this.color;
+      col.setXYZ(i, c.r, c.g, c.b);
+    }
+    col.needsUpdate = true;
+    const lc = this.lines.geometry.getAttribute("color");
+    for (let i = 0; i < this.eid.length; i++) {
+      const c = edges.has(this.eid[i]) ? HI_EDGE : BASE_EDGE;
+      lc.setXYZ(i, c.r, c.g, c.b);
+    }
+    lc.needsUpdate = true;
+    this.render();
+  }
+  pick(e) {
+    if (!this.mesh) return null;
+    const r = this.renderer.domElement.getBoundingClientRect();
+    const p = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    this.raycaster.setFromCamera(p, this.camera);
+    const hit = this.raycaster.intersectObject(this.mesh)[0];
+    if (!hit) return null;
+    const f = this.fid[hit.face.a];
+    return f >= 0 ? `f${f + 1}` : null;
   }
   frame(radius) {
     const dir = this.camera.position.clone().sub(this.controls.target).normalize();
@@ -109,7 +181,7 @@ class View {
   render() { this.renderer.render(this.scene, this.camera); }
 }
 
-const views = [new View($("canvas-a"), 0x6f9be0), new View($("canvas-b"), 0xe5a464)];
+const views = [new View($("canvas-a"), 0x6f9be0, 0), new View($("canvas-b"), 0xe5a464, 1)];
 let syncing = false;
 for (const v of views) {
   v.onChange = (src) => {
@@ -118,6 +190,7 @@ for (const v of views) {
     for (const o of views) if (o !== src) o.copyFrom(src);
     syncing = false;
   };
+  v.onPick = (view, node) => inspect(view.side, node);
 }
 
 async function updateViews() {
@@ -128,6 +201,18 @@ async function updateViews() {
   for (const v of views) { v.framed = $("common-scale").checked ? common : v.radius; v.frame(v.framed); }
   syncing = false;
 }
+
+// ---------------------------------------------------------------- highlighting
+// A sticky selection (click) per side; hovering previews and restores it.
+
+const sticky = [null, null];
+const preview = (sets) => views.forEach((v, i) => v.highlight(sets[i] ?? sticky[i]));
+const unpreview = () => views.forEach((v, i) => v.highlight(sticky[i]));
+function stick(sets) {
+  for (const i of [0, 1]) sticky[i] = sets[i] ?? null;
+  unpreview();
+}
+const sideModel = (side) => state.group.models[side === 0 ? state.a : state.b];
 
 // ---------------------------------------------------------------- helpers
 
@@ -214,41 +299,127 @@ function renderPatterns() {
     const vb = B.features[k];
     if (vb) get(pname(+k)).contrib += (va * vb) / (nA * nB);
   }
-  for (const inst of A.patterns) get(inst[0]).a.push(fmtInst(inst));
-  for (const inst of B.patterns) get(inst[0]).b.push(fmtInst(inst));
+  A.patterns.forEach((inst, i) => get(inst[0]).a.push({ text: fmtInst(inst), i }));
+  B.patterns.forEach((inst, i) => get(inst[0]).b.push({ text: fmtInst(inst), i }));
   const sim = [...byPattern.values()].reduce((s, x) => s + x.contrib, 0);
 
-  const list = (mine, other) => {
-    const rest = [...other];
-    return `<ul>${mine.map((s) => {
-      const i = rest.indexOf(s);
-      if (i >= 0) rest.splice(i, 1);
-      return `<li class="${i >= 0 ? "shared" : "only"}">${esc(s)}</li>`;
-    }).join("") || "<li class='shared'>none</li>"}</ul>`;
+  // instances of one side, marked shared when the other side has an identical one
+  const marks = (mine, other) => {
+    const rest = other.map((x) => x.text);
+    return mine.map((x) => {
+      const j = rest.indexOf(x.text);
+      if (j >= 0) rest.splice(j, 1);
+      return { ...x, shared: j >= 0 };
+    });
   };
+  const list = (side, items) => `<ul>${items.map((x) =>
+    `<li class="inst ${x.shared ? "shared" : "only"}" data-side="${side}" data-i="${x.i}">${esc(x.text)}</li>`).join("")
+    || "<li class='shared'>none</li>"}</ul>`;
   const rows = [...byPattern.entries()]
     .sort((x, y) => y[1].contrib - x[1].contrib || (y[1].a.length + y[1].b.length) - (x[1].a.length + x[1].b.length))
     .map(([p, x]) => {
-      const same = x.a.length === x.b.length && list(x.a, x.b).indexOf('"only"') < 0;
-      return `<details${same ? "" : ' class="differs"'}>
+      const ma = marks(x.a, x.b), mb = marks(x.b, x.a);
+      const same = ma.every((m) => m.shared) && mb.every((m) => m.shared);
+      return `<details data-pattern="${esc(p)}">
         <summary><span><code>${esc(p)}</code>${same ? "" : " <span class='bad' title='instances differ'>≠</span>"}</span>
           <span class="num">${x.a.length}</span><span class="num">${x.b.length}</span>
           <span><span class="bar" style="display:inline-block;width:80px;vertical-align:middle;margin:0">
             <div style="width:${sim ? (100 * x.contrib) / sim : 0}%"></div></span>
             <span class="num"> ${fmt(x.contrib, 2)}</span></span>
         </summary>
-        <div class="instances"><div><span class="tag a">A</span>${list(x.a, x.b)}</div>
-          <div><span class="tag b">B</span>${list(x.b, x.a)}</div></div></details>`;
+        <div class="instances"><div><span class="tag a">A</span>${list(0, ma)}</div>
+          <div><span class="tag b">B</span>${list(1, mb)}</div></div></details>`;
     }).join("");
   $("tab-patterns").innerHTML = `
     <p class="hint">Pattern instances derived by <code>relational/patterns.pl</code> from each model's canonical facts.
       Cosine similarity <b>${fmt(sim, 3)}</b> (distance ${fmt(1 - sim, 3)}) splits into the contributions of the
       patterns: features shared at every level of detail, from the bare pattern to its binned values.
       Bold instances have no identical counterpart on the other side (values rounded to 3 digits).
-      Values are relative to each model's scale L (A: ${fmt(A.canon.meta.scale_L)}, B: ${fmt(B.canon.meta.scale_L)} mm).</p>
+      Values are relative to each model's scale L (A: ${fmt(A.canon.meta.scale_L)}, B: ${fmt(B.canon.meta.scale_L)} mm).
+      <b>Hover</b> a pattern or an instance to see its faces on the models; <b>click</b> an instance to keep it highlighted.</p>
     <div class="pattern-head"><span>pattern</span><span class="num">A</span><span class="num">B</span><span>contribution</span></div>
     ${rows || "<p class='hint'>no patterns</p>"}`;
 }
+
+const instSupport = (side, i) => new Set(sideModel(side).support[i]);
+const patternSupport = (side, name) => {
+  const m = sideModel(side), s = new Set();
+  m.patterns.forEach((inst, i) => { if (inst[0] === name) m.support[i].forEach((n) => s.add(n)); });
+  return s;
+};
+
+$("tab-patterns").addEventListener("mouseover", (e) => {
+  const li = e.target.closest("li.inst");
+  if (li) {
+    const side = +li.dataset.side, sets = [null, null];
+    sets[side] = instSupport(side, +li.dataset.i);
+    sets[1 - side] = new Set();
+    return preview(sets);
+  }
+  const sum = e.target.closest("summary");
+  if (sum) {
+    const name = sum.parentElement.dataset.pattern;
+    preview([patternSupport(0, name), patternSupport(1, name)]);
+  }
+});
+$("tab-patterns").addEventListener("mouseleave", unpreview);
+$("tab-patterns").addEventListener("mouseout", (e) => {
+  if (!e.relatedTarget?.closest?.("li.inst, summary")) unpreview();
+});
+$("tab-patterns").addEventListener("click", (e) => {
+  const li = e.target.closest("li.inst");
+  if (!li) return;
+  const side = +li.dataset.side, sets = [null, null];
+  const same = li.classList.contains("picked");
+  document.querySelectorAll("li.inst.picked").forEach((x) => x.classList.remove("picked"));
+  if (!same) {
+    li.classList.add("picked");
+    sets[side] = instSupport(side, +li.dataset.i);
+  }
+  stick(sets);
+});
+
+// ---------------------------------------------------------------- inspect a face
+
+function inspect(side, node) {
+  document.querySelectorAll("li.inst.picked").forEach((x) => x.classList.remove("picked"));
+  if (!node) { stick([null, null]); $("tab-inspect").innerHTML = inspectHint; return; }
+  const m = sideModel(side), info = m.canon.nodes[node];
+  const sets = [null, null];
+  sets[side] = new Set([node]);
+  stick(sets);
+  const v = (x) => Array.isArray(x) ? `(${x.map((y) => fmt(y, 4)).join(", ")})` : typeof x === "number" ? fmt(x, 5) : String(x);
+  const insts = m.patterns.map((inst, i) => [inst, i]).filter(([, i]) => m.support[i].includes(node));
+  // edges bounding this face, with their attributes
+  const edges = Object.entries(m.canon.nodes).filter(([id, n]) => id[0] === "e" &&
+    m.support.some((s, i) => m.patterns[i][0] === "adjacency" && s.includes(id) && s.includes(node)));
+  $("tab-inspect").innerHTML = `
+    <p><span class="tag ${side ? "b" : "a"}">${side ? "B" : "A"}</span> <b>${esc(m.name)}</b>,
+      face <code>${esc(node)}</code> <span class="mono">${esc(info?.label ?? "")}</span></p>
+    <table>${Object.entries(info?.attrs ?? {}).map(([k, x]) =>
+      `<tr><td class="mono">${esc(k)}</td><td class="mono">${esc(v(x))}</td></tr>`).join("")}</table>
+    <h3>Pattern instances using this face (${insts.length})</h3>
+    <ul class="mono">${insts.map(([inst, i]) =>
+      `<li class="inst" data-side="${side}" data-i="${i}">${esc(fmtInst(inst))}</li>`).join("") || "<li>none</li>"}</ul>
+    <h3>Bounding edges (${edges.length})</h3>
+    <ul class="mono">${edges.map(([id, n]) =>
+      `<li class="node" data-side="${side}" data-node="${id}">${esc(id)} ${esc(n.label)}${n.attrs.dihedral != null ? `, dihedral ${fmt(n.attrs.dihedral, 3)}` : ""}${n.attrs.length != null ? `, length ${fmt(n.attrs.length, 3)} mm` : ""}</li>`).join("") || "<li>none</li>"}</ul>
+    <p class="hint">Hover an entry to see it on the model. Click empty space in a view to clear.</p>`;
+  activateTab("inspect");
+}
+const inspectHint = `<p class="hint">Click a face in either view to see its canonical attributes, its
+  bounding edges and every pattern instance derived from it.</p>`;
+
+$("tab-inspect").addEventListener("mouseover", (e) => {
+  const li = e.target.closest("li.inst, li.node");
+  if (!li) return;
+  const side = +li.dataset.side, sets = [null, null];
+  sets[side] = li.classList.contains("inst") ? instSupport(side, +li.dataset.i) : new Set([li.dataset.node]);
+  preview(sets);
+});
+$("tab-inspect").addEventListener("mouseout", (e) => {
+  if (!e.relatedTarget?.closest?.("#tab-inspect li")) unpreview();
+});
 
 // ---------------------------------------------------------------- canonical graph labels
 
@@ -258,17 +429,28 @@ function renderLabels() {
   const keys = [...new Set([...Object.keys(A.labels), ...Object.keys(B.labels)])].sort();
   const metaKeys = [...new Set([...Object.keys(A.meta), ...Object.keys(B.meta)])].filter((k) => k !== "source");
   const v = (x) => (typeof x === "number" ? fmt(x, 4) : x === undefined ? "–" : String(x));
-  const tr = (k, x, y) => `<tr class="${v(x) !== v(y) ? "diff" : ""}"><td class="mono">${esc(k)}</td>
+  const tr = (k, x, y, label) => `<tr class="${v(x) !== v(y) ? "diff" : ""}"${label ? ` data-label="${esc(k)}"` : ""}><td class="mono">${esc(k)}</td>
       <td class="num ${k === "valid" && x === false ? "bad" : ""}">${esc(v(x))}</td>
       <td class="num ${k === "valid" && y === false ? "bad" : ""}">${esc(v(y))}</td></tr>`;
   $("tab-labels").innerHTML = `
     <p class="hint">Node labels of the canonical graph (<code>canon/extract.py</code>), the vocabulary of
-      <code>types-canon</code> and the first round of <code>wl3-canon</code>. Differing rows are highlighted.</p>
+      <code>types-canon</code> and the first round of <code>wl3-canon</code>. Differing rows are highlighted.
+      Hover a face or edge label to see those nodes on the models.</p>
     <table><tr><th>node label</th><th class="num">A</th><th class="num">B</th></tr>
-      ${keys.map((k) => tr(k, A.labels[k] ?? 0, B.labels[k] ?? 0)).join("")}
+      ${keys.map((k) => tr(k, A.labels[k] ?? 0, B.labels[k] ?? 0, true)).join("")}
       <tr class="section"><td colspan="3">extraction metadata</td></tr>
       ${metaKeys.map((k) => tr(k, A.meta[k], B.meta[k])).join("")}</table>`;
 }
+
+const labelNodes = (side, label) =>
+  new Set(Object.entries(sideModel(side).canon.nodes).filter(([, n]) => n.label === label).map(([id]) => id));
+$("tab-labels").addEventListener("mouseover", (e) => {
+  const tr = e.target.closest("tr[data-label]");
+  if (tr) preview([labelNodes(0, tr.dataset.label), labelNodes(1, tr.dataset.label)]);
+});
+$("tab-labels").addEventListener("mouseout", (e) => {
+  if (!e.relatedTarget?.closest?.("tr[data-label]")) unpreview();
+});
 
 // ---------------------------------------------------------------- design and export
 
@@ -340,6 +522,9 @@ function renderAll() {
   $("model-b").value = state.b;
   $("info-a").innerHTML = info(g.models[state.a]);
   $("info-b").innerHTML = info(g.models[state.b]);
+  sticky[0] = sticky[1] = null;
+  views.forEach((v) => { v.current = null; });
+  $("tab-inspect").innerHTML = inspectHint;
   renderSimilarity();
   renderPatterns();
   renderLabels();
@@ -368,6 +553,11 @@ function setGroup(name, aName, bName) {
   select(a, ib >= 0 && ib !== a ? ib : a === 0 ? 1 : 0);
 }
 
+function activateTab(name) {
+  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === name));
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("hidden", t.id !== "tab-" + name));
+}
+
 async function main() {
   const data = await (await fetch("data/index.json")).json();
   state.data = data;
@@ -385,10 +575,7 @@ async function main() {
   $("common-scale").onchange = updateViews;
   $("sync").onchange = () => { if ($("sync").checked) views[1].copyFrom(views[0]); };
   $("edges").onchange = () => views.forEach((v) => { if (v.lines) v.lines.visible = $("edges").checked; v.render(); });
-  document.querySelectorAll(".tabs button").forEach((btn) => btn.onclick = () => {
-    document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x === btn));
-    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("hidden", t.id !== "tab-" + btn.dataset.tab));
-  });
+  document.querySelectorAll(".tabs button").forEach((btn) => btn.onclick = () => activateTab(btn.dataset.tab));
 
   const h = new URLSearchParams(location.hash.slice(1));
   setGroup(h.get("group") ?? "representation", h.get("a"), h.get("b"));

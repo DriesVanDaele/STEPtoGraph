@@ -10,8 +10,14 @@ Writes viewer/data/:
                     ground-truth matrices, triplet agreement per method, group
                     and notion, and per-model explanations (relational pattern
                     instances and features, canonical-graph label counts)
-  meshes/G/M.bin    triangulation: uint32 vertex count, uint32 triangle
-                    count, float32 xyz..., uint32 abc...
+  meshes/G/M.bin    triangulation of the canonical extraction (M.mesh.npz),
+                    little endian: uint32 counts (vertices, triangles, edge
+                    points, edges), float32 xyz per vertex, uint32 abc per
+                    triangle, uint32 canonical face index per triangle,
+                    float32 xyz per edge point (segment pairs), uint32 offset
+                    per edge plus one (edge k = canonical edge e<k+1>).
+                    Without a canonical mesh: the generator's, no face
+                    indices (0xffffffff) and no edges.
 
 Distances and agreement come from simbench.synthetic.evaluate, so the viewer
 shows exactly what the benchmark scores.
@@ -68,15 +74,21 @@ def describe(name):
     return out
 
 
-def write_mesh(src, dst):
-    m = np.load(src)
-    v = np.ascontiguousarray(m["vertices"], np.float32)
-    f = np.ascontiguousarray(m["faces"], np.uint32)
+def write_mesh(canon_mesh, fallback, dst):
+    if canon_mesh.exists():
+        m = np.load(canon_mesh)
+        fid, ep, eo = m["face_ids"], m["edge_points"], m["edge_offsets"]
+    else:
+        m = np.load(fallback)
+        fid = np.full(len(m["faces"]), 0xFFFFFFFF, np.uint32)
+        ep, eo = np.zeros((0, 3), np.float32), np.zeros(1, np.uint32)
+    v = np.ascontiguousarray(m["vertices"], "<f4")
+    f = np.ascontiguousarray(m["faces"], "<u4")
     dst.parent.mkdir(parents=True, exist_ok=True)
     with open(dst, "wb") as fh:
-        fh.write(struct.pack("<II", len(v), len(f)))
-        fh.write(v.tobytes())
-        fh.write(f.tobytes())
+        fh.write(struct.pack("<IIII", len(v), len(f), len(ep), len(eo) - 1))
+        for a, t in ((v, "<f4"), (f, "<u4"), (fid, "<u4"), (ep, "<f4"), (eo, "<u4")):
+            fh.write(np.ascontiguousarray(a, t).tobytes())
     return len(v), len(f)
 
 
@@ -107,7 +119,7 @@ def main():
     # explanations: relational pattern instances and their features
     stems = {(g["name"], m["name"]): canon / Path(m["file"]).with_suffix("")
              for g in groups for m in g["models"]}
-    derived = derive([f"{s}.pl" for s in stems.values()])
+    derived = derive([f"{s}.pl" for s in stems.values()], support=True)
     vocab, index = [], {}
 
     def fid(k):
@@ -124,19 +136,22 @@ def main():
             stem = stems[(g["name"], m["name"])]
             cj = json.loads(Path(f"{stem}.json").read_text())
             insts = derived[f"{stem}.pl"]
-            feats = Counter(fid(f) for inst in insts for f in features(inst))
+            feats = Counter(fid(f) for inst, _ in insts for f in features(inst))
             mesh_rel = f"meshes/{g['name']}/{m['name']}.bin"
             if args.no_meshes and (OUT / mesh_rel).exists():
                 with open(OUT / mesh_rel, "rb") as fh:
                     nv, nf = struct.unpack("<II", fh.read(8))
             else:
-                nv, nf = write_mesh(root / m["mesh"], OUT / mesh_rel)
+                nv, nf = write_mesh(Path(f"{stem}.mesh.npz"), root / m["mesh"], OUT / mesh_rel)
             models.append({
                 "name": m["name"], "file": m["file"], "design": m["design"],
                 "export": m["export"], "signature": m["signature"], "volume": m["volume"],
                 "canon": {"meta": cj["meta"],
-                          "labels": dict(Counter(n["label"] for n in cj["nodes"]))},
-                "patterns": [list(i) for i in insts],
+                          "labels": dict(Counter(n["label"] for n in cj["nodes"])),
+                          "nodes": {n["id"]: {"label": n["label"], "attrs": n.get("attrs", {})}
+                                    for n in cj["nodes"] if n["type"] in ("face", "edge")}},
+                "patterns": [list(i) for i, _ in insts],
+                "support": [sup for _, sup in insts],
                 "features": {str(k): v for k, v in feats.items()},
                 "mesh": mesh_rel, "vertices": nv, "triangles": nf,
             })

@@ -76,3 +76,9 @@ code, .mono { font-family: ui-monospace, monospace; font-size: 12.5px; }
                                    text-overflow: ellipsis; padding: 0 4px; align-self: center; }
 #matrix .collab { writing-mode: vertical-rl; transform: rotate(180deg); height: 90px; align-self: end; }
 #matrix .rowlab.a, #matrix .collab.b { color: var(--ink); font-weight: 600; }
+
+h3 { font-size: 13.5px; margin: 12px 0 4px; }
+li.inst, li.node, tr[data-label], details summary { cursor: pointer; }
+li.inst:hover, li.node:hover, tr[data-label]:hover td { background: #fff1c2; }
+li.inst.picked { background: #ffc21a; color: var(--ink); }
+#tab-inspect ul { padding-left: 18px; margin: 0; font-size: 12.5px; }

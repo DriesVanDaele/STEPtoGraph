@@ -41,8 +41,9 @@ PATTERNS = ROOT / "relational" / "patterns.pl"
 LOG_WIDTHS = (1.0, 0.3, 0.05)       # bins of ln(x), coarse to fine
 
 
-def derive(fact_files):
-    """{fact file: [pattern instance as a tuple of strings]} from patterns.pl."""
+def derive(fact_files, support=False):
+    """{fact file: [pattern instance as a tuple of strings]} from patterns.pl.
+    With support=True, instances come as (instance, [supporting node ids])."""
     out = subprocess.run(["swipl", str(PATTERNS), "--", *map(str, fact_files)],
                          capture_output=True, text=True, check=True).stdout
     result, cur = {}, None
@@ -51,7 +52,10 @@ def derive(fact_files):
             cur = line[2:]
             result[cur] = []
         elif line and cur is not None:
-            result[cur].append(tuple(line.split("|")))
+            fields = line.split("|")
+            sup = fields.pop()[1:].split("+") if fields[-1].startswith("@") else []
+            inst = tuple(fields)
+            result[cur].append((inst, [s for s in sup if s]) if support else inst)
     return {str(f): result.get(str(f), []) for f in fact_files}
 
 

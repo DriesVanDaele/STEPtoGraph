@@ -4,8 +4,11 @@
 
 Input: the Prolog facts written by canon/extract.py (node/2, attr/3, edge/3,
 meta/2). Output, per file: a line "# FILE", then one line per pattern
-instance, "name|arg|arg...". Numbers are pose and scale invariant (lengths
-divided by the part's scale L, angles in radians, area fractions).
+instance, "name|arg|arg...|@node+node...". Numbers are pose and scale
+invariant (lengths divided by the part's scale L, angles in radians, area
+fractions). The last field is the instance's support: the faces and edges it
+was derived from, so every instance can be traced back to the model (spec
+R13; used by the viewer, ignored by the kernel).
 
 Every pattern instance is emitted exactly once (spec R12): instances are
 collected with setof over their defining faces, never by counting proofs.
@@ -33,7 +36,7 @@ definitions in the similarity layer, not part of the representation.
     shells(inner) / body(Kind)             void shells, bodies
 */
 
-:- module(patterns, [main/0, patterns_of/2]).
+:- module(patterns, [main/0, patterns_of/2, pattern/2]).
 :- use_module(library(lists)).
 :- use_module(library(apply)).
 :- use_module(library(aggregate)).
@@ -51,10 +54,13 @@ emit_file(File) :-
     patterns_of(File, Ps),
     forall(member(P, Ps), emit(P)).
 
-emit(P) :-
+emit(P-Support) :-
     P =.. [Name|Args],
     maplist(arg_text, Args, Ts),
-    atomic_list_concat([Name|Ts], '|', Line),
+    atomic_list_concat(Support, '+', S),
+    atom_concat('@', S, SupportText),
+    append([Name|Ts], [SupportText], Fields),
+    atomic_list_concat(Fields, '|', Line),
     format("~w~n", [Line]).
 
 arg_text(X, T) :- float(X), !, format(atom(T), "~6f", [X]).
@@ -63,7 +69,7 @@ arg_text(X, X).
 
 patterns_of(File, Ps) :-
     load_facts(File),
-    findall(P, pattern(P), Ps0),
+    findall(P-S, ( pattern(P, S0), msort(S0, S) ), Ps0),
     msort(Ps0, Ps).
 
 load_facts(File) :-
@@ -117,68 +123,75 @@ total_area(Tot) :- aggregate_all(sum(A), (face(F), face_attr(F, area, A)), Tot).
 %   Patterns
 % --------------------------------------------------------------------------
 
-pattern(surface(T, S, Frac)) :-
+pattern(surface(T, S, Frac), [F]) :-
     total_area(Tot), Tot > 0,
     face(F), face_attr(F, surface, T), side(F, S), face_attr(F, area, A),
     Frac is round(A / Tot * 1.0e6) / 1.0e6.
 
-pattern(adjacency(K1, K2, C)) :-
+pattern(adjacency(K1, K2, C), [E, A, B]) :-
     edge_faces(E, A, B), convexity(E, C),
     kind(A, KA), kind(B, KB), msort([KA, KB], [K1, K2]).
 
-pattern(hole(R)) :- hole(F), face_attr(F, radius, R0), rel(R0, R).
-pattern(boss(R)) :- boss(F), face_attr(F, radius, R0), rel(R0, R).
+pattern(hole(R), [F]) :- hole(F), face_attr(F, radius, R0), rel(R0, R).
+pattern(boss(R), [F]) :- boss(F), face_attr(F, radius, R0), rel(R0, R).
 
-pattern(hole_end(End, R)) :-
+pattern(hole_end(End, R), [F|Floor]) :-
     hole(F), face_attr(F, radius, R0), rel(R0, R),
-    ( blind(F) -> End = blind ; End = through ).
+    ( blind(F, G) -> End = blind, Floor = [G] ; End = through, Floor = [] ).
 
-pattern(fillet(S, R)) :-
+pattern(fillet(S, R), [F]) :-
     face(F), face_attr(F, surface, T), memberchk(T, [cylinder, torus, sphere]),
     tangent_edges(F, N), N >= 2, side(F, S),
     ( face_attr(F, radius, R0) -> true ; face_attr(F, minor_radius, R0) ),
     rel(R0, R).
 
-pattern(bevel(Angle)) :-
+pattern(bevel(Angle), [F]) :-
     face(F), face_attr(F, surface, plane),
     findall(D, ( face_edge(F, E), convexity(E, convex), f_attr(E, dihedral, D),
                  D > 0.05, D < pi / 2 - 0.05 ), Ds),
     length(Ds, N), N >= 2,
     max_list(Ds, D0), Angle is round(D0 * 1000) / 1000.
 
-pattern(coaxial(Kinds)) :-
+pattern(coaxial(Kinds), Fs) :-
     f_node(A, axis),
-    findall(K, ( f_edge(on, F, A), face(F), kind(F, K) ), Ks),
+    findall(F, ( f_edge(on, F, A), face(F) ), Fs),
+    maplist(kind, Fs, Ks),
     length(Ks, N), N >= 2,
     msort(Ks, Kinds).
 
-pattern(family(Kind, N, R)) :-
+pattern(family(Kind, N, R), G) :-
     member(Kind, [hole, boss]),
     setof(F, cylinder_feature(Kind, F), Fs),
     families(Fs, Groups),
     member(G, Groups), length(G, N), N >= 2,
     G = [F1|_], face_attr(F1, radius, R0), rel(R0, R).
 
-pattern(circular_pattern(Kind, N, Ring)) :-
+pattern(circular_pattern(Kind, N, Ring), G) :-
     congruent_group(G, Kind), length(G, N), N >= 3,
     maplist(centroid, G, Ps),
     on_circle(Ps, Rad), rel(Rad, Ring).
 
-pattern(linear_pattern(Kind, N, Spacing)) :-
+pattern(linear_pattern(Kind, N, Spacing), Run) :-
     congruent_group(G, Kind), length(G, N0), N0 >= 3,
-    maplist(centroid, G, Ps),
+    maplist(centroid_pair, G, Ps),
     line_runs(Ps, Runs),
-    member(N-S, Runs), rel(S, Spacing).
+    member(Run-(N-S), Runs), rel(S, Spacing).
 
-pattern(plane_gap(Gap)) :-
+pattern(plane_gap(Gap), Fs) :-
     f_node(D, direction),
     setof(O, P^F^( f_edge(on, P, D), f_node(P, plane), f_edge(on, F, P), face(F),
                    f_attr(P, offset, O) ), Os),
     nextto(O1, O2, Os),
-    G0 is O2 - O1, rel(G0, Gap).
+    G0 is O2 - O1, rel(G0, Gap),
+    findall(F, ( member(O, [O1, O2]), f_edge(on, P, D), f_node(P, plane),
+                 f_attr(P, offset, O), f_edge(on, F, P), face(F) ), Fs).
 
-pattern(shells(inner)) :- f_node(S, shell), f_attr(S, outer, false).
-pattern(body(K)) :- f_node(B, body), f_attr(B, kind, K).
+pattern(shells(inner), Fs) :-
+    f_node(S, shell), f_attr(S, outer, false),
+    findall(F, f_edge(contains, S, F), Fs).
+pattern(body(K), Fs) :-
+    f_node(B, body), f_attr(B, kind, K),
+    findall(F, ( f_edge(contains, B, S), f_edge(contains, S, F) ), Fs).
 
 % --------------------------------------------------------------------------
 %   Pattern helpers
@@ -193,12 +206,12 @@ cylinder_feature(Kind, F) :-
     ( S == concave -> Kind = hole ; S == convex -> Kind = boss ).
 
 %   blind: a concave edge to a plane whose normal is parallel to the axis
-blind(F) :-
+blind(F, G) :-
     axis_of(F, A), direction_of_axis(A, D), f_attr(D, vector, v(X, Y, Z)),
     face_edge(F, E), convexity(E, concave), edge_faces(E, F1, F2),
     ( F1 == F -> G = F2 ; G = F1 ),
     face_attr(G, surface, plane), face_attr(G, normal, v(A1, B1, C1)),
-    abs(X * A1 + Y * B1 + Z * C1) > 0.999.
+    abs(X * A1 + Y * B1 + Z * C1) > 0.999, !.
 
 %   families of cylinder features: same radius, parallel axes
 families([], []).
@@ -230,6 +243,7 @@ congruent(F, G) :-
     ( face_attr(F, radius, R1) -> face_attr(G, radius, R2), near(R1, R2) ; true ).
 
 centroid(F, P) :- face_attr(F, centroid, P).
+centroid_pair(F, F-P) :- centroid(F, P).
 
 %   all points equidistant from their mean, in one plane, equally spaced
 on_circle(Ps, R) :-
@@ -246,24 +260,24 @@ on_circle(Ps, R) :-
     gaps(Sorted, Gaps),
     forall(member(G, [Wrap|Gaps]), abs(G - Step) =< 0.01).
 
-%   maximal runs of >= 3 collinear, equally spaced points (each run once)
-line_runs(Ps, Runs) :-
-    findall(Key-(N-S), line_run(Ps, Key, N, S), KRs),
-    sort(1, @<, KRs, Unique),               % one run per set of points
-    pairs_values(Unique, Runs).
+%   maximal runs of >= 3 collinear, equally spaced points (each run once);
+%   points come as Face-Point pairs, runs as Faces-(N-Spacing)
+line_runs(FPs, Runs) :-
+    findall(Key-(N-S), line_run(FPs, Key, N, S), KRs),
+    sort(1, @<, KRs, Runs).                 % one run per set of faces
 
-line_run(Ps, Key, N, S) :-
-    nth1(I, Ps, P), nth1(J, Ps, Q), I < J,
+line_run(FPs, Key, N, S) :-
+    nth1(I, FPs, _-P), nth1(J, FPs, _-Q), I < J,
     sub(Q, P, V0), norm(V0, Len), Len > 0, scale_v(V0, 1 / Len, U),
     tol(T), T2 is 10 * T,
-    include(on_line(P, U, T2), Ps, On), length(On, N), N >= 3,
+    include(on_line(P, U, T2), FPs, On), length(On, N), N >= 3,
     maplist(param(P, U), On, Ts0), msort(Ts0, Ts),
     gaps(Ts, [S|Gs]), S > T2,
     forall(member(G, Gs), abs(G - S) =< T2),
-    msort(On, Key).
+    pairs_keys(On, Fs), msort(Fs, Key).
 
-on_line(P, U, T, Q) :- sub(Q, P, V), cross(V, U, W), norm(W, D), D =< T.
-param(P, U, Q, T) :- sub(Q, P, V), dot(V, U, T).
+on_line(P, U, T, _-Q) :- sub(Q, P, V), cross(V, U, W), norm(W, D), D =< T.
+param(P, U, _-Q, T) :- sub(Q, P, V), dot(V, U, T).
 
 plane_normal(C, Ps, N) :-                     % normal of the plane through the points
     member(P, Ps), sub(P, C, A), norm(A, LA), LA > 0,

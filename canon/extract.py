@@ -3,8 +3,10 @@
     python -m canon.extract FILE.step [-o OUT_STEM]          one file
     python -m canon.extract --tree MODELS_DIR --out OUT_DIR  every .step below
 
-Writes OUT_STEM.pl (Prolog facts, spec 6.2) and OUT_STEM.json (the same graph
-for Python consumers). Implements the part of docs/canonical_representation.md
+Writes OUT_STEM.pl (Prolog facts, spec 6.2), OUT_STEM.json (the same graph,
+with attributes, for Python consumers) and OUT_STEM.mesh.npz (a triangulation
+whose triangles carry their canonical face index, and a polyline per canonical
+edge, for viewers: inspection, not similarity). Implements the part of docs/canonical_representation.md
 that the relational experiment needs:
 
   S1  STEP reader (OpenCascade; lengths in mm)
@@ -31,18 +33,22 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
+
 from OCP.BRep import BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
 from OCP.BRepCheck import BRepCheck_Analyzer
 from OCP.BRepClass3d import BRepClass3d
 from OCP.BRepGProp import BRepGProp
 from OCP.BRepLProp import BRepLProp_SLProps
+from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.BRepTools import BRepTools
 from OCP.BRepTopAdaptor import BRepTopAdaptor_FClass2d
 from OCP.GProp import GProp_GProps
 from OCP.GeomAbs import (GeomAbs_BezierSurface, GeomAbs_BSplineSurface, GeomAbs_Circle,
                          GeomAbs_Cone, GeomAbs_Cylinder, GeomAbs_Ellipse, GeomAbs_Line,
                          GeomAbs_Plane, GeomAbs_Sphere, GeomAbs_Torus)
+from OCP.GCPnts import GCPnts_TangentialDeflection
 from OCP.GeomAdaptor import GeomAdaptor_Surface
 from OCP.GeomAPI import GeomAPI_ProjectPointOnSurf
 from OCP.GeomConvert import GeomConvert_SurfToAnaSurf
@@ -52,6 +58,7 @@ from OCP.STEPControl import STEPControl_Reader
 from OCP.TopAbs import (TopAbs_EDGE, TopAbs_FACE, TopAbs_IN, TopAbs_REVERSED, TopAbs_SHELL,
                         TopAbs_SOLID, TopAbs_VERTEX)
 from OCP.TopExp import TopExp, TopExp_Explorer
+from OCP.TopLoc import TopLoc_Location
 from OCP.TopoDS import TopoDS
 from OCP.TopTools import TopTools_IndexedDataMapOfShapeListOfShape, TopTools_IndexedMapOfShape
 from OCP.gp import gp_Pnt, gp_Pnt2d, gp_Vec
@@ -568,7 +575,48 @@ def extract(path):
         "axis_links": [(o, c) for (o, _, _), c in zip(axis_items, acl)],
         "plane_links": [(o, c) for (o, _, _), c in zip(plane_items, pcl)],
         "centre_links": [(o, c) for (o, _), c in zip(centre_items, ccl)],
+        "mesh": tessellate(shape, fmap, gid, edges, L),
     }
+
+
+# --------------------------------------------------------------------------
+#   Triangulation for inspection (viewer); not used for similarity
+# --------------------------------------------------------------------------
+
+def tessellate(shape, fmap, gid, edges, L):
+    """Triangles labelled with canonical face indices; polylines per canonical edge."""
+    lin, ang = 2e-3 * L, 0.2
+    BRepMesh_IncrementalMesh(shape, lin, False, ang, True)
+    verts, tris, fids = [], [], []
+    for i in range(1, fmap.Size() + 1):
+        face = TopoDS.Face_s(fmap.FindKey(i))
+        loc = TopLoc_Location()
+        t = BRep_Tool.Triangulation_s(face, loc)
+        if t is None:
+            continue
+        tr = loc.Transformation()
+        base = len(verts)
+        for j in range(1, t.NbNodes() + 1):
+            verts.append(vec(t.Node(j).Transformed(tr)))
+        rev = face.Orientation() == TopAbs_REVERSED
+        for j in range(1, t.NbTriangles() + 1):
+            a, b, c = t.Triangle(j).Get()
+            tris.append((base + a - 1, base + c - 1, base + b - 1) if rev
+                        else (base + a - 1, base + b - 1, base + c - 1))
+            fids.append(gid[i - 1])
+    pts, offsets = [], [0]
+    for e in edges:
+        for ed in e["_edges"]:
+            c = BRepAdaptor_Curve(ed)
+            d = GCPnts_TangentialDeflection(c, ang, lin)
+            line = [vec(d.Value(j)) for j in range(1, d.NbPoints() + 1)]
+            pts += [p for a, b in zip(line, line[1:]) for p in (a, b)]   # segments
+        offsets.append(len(pts))
+    return {"vertices": np.array(verts, np.float32).reshape(-1, 3),
+            "faces": np.array(tris, np.uint32).reshape(-1, 3),
+            "face_ids": np.array(fids, np.uint32),
+            "edge_points": np.array(pts, np.float32).reshape(-1, 3),
+            "edge_offsets": np.array(offsets, np.uint32)}
 
 
 def _faces_of(shape):
@@ -606,11 +654,12 @@ def write_outputs(rep, stem):
 
     def node(nid, ntype, label):
         ids[nid] = len(nodes)
-        nodes.append({"id": nid, "type": ntype, "label": label})
+        nodes.append({"id": nid, "type": ntype, "label": label, "attrs": {}})
         lines.append(f"node({nid}, {ntype}).")
 
     def attr(nid, k, v):
         lines.append(f"attr({nid}, {k}, {term(v)}).")
+        nodes[ids[nid]]["attrs"][k] = (list(v) if isinstance(v, tuple) else v)
 
     def link(kind, a, b):
         lines.append(f"edge({kind}, {a}, {b}).")
@@ -641,6 +690,7 @@ def write_outputs(rep, stem):
             if key in f:
                 attr(fid, key, f[key])
         lines.append(f"prov({fid}, {f['prov']}).")
+        nodes[ids[fid]]["attrs"]["prov"] = f["prov"]
     for k, e in enumerate(rep["edges"], 1):
         eid = f"e{k}"
         node(eid, "edge", f"edge:{e['curve']}:{e['convexity']}")
@@ -682,6 +732,8 @@ def write_outputs(rep, stem):
     Path(f"{stem}.json").write_text(json.dumps({
         "meta": m, "nodes": nodes,
         "edges": [[ids[a], ids[b], kind] for a, b, kind in links]}))
+    if "mesh" in rep:
+        np.savez_compressed(f"{stem}.mesh.npz", **rep["mesh"])
 
 
 def main():
