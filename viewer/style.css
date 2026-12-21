@@ -88,3 +88,23 @@ li.group ul { padding-left: 18px; }
 li.inst.sub { font-weight: 400; color: var(--muted); }
 .count { color: var(--accent); font-weight: 600; }
 .other { color: var(--muted); font-weight: 400; }
+
+/* DeepLog match tab */
+details[data-type] { border-bottom: 1px solid var(--line); }
+details[data-type] > summary { white-space: nowrap; cursor: pointer; padding: 4px 0; display: grid;
+  grid-template-columns: 1fr 40px 40px 160px 56px; gap: 6px; align-items: center; }
+details[data-type] > summary .num { text-align: right; font-variant-numeric: tabular-nums; }
+.match-head { grid-template-columns: 1fr 40px 40px 160px 56px; }
+.dbar { position: relative; display: block; height: 10px; background: var(--bg); border-radius: 2px; }
+.dbar::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--muted); }
+.dbar > span { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+.dbar > .neg { background: #cf222e; }
+.dbar > .pos { background: #2ea043; }
+.instances .partial { font-weight: 600; color: #9a6700; }
+details[data-type] h3 { font-size: 12px; margin: 2px 0 2px 16px; color: var(--muted); font-weight: 600; }
+ul.pairs { margin: 0 0 8px 16px; padding-left: 16px; font-family: ui-monospace, monospace; font-size: 12px; }
+ul.pairs li { cursor: default; padding: 1px 0; }
+ul.pairs li:hover, .inst:hover { background: var(--bg); }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.a-text { color: #2f5fb0; }
+.b-text { color: #b0651f; }

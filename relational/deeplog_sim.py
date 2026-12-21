@@ -2,6 +2,7 @@
 
     python -m relational.deeplog_sim similarity --rule match [--model M.json] --out S.npy FACTS.pl...
     python -m relational.deeplog_sim train --rule match [--steps 200] [--seed 0] --out M.json
+    python -m relational.deeplog_sim explain --model M.json --groups G.json --out E.json
     python -m relational.deeplog_sim show M.json
 
 Phase 2 of the neural-SLP plan. The derivations stay symbolic
@@ -80,16 +81,19 @@ class Parts:
     def __init__(self, fact_files, patterns=STRUCT, vocab=None):
         derived = derive([str(f) for f in fact_files])
         rows = []
+        self.index = []                        # per part: row -> position in derive()'s list
         for f in fact_files:
-            inst = []
-            for d in derived[str(f)]:
+            inst, pos = [], []
+            for q, d in enumerate(derived[str(f)]):
                 name, args = d[0], d[1:]
                 if patterns is not None and name not in patterns:
                     continue
                 vals = [round(v, 6) for v in (numeric(a) for a in args) if v is not None]
                 sym = tuple(a for a in args if kind_of(a) == "sym")
                 inst.append((name, sym, vals))
+                pos.append(q)
             rows.append(inst)
+            self.index.append(pos)
         self.patterns = sorted({n for r in rows for n, _, _ in r} | set(vocab or []))
         pid = {p: k for k, p in enumerate(self.patterns)}
         types = {}
@@ -108,6 +112,7 @@ class Parts:
             self.count[p] = len(r)
             self.groups.append({t: torch.tensor(v) for t, v in g.items()})
         self.types = types
+        self.type_key = {t: k for k, t in types.items()}
 
 
 # --------------------------------------------------------------------------
@@ -326,6 +331,68 @@ def match_sim(model, parts, idx):
     return (S - (d[:, None] + d[None, :]) / 2) / mean
 
 
+def group_logz(model, parts, a, b, t, grad=False):
+    """log Z_t(A, B) for one type; with grad also, per instance of A and of B,
+    the probability that it is matched (from the marginals P(i matched to j) =
+    d log Z / d log v_ij) and the best matching (row, row, marginal, unify)."""
+    ga, gb = parts.groups[a], parts.groups[b]
+    log_eps = model.log_eps.detach() if grad else model.log_eps
+    if t not in ga or t not in gb:
+        lone = [(int(r), 0.0) for r in ga.get(t, [])], [(int(r), 0.0) for r in gb.get(t, [])]
+        return (len(ga.get(t, [])) + len(gb.get(t, []))) * log_eps, lone, []
+    ra, rb, flip = ga[t], gb[t], False
+    if len(ra) > len(rb):
+        ra, rb, flip = rb, ra, True
+    pa, pb = (b, a) if flip else (a, b)
+    n, m = len(ra), len(rb)
+    with torch.set_grad_enabled(True):
+        v0 = model(parts.tok[pa, ra][:, None], parts.tok[pb, rb][None, :]) * torch.exp(-2 * log_eps)
+        lv = torch.log(v0.detach().clamp(min=1e-300)).requires_grad_(grad) if grad else None
+        v = torch.exp(lv) if grad else v0
+        const = (n + m) * log_eps
+        if n <= EXACT[0] and m <= EXACT[1]:
+            denom = 1 + v.sum(1, keepdim=True)
+            w = torch.cat([v, torch.ones(n, 1)], 1) / denom
+            lz = const + torch.log(denom).sum() + torch.log(match_circuit(n, m)(w.reshape(1, -1)).reshape(()))
+        else:
+            lz = const + torch.log1p(v.sum(1)).sum()
+        if not grad:
+            return lz, None, []
+        marg, = torch.autograd.grad(lz, lv)
+    from scipy.optimize import linear_sum_assignment
+    gain = torch.log(v0.detach().clamp(min=1e-300)).numpy()
+    rows, cols = linear_sum_assignment(np.maximum(gain, 0.0), maximize=True)
+    best = [(int(i), int(j)) for i, j in zip(rows, cols) if gain[i, j] > 0]
+    if flip:
+        marg = marg.T
+        best = [(j, i) for i, j in best]
+        ra, rb = rb, ra
+    u = (v0.detach() * torch.exp(2 * log_eps)).numpy()                      # unify(i, j)
+    best = [(int(ra[i]), int(rb[j]), float(marg[i, j]), float(u[i, j] if not flip else u[j, i])) for i, j in best]
+    matched = ([(int(r), float(x)) for r, x in zip(ra, marg.sum(1))],      # P(instance is matched)
+               [(int(r), float(x)) for r, x in zip(rb, marg.sum(0))])
+    return lz.detach(), matched, best
+
+
+def explain_pair(model, parts, a, b, self_terms):
+    """Exact split of match_sim(A, B) over types, with each type's best matching
+    (rows given as positions in derive()'s instance lists)."""
+    mean = max(1.0, (parts.count[a] + parts.count[b]).item() / 2)
+    out = []
+    for t in sorted(set(parts.groups[a]) | set(parts.groups[b])):
+        lz, matched, best = group_logz(model, parts, a, b, t, grad=True)
+        c = (lz - (self_terms[a].get(t, 0.0) + self_terms[b].get(t, 0.0)) / 2) / mean
+        name, sym = parts.type_key[t]
+        na, nb = len(parts.groups[a].get(t, [])), len(parts.groups[b].get(t, []))
+        out.append({"pattern": name, "sym": list(sym), "a": na, "b": nb, "contrib": float(c),
+                    "exact": min(na, nb) <= EXACT[0] and max(na, nb) <= EXACT[1],
+                    "matches": [[parts.index[a][i], parts.index[b][j], round(pr, 4), round(u, 4)] for i, j, pr, u in best],
+                    "pa": [[parts.index[a][i], round(x, 4)] for i, x in matched[0]],
+                    "pb": [[parts.index[b][j], round(x, 4)] for j, x in matched[1]]})
+    out.sort(key=lambda x: x["contrib"])
+    return out
+
+
 RULES = {"explains": explains_sim, "match": match_sim}
 
 
@@ -352,6 +419,32 @@ def similarity(args):
     with torch.no_grad():
         S = RULES[args.rule](m, parts, range(parts.n)).numpy()
     np.save(args.out, S)
+
+
+def explain(args):
+    """Per group (a list of fact files): match similarity matrix and, per pair a < b,
+    the per-type split and best matchings."""
+    model, meta = load_model(args.model) if args.model else (None, {})
+    pats = None if (args.patterns or meta.get("patterns_set", "struct")) == "all" else STRUCT
+    groups = json.loads(Path(args.groups).read_text())
+    flat = [f for g in groups for f in g]
+    parts = Parts(flat, pats, vocab=model.patterns if model else None)
+    m = fit_model(model, parts)
+    out, k = [], 0
+    with torch.no_grad():
+        self_terms = [{t: group_logz(m, parts, p, p, t)[0].item() for t in parts.groups[p]} for p in range(parts.n)]
+    for g in groups:
+        idx = list(range(k, k + len(g)))
+        k += len(g)
+        with torch.no_grad():
+            S = match_sim(m, parts, idx).numpy()
+        pairs = {f"{i},{j}": explain_pair(m, parts, idx[i], idx[j], self_terms)
+                 for i in range(len(g)) for j in range(i + 1, len(g))}
+        out.append({"sim": S.round(6).tolist(), "pairs": pairs})
+    info = {"eps": math.exp(m.log_eps.item()), "exact": list(EXACT), "patterns": m.patterns,
+            "lambda": torch.sigmoid(m.lam).tolist(), "sigma": torch.exp(m.sig).tolist(),
+            "model": args.model, "trained": bool(meta.get("trained"))}
+    Path(args.out).write_text(json.dumps({"model": info, "groups": out}))
 
 
 def train(args):
@@ -401,6 +494,13 @@ def main():
     s.add_argument("--out", required=True)
     s.add_argument("facts", nargs="+")
     s.set_defaults(func=similarity)
+    x = sub.add_parser("explain")
+    x.add_argument("--rule", default="match", choices=["match"])
+    x.add_argument("--model", default=None)
+    x.add_argument("--patterns", default=None, choices=["struct", "all"])
+    x.add_argument("--groups", required=True, help="JSON list of lists of fact files")
+    x.add_argument("--out", required=True)
+    x.set_defaults(func=explain)
     t = sub.add_parser("train")
     t.add_argument("--rule", default="match", choices=sorted(RULES))
     t.add_argument("--patterns", default="struct", choices=["struct", "all"])

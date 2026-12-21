@@ -28,6 +28,7 @@ Methods:
   <graph method>-canon                 the same on the canonical graph
                                        (canon/extract.py output in --canon)
   rel-log, rel, rel-block, rel-log-block
+  deeplog:RULE[-all][:MODEL] (relational/deeplog_client.py; distance = -similarity)
                                        relational pattern kernel
                                        (relational/kernel.py): raw or log-damped
                                        counts, one vector or weighted per-pattern
@@ -229,6 +230,16 @@ def method_distances(names, groups, root, profiles, graph_sets, canon, points):
 
     dist, noise = {}, {}
     for name in names:
+        if name.startswith("deeplog:"):                  # similarity in log space: distance = -sim
+            from relational import deeplog_client
+            s = deeplog_client.similarity(name, [f"{st}.pl" for st in canon_stems])
+            full = np.clip(-s, 0.0, None)
+            np.fill_diagonal(full, 0.0)
+            dist[name] = {g["name"]: full[offsets[g["name"]]:offsets[g["name"]] + len(g["models"]),
+                                          offsets[g["name"]]:offsets[g["name"]] + len(g["models"])]
+                          for g in groups}
+            noise[name] = {g["name"]: (0.0, 0.0) for g in groups}
+            continue
         base, _, npts = name.partition("@")
         if is_vector_method(base.partition("[")[0]):
             base, _, prof = base.partition("[")

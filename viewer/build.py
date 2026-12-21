@@ -10,6 +10,9 @@ Writes viewer/data/:
                     ground-truth matrices, triplet agreement per method, group
                     and notion, and per-model explanations (relational pattern
                     instances and features, canonical-graph label counts)
+                    and, per pair, the DeepLog match explanation (--match:
+                    per type its exact share of the similarity, the best
+                    matching and each instance's probability of being matched)
   meshes/G/M.bin    triangulation of the canonical extraction (M.mesh.npz),
                     little endian: uint32 counts (vertices, triangles, edge
                     points, edges), float32 xyz per vertex, uint32 abc per
@@ -37,7 +40,8 @@ from simbench.synthetic import evaluate as ev
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(__file__).resolve().parent / "data"
 
-DEFAULT_METHODS = ("types,wl3,types-canon,wl3-canon,rel-log,rel,rel-block,rel-log-block,"
+MATCH = "deeplog:match:match_all_s0"
+DEFAULT_METHODS = (f"types,wl3,types-canon,wl3-canon,{MATCH},rel-log,rel,rel-block,rel-log-block,"
                    "rel-log+wl3-canon,rel-log-block+wl3-canon,chamfer-norm,d2")
 
 DESCRIPTIONS = {
@@ -51,6 +55,7 @@ DESCRIPTIONS = {
     "rel-log": "relational pattern kernel, counts damped to log(1 + n)",
     "rel-block": "relational pattern kernel, each pattern weighted by pattern_weights.csv",
     "rel-log-block": "relational pattern kernel, log-damped counts, per-pattern weights",
+    "deeplog": "neural-SLP rule compiled with DeepLog (relational/deeplog_sim.py); distance = -similarity",
     "chamfer": "mean nearest-neighbour distance between surface samples",
     "chamfer-norm": "chamfer distance after centring and scaling to unit RMS radius",
     "hausdorff-norm": "largest nearest-neighbour distance, normalised",
@@ -69,7 +74,7 @@ def describe(name):
     parts = base.partition("@")[0].split("+")
     text = []
     for p in parts:
-        key = p if p in DESCRIPTIONS else next((k for k in ("wl", "gcn") if p.startswith(k)), p)
+        key = p if p in DESCRIPTIONS else next((k for k in ("wl", "gcn", "deeplog") if p.startswith(k)), p)
         text.append(DESCRIPTIONS.get(key, p))
     out = " + ".join(text) if len(parts) == 1 else "mean of: " + "; ".join(text)
     if prof:
@@ -110,6 +115,7 @@ def main():
     ap.add_argument("--features", default="none,fold,raw")
     ap.add_argument("--points", type=int, default=2048)
     ap.add_argument("--no-meshes", action="store_true", help="keep existing mesh files")
+    ap.add_argument("--match", default=MATCH, help="deeplog match method to explain ('' for none)")
     args = ap.parse_args()
 
     root, canon = Path(args.models), Path(args.canon)
@@ -132,8 +138,14 @@ def main():
             vocab.append(k)
         return index[k]
 
+    match = None
+    if args.match:
+        from relational import deeplog_client
+        match = deeplog_client.explain(args.match, [[f"{stems[(g['name'], m['name'])]}.pl" for m in g["models"]]
+                                                    for g in groups])
+
     out_groups = []
-    for g in groups:
+    for gi, g in enumerate(groups):
         tr = ev.truth(g)
         models = []
         for m in g["models"]:
@@ -165,6 +177,7 @@ def main():
             "dist": {nm: matrix(dist[nm][g["name"]]) for nm in names},
             "noise": {nm: list(noise[nm][g["name"]]) for nm in names},
             "score": {nm: {t: score[nm][g["name"]][t] for t in ev.NOTIONS} for nm in names},
+            "match": match["groups"][gi] if match else None,
         })
 
     data = {
@@ -181,6 +194,8 @@ def main():
                      else "points"} for nm in names],
         "feature_vocab": vocab,
         "pattern_weights": load_weights(),
+        "match_method": args.match or None,
+        "match_model": match["model"] if match else None,
         "groups": out_groups,
     }
     OUT.mkdir(parents=True, exist_ok=True)

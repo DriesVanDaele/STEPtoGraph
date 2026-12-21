@@ -19,9 +19,8 @@ the setting for methods trained on the train families):
 Methods: types, wl<h>, gcn-random (parser graph); <method>-canon and
 rel[-log][-block] (canonical facts, --canon); soft:MODEL.pt (learned soft
 pattern kernel, relational/soft_kernel.py); deeplog:RULE[-all][:MODEL.json]
-(neural-SLP rules explains / match, relational/deeplog_sim.py; -all: all
-patterns, not only the structural ones; run in the deeplog env:
-$DEEPLOG_PYTHON, default ~/anaconda3/envs/deeplog/bin/python); d2,
+(neural-SLP rules explains / match, relational/deeplog_sim.py, see
+relational/deeplog_client.py); d2,
 chamfer-norm (point clouds);
 A+B averages the similarities of its parts.
 """
@@ -29,9 +28,6 @@ A+B averages the similarities of its parts.
 import argparse
 import csv
 import json
-import os
-import subprocess
-import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -52,7 +48,8 @@ def part_similarity(part, parts, root, canon):
         from relational.soft_kernel import load_model
         return load_model(part[5:]).similarity([f"{s}.pl" for s in stems])
     if part.startswith("deeplog:"):
-        return deeplog_similarity(part, [f"{s}.pl" for s in stems])
+        from relational import deeplog_client
+        return deeplog_client.similarity(part, [f"{s}.pl" for s in stems])
     if part.split("-")[0] == "rel":
         e = normalise(pattern_vectors([f"{s}.pl" for s in stems], part))
         return e @ e.T
@@ -80,22 +77,6 @@ def part_similarity(part, parts, root, canon):
         graphs.append(load_graph(js, root / p["file"], 0))
     e = normalise(methods.get(part)(graphs))
     return e @ e.T
-
-
-def deeplog_similarity(part, facts):
-    """deeplog:RULE[:MODEL] through relational.deeplog_sim in the deeplog env."""
-    rule, _, model = part[8:].partition(":")
-    python = os.environ.get("DEEPLOG_PYTHON", str(Path.home() / "anaconda3/envs/deeplog/bin/python"))
-    with tempfile.TemporaryDirectory() as tmp:
-        out = Path(tmp) / "sim.npy"
-        rule, _, pats = (rule or "match").partition("-")
-        cmd = [python, "-m", "relational.deeplog_sim", "similarity", "--rule", rule, "--out", str(out)]
-        if pats:
-            cmd += ["--patterns", pats]
-        if model:
-            cmd += ["--model", model]
-        subprocess.run(cmd + facts, check=True, cwd=HERE.parent.parent, stdout=subprocess.DEVNULL)
-        return np.load(out)
 
 
 def similarity(name, parts, root, canon):

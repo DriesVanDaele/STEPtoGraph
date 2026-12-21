@@ -124,25 +124,27 @@ class View {
     for (const o of [this.mesh, this.lines]) { o.position.copy(center).negate(); this.group.add(o); }
     this.highlight(this.current ?? null);
   }
-  // nodes: null, or a Set of canonical node ids ("f3", "e12") to highlight
+  // nodes: null, a Set of canonical node ids ("f3", "e12") to highlight, or a
+  // Map from node id to a colour (THREE.Color) for multi-colour highlighting
   highlight(nodes) {
     this.current = nodes;
     if (!this.mesh) return;
-    const faces = new Set(), edges = new Set();
-    if (nodes) for (const n of nodes) {
-      if (n[0] === "f") faces.add(+n.slice(1) - 1);
-      else if (n[0] === "e") edges.add(+n.slice(1) - 1);
+    const faces = new Map(), edges = new Map();
+    if (nodes) for (const n of nodes instanceof Map ? nodes.keys() : nodes) {
+      const c = nodes instanceof Map ? nodes.get(n) : null;
+      if (n[0] === "f") faces.set(+n.slice(1) - 1, c ?? HI);
+      else if (n[0] === "e") edges.set(+n.slice(1) - 1, c ?? HI_EDGE);
     }
     const any = faces.size + edges.size > 0;
     const col = this.mesh.geometry.getAttribute("color");
     for (let i = 0; i < this.fid.length; i++) {
-      const c = faces.has(this.fid[i]) ? HI : any ? this.dim : this.color;
+      const c = faces.get(this.fid[i]) ?? (any ? this.dim : this.color);
       col.setXYZ(i, c.r, c.g, c.b);
     }
     col.needsUpdate = true;
     const lc = this.lines.geometry.getAttribute("color");
     for (let i = 0; i < this.eid.length; i++) {
-      const c = edges.has(this.eid[i]) ? HI_EDGE : BASE_EDGE;
+      const c = edges.get(this.eid[i]) ?? BASE_EDGE;
       lc.setXYZ(i, c.r, c.g, c.b);
     }
     lc.needsUpdate = true;
@@ -452,6 +454,164 @@ $("tab-patterns").addEventListener("mouseout", (e) => {
 $("tab-patterns").addEventListener("click", pickInstances);
 $("tab-patterns").addEventListener("change", (e) => { if (e.target.id === "rel-kernel") renderPatterns(); });
 
+// ---------------------------------------------------------------- DeepLog match
+// The match rule (relational/deeplog_sim.py): per pattern type, every instance
+// of A is matched to a distinct instance of B or left unmatched, and so is every
+// instance of B. The similarity splits exactly over the types; per type the
+// export has the best matching and each instance's probability of being matched.
+
+const PALETTE = ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#42d4f4", "#f032e6",
+                 "#9a6324", "#469990", "#808000", "#000075", "#bfef45"].map((c) => new THREE.Color(c));
+const UNMATCHED = new THREE.Color(0x2b2b2b);
+
+function matchPair() {
+  // the explanation of (A, B), oriented so that "a" is A
+  const { group: g, a, b } = state;
+  if (!g.match || a === b) return null;
+  const flip = a > b, rec = g.match.pairs[flip ? `${b},${a}` : `${a},${b}`];
+  if (!rec) return null;
+  const types = rec.map((t) => flip ? { ...t, a: t.b, b: t.a, pa: t.pb, pb: t.pa,
+    matches: t.matches.map(([i, j, p, u]) => [j, i, p, u]) } : t);
+  return { sim: g.match.sim[a][b], types };
+}
+
+function typeLabel(t) {
+  // pattern(symbolic args, …): "…" where the pattern also has numeric arguments
+  const [i] = t.pa[0] ?? [], [j] = t.pb[0] ?? [];
+  const inst = i != null ? sideModel(0).patterns[i] : sideModel(1).patterns[j];
+  const args = [...t.sym, ...(inst && inst.length - 1 > t.sym.length ? ["…"] : [])];
+  return `${t.pattern}${args.length ? `(${args.join(", ")})` : ""}`;
+}
+const pct = (p) => `${Math.round(100 * p)}%`;
+
+// colours for one type: the k-th matched pair in palette colour k on both sides,
+// unmatched instances dark. A node shared by instances of different colours
+// (e.g. the top face of every hole adjacency) stays uncoloured.
+function colourMaps(items) {
+  // items: [side, model, instance index, colour]
+  const seen = [new Map(), new Map()];
+  for (const [side, m, i, c] of items)
+    for (const n of m.support[i]) (seen[side].get(n) ?? seen[side].set(n, new Set()).get(n)).add(c);
+  return seen.map((s) => new Map([...s].filter(([, cs]) => cs.size === 1).map(([n, cs]) => [n, [...cs][0]])));
+}
+
+function typeColours(t) {
+  const A = sideModel(0), B = sideModel(1), items = [];
+  const matchedA = new Set(t.matches.map((x) => x[0])), matchedB = new Set(t.matches.map((x) => x[1]));
+  t.pa.forEach(([i]) => { if (!matchedA.has(i)) items.push([0, A, i, UNMATCHED]); });
+  t.pb.forEach(([j]) => { if (!matchedB.has(j)) items.push([1, B, j, UNMATCHED]); });
+  t.matches.forEach(([i, j], k) => { const c = PALETTE[k % PALETTE.length]; items.push([0, A, i, c], [1, B, j, c]); });
+  return colourMaps(items);
+}
+
+// one side's instances of a type, identical ones collapsed, with matched probability
+function sideEntries(m, probs) {
+  const map = new Map();
+  for (const [i, p] of probs) {
+    const text = fmtInst(m.patterns[i]);
+    const e = map.get(text) ?? map.set(text, { text, is: [], p: 0 }).get(text);
+    e.is.push(i);
+    e.p += p;
+  }
+  return [...map.values()];
+}
+
+function matchItems(side, m, entries) {
+  return entries.map((e) => {
+    const n = e.is.length, frac = e.p / n;
+    const cls = frac > 0.9 ? "shared" : frac < 0.1 ? "only" : "partial";
+    const how = n === 1 ? `matched ${pct(e.p)}` : `≈${fmt(e.p, 2)} of ${n} matched`;
+    return `<li class="inst ${cls}" data-side="${side}" data-is="${e.is.join(",")}">${esc(e.text)}${
+      n > 1 ? ` <span class="count">×${n}</span>` : ""} <span class="other">${how}</span></li>`;
+  }).join("") || "<li class='shared'>none</li>";
+}
+
+function pairItems(t, A, B) {
+  // best matching; pairs of identical-looking instances are collapsed
+  const map = new Map();
+  t.matches.forEach(([i, j, p, u], k) => {
+    const ta = fmtInst(A.patterns[i]), tb = fmtInst(B.patterns[j]);
+    const key = `${ta} ↔ ${tb}`;
+    const e = map.get(key) ?? map.set(key, { ta, tb, ks: [], is: [], js: [], p: 0, u: 0 }).get(key);
+    e.ks.push(k); e.is.push(i); e.js.push(j); e.p += p; e.u += u;
+  });
+  return [...map.values()].map((e) => {
+    const same = e.ta === e.tb, n = e.ks.length;
+    const sw = `<span class="swatch" style="background:#${PALETTE[e.ks[0] % PALETTE.length].getHexString()}"></span>`;
+    return `<li class="pair" data-k="${e.ks.join(",")}" title="marginal probability of exactly this pairing: ${
+      n > 1 ? "mean " : ""}${pct(e.p / n)}">${sw}${same ? `${esc(e.ta)} <span class="other">identical in A and B</span>`
+      : `<span class="a-text">${esc(e.ta)}</span> ↔ <span class="b-text">${esc(e.tb)}</span>`}${
+      n > 1 ? ` <span class="count">×${n}</span>` : ""}${
+      same ? "" : ` <span class="other" title="unify probability of the pair: how well their numeric arguments agree under the learned tolerances">unify ${pct(e.u / n)}</span>`}</li>`;
+  }).join("") || "<li class='only'>no pairs: nothing of this type is matched</li>";
+}
+
+function renderMatch() {
+  const el = $("tab-match");
+  const mp = matchPair(), info = state.data.match_model;
+  if (!mp) { el.innerHTML = `<p class="hint">No match explanation for this pair (run <code>python -m viewer.build</code> with <code>--match</code>).</p>`; return; }
+  const A = sideModel(0), B = sideModel(1);
+  const worst = Math.max(1e-9, ...mp.types.map((t) => Math.abs(t.contrib)));
+  const rows = mp.types.map((t, ti) => {
+    const w = (50 * Math.abs(t.contrib)) / worst;
+    const bar = `<span class="dbar"><span class="${t.contrib < 0 ? "neg" : "pos"}" style="width:${w}%;${t.contrib < 0 ? `right:50%` : `left:50%`}"></span></span>`;
+    return `<details data-type="${ti}">
+      <summary><span><code>${esc(typeLabel(t))}</code>${t.exact ? "" : ` <span class="other" title="group too large for the exact circuit (> ${info.exact[0]}×${info.exact[1]}): distinct partners not enforced">≈</span>`}</span>
+        <span class="num">${t.a}</span><span class="num">${t.b}</span>${bar}<span class="num">${t.contrib >= 0 ? "+" : ""}${fmt(t.contrib, 2)}</span></summary>
+      <div class="instances"><div><span class="tag a">A</span><ul>${matchItems(0, A, sideEntries(A, t.pa))}</ul></div>
+        <div><span class="tag b">B</span><ul>${matchItems(1, B, sideEntries(B, t.pb))}</ul></div></div>
+      <h3>Best matching</h3><ul class="pairs">${pairItems(t, A, B)}</ul></details>`;
+  }).join("");
+  el.innerHTML = `
+    <p class="hint">DeepLog match rule (<code>relational/deeplog_sim.py</code>, ${info.trained ? "trained" : "untrained"} model
+      <code>${esc(String(info.model ?? "default").replace(/^.*?(relational\/)/, "$1"))}</code>): per pattern type, each instance of A is paired with a distinct
+      instance of B or left unmatched (cost ε = ${fmt(info.eps, 2)}), summed over all such matchings.
+      Similarity <b>${fmt(mp.sim, 3)}</b> (0 = as similar as each model to itself), split exactly over the types below:
+      negative = this type makes A and B less alike.
+      Per instance: probability that it has a partner; <b>hover</b> a type to see its best matching
+      on the models (same colour = paired, dark = unmatched), or an instance or pair to see just that.</p>
+    <div class="pattern-head match-head"><span>pattern type</span><span class="num">A</span><span class="num">B</span><span>contribution</span><span></span></div>
+    ${rows}`;
+}
+
+function pairColours(t, ks) {
+  const A = sideModel(0), B = sideModel(1), items = [];
+  for (const k of ks) {
+    const [i, j] = t.matches[k], c = PALETTE[k % PALETTE.length];
+    items.push([0, A, i, c], [1, B, j, c]);
+  }
+  return colourMaps(items);
+}
+
+$("tab-match").addEventListener("mouseover", (e) => {
+  if (hoverInstances(e)) return;
+  const mp = matchPair();
+  if (!mp) return;
+  const pair = e.target.closest("li.pair");
+  if (pair) {
+    const t = mp.types[+pair.closest("details[data-type]").dataset.type];
+    preview(pairColours(t, pair.dataset.k.split(",").map(Number)));
+    return;
+  }
+  const sum = e.target.closest("details[data-type] > summary");
+  if (sum) preview(typeColours(mp.types[+sum.parentElement.dataset.type]));
+});
+$("tab-match").addEventListener("mouseleave", unpreview);
+$("tab-match").addEventListener("mouseout", (e) => {
+  if (!e.relatedTarget?.closest?.("#tab-match .inst, #tab-match li.pair, #tab-match details[data-type] > summary")) unpreview();
+});
+$("tab-match").addEventListener("click", (e) => {
+  const sum = e.target.closest("details[data-type] > summary");
+  const mp = matchPair();
+  if (sum && mp && !e.target.closest(".inst")) {
+    // keep the type's colouring while it is open
+    const open = !sum.parentElement.open;
+    stick(open ? typeColours(mp.types[+sum.parentElement.dataset.type]) : [null, null]);
+    return;
+  }
+  pickInstances(e);
+});
+
 // ---------------------------------------------------------------- inspect a face
 
 function inspect(side, node) {
@@ -601,6 +761,7 @@ function renderAll() {
   views.forEach((v) => { v.current = null; });
   $("tab-inspect").innerHTML = inspectHint;
   renderSimilarity();
+  renderMatch();
   renderPatterns();
   renderLabels();
   renderDesign();
@@ -662,4 +823,4 @@ main().catch((e) => {
 });
 
 // for the browser console and tests
-window.viewer = { state, kernelBreakdown, inspect };
+window.viewer = { state, kernelBreakdown, inspect, matchPair };
