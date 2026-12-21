@@ -16,7 +16,10 @@ Symbolic arguments are always kept. Integer arguments are kept exactly or
 abstracted; real arguments are abstracted or binned on a log scale at three
 widths (coarse to fine), as the multi-resolution bins of feature_rules.csv.
 A part's vector counts its features; parts are compared by cosine
-similarity. Two parts share a feature when they have instances of a pattern
+similarity. Variants (method names rel[-log][-block], see weigh()): log
+damps repeated instances, block gives every pattern a weight of its own
+(relational/pattern_weights.csv: a prior; to be learned later) instead of
+letting patterns with many instances dominate. Two parts share a feature when they have instances of a pattern
 that agree at that level of detail, so this is a kernel on derivations,
 simplified to the derivations' heads (a full proof-tree kernel would also
 compare the subgoals).
@@ -39,6 +42,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 PATTERNS = ROOT / "relational" / "patterns.pl"
 LOG_WIDTHS = (1.0, 0.3, 0.05)       # bins of ln(x), coarse to fine
+WEIGHTS = ROOT / "relational" / "pattern_weights.csv"
 
 
 def derive(fact_files, support=False):
@@ -91,8 +95,31 @@ def features(instance):
         yield name + "(" + ",".join(combo) + ")"
 
 
-def pattern_vectors(fact_files):
-    """(n, d) count matrix of pattern features, one row per fact file."""
+def pattern_name(feature):
+    return feature[:feature.index("(")]
+
+
+def load_weights(path=WEIGHTS):
+    """{pattern name: prior weight} from a CSV with columns pattern,weight,note;
+    patterns not listed weigh 1."""
+    if not Path(path).exists():
+        return {}
+    import csv
+    with open(path, newline="") as f:
+        return {r["pattern"]: float(r["weight"]) for r in csv.DictReader(
+            line for line in f if not line.startswith("#"))}
+
+
+def variant(name):
+    """Options of a pattern-kernel method name: rel[-log][-block]."""
+    parts = name.split("-")
+    if parts[0] != "rel" or not set(parts[1:]) <= {"log", "block"}:
+        raise ValueError(f"unknown pattern kernel {name!r}")
+    return {"counts": "log" if "log" in parts else "raw", "block": "block" in parts}
+
+
+def pattern_counts(fact_files):
+    """(vocab, (n, d) matrix of feature counts), one row per fact file."""
     derived = derive(fact_files)
     counters = [Counter(f for inst in derived[str(p)] for f in features(inst)) for p in fact_files]
     vocab = sorted({k for c in counters for k in c})
@@ -101,7 +128,43 @@ def pattern_vectors(fact_files):
     for r, c in enumerate(counters):
         for k, v in c.items():
             m[r, index[k]] = v
-    return m
+    return vocab, m
+
+
+def weigh(vocab, m, counts="raw", block=False, weights=None):
+    """Turn feature counts into the vectors compared by cosine similarity.
+
+    counts  raw: as counted; log: log(1 + n), so that repeating a pattern
+            instance has diminishing returns (sublinear term weighting)
+    block   False: one vector over all features (patterns with many
+            instances, such as adjacency, dominate). True: each pattern's
+            features are normalised on their own and scaled by sqrt(w_p), so
+            cosine(A, B) = sum_p w_p cos_p(A, B) / sqrt(W_A W_B), where W_X
+            sums w_p over the patterns X has: every pattern counts by its
+            weight, not by its number of instances, and a pattern only one
+            side has lowers the similarity through the norms
+    weights {pattern: w_p} (block only); missing patterns weigh 1
+    """
+    m = np.log1p(m) if counts == "log" else m.astype(np.float64)
+    if not block:
+        return m
+    weights = weights or {}
+    names = np.array([pattern_name(f) for f in vocab])
+    out = np.zeros_like(m, dtype=np.float64)
+    for p in sorted(set(names)):
+        cols = names == p
+        b = m[:, cols]
+        nrm = np.linalg.norm(b, axis=1, keepdims=True)
+        out[:, cols] = np.where(nrm > 0, b / np.maximum(nrm, 1e-12), 0) * np.sqrt(weights.get(p, 1.0))
+    return out
+
+
+def pattern_vectors(fact_files, name="rel", weights=None):
+    """(n, d) vectors of pattern kernel `name` (see variant), one row per file."""
+    opts = variant(name)
+    vocab, m = pattern_counts(fact_files)
+    return weigh(vocab, m, opts["counts"], opts["block"],
+                 load_weights() if weights is None else weights)
 
 
 def canon_graphs(json_files):

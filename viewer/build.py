@@ -31,13 +31,14 @@ from pathlib import Path
 
 import numpy as np
 
-from relational.kernel import derive, features
+from relational.kernel import derive, features, load_weights
 from simbench.synthetic import evaluate as ev
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(__file__).resolve().parent / "data"
 
-DEFAULT_METHODS = "types,wl3,types-canon,wl3-canon,rel,rel+wl3-canon,chamfer-norm,d2"
+DEFAULT_METHODS = ("types,wl3,types-canon,wl3-canon,rel,rel-log,rel-block,rel-log-block,"
+                   "rel-log-block+wl3-canon,chamfer-norm,d2")
 
 DESCRIPTIONS = {
     "types": "histogram of node labels of the parser's entity graph",
@@ -47,6 +48,9 @@ DESCRIPTIONS = {
     "wl3-canon": "Weisfeiler-Lehman (3 iterations) on the canonical graph",
     "wl2-canon": "Weisfeiler-Lehman (2 iterations) on the canonical graph",
     "rel": "relational pattern kernel: shared pattern instances (relational/patterns.pl)",
+    "rel-log": "relational pattern kernel, counts damped to log(1 + n)",
+    "rel-block": "relational pattern kernel, each pattern weighted by pattern_weights.csv",
+    "rel-log-block": "relational pattern kernel, log-damped counts, per-pattern weights",
     "chamfer": "mean nearest-neighbour distance between surface samples",
     "chamfer-norm": "chamfer distance after centring and scaling to unit RMS radius",
     "hausdorff-norm": "largest nearest-neighbour distance, normalised",
@@ -176,6 +180,7 @@ def main():
                      "kind": "vector" if ev.is_vector_method(nm.partition("[")[0].partition("@")[0])
                      else "points"} for nm in names],
         "feature_vocab": vocab,
+        "pattern_weights": load_weights(),
         "groups": out_groups,
     }
     OUT.mkdir(parents=True, exist_ok=True)

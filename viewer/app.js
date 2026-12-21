@@ -286,77 +286,160 @@ function fmtArg(x) {
 }
 const fmtInst = (inst) => `${inst[0]}(${inst.slice(1).map(fmtArg).join(", ")})`;
 
-function renderPatterns() {
-  const { data, group: g, a, b } = state;
-  const A = g.models[a], B = g.models[b];
-  const vocab = data.feature_vocab;
-  const norm = (f) => Math.sqrt(Object.values(f).reduce((s, v) => s + v * v, 0)) || 1;
-  const nA = norm(A.features), nB = norm(B.features);
-  const pname = (k) => vocab[k].slice(0, vocab[k].indexOf("("));
-  const byPattern = new Map();
-  const get = (p) => byPattern.get(p) ?? byPattern.set(p, { contrib: 0, a: [], b: [] }).get(p);
-  for (const [k, va] of Object.entries(A.features)) {
-    const vb = B.features[k];
-    if (vb) get(pname(+k)).contrib += (va * vb) / (nA * nB);
-  }
-  A.patterns.forEach((inst, i) => get(inst[0]).a.push({ text: fmtInst(inst), i }));
-  B.patterns.forEach((inst, i) => get(inst[0]).b.push({ text: fmtInst(inst), i }));
-  const sim = [...byPattern.values()].reduce((s, x) => s + x.contrib, 0);
+// Pattern kernel variants, as relational/kernel.py weigh(): the breakdown below
+// reproduces the selected variant's cosine similarity exactly.
+const KERNELS = {
+  "rel": { log: false, block: false },
+  "rel-log": { log: true, block: false },
+  "rel-block": { log: false, block: true },
+  "rel-log-block": { log: true, block: true },
+};
 
-  // instances of one side, marked shared when the other side has an identical one
-  const marks = (mine, other) => {
-    const rest = other.map((x) => x.text);
-    return mine.map((x) => {
-      const j = rest.indexOf(x.text);
-      if (j >= 0) rest.splice(j, 1);
-      return { ...x, shared: j >= 0 };
+function kernelBreakdown(A, B, kernel) {
+  const { log, block } = KERNELS[kernel];
+  const vocab = state.data.feature_vocab, w = state.data.pattern_weights ?? {};
+  const pname = (k) => vocab[k].slice(0, vocab[k].indexOf("("));
+  const tf = (f) => {
+    const out = new Map();
+    for (const [k, n] of Object.entries(f)) out.set(+k, log ? Math.log1p(n) : n);
+    return out;
+  };
+  const ta = tf(A.features), tb = tf(B.features);
+  const norms = (t) => {                      // per pattern and overall squared norms
+    const per = new Map();
+    let all = 0;
+    for (const [k, x] of t) { per.set(pname(k), (per.get(pname(k)) ?? 0) + x * x); all += x * x; }
+    return { per, all };
+  };
+  const na = norms(ta), nb = norms(tb);
+  const dots = new Map();
+  for (const [k, x] of ta) if (tb.has(k)) dots.set(pname(k), (dots.get(pname(k)) ?? 0) + x * tb.get(k));
+  const contrib = new Map();
+  if (!block) {
+    const d = Math.sqrt(na.all * nb.all) || 1;
+    for (const [p, s] of dots) contrib.set(p, s / d);
+  } else {
+    const W = (n) => [...n.per.keys()].reduce((s, p) => s + (w[p] ?? 1), 0);
+    const d = Math.sqrt(W(na) * W(nb)) || 1;
+    for (const [p, s] of dots) contrib.set(p, ((w[p] ?? 1) * s) / Math.sqrt(na.per.get(p) * nb.per.get(p)) / d);
+  }
+  return contrib;
+}
+
+// identical instances collapse into one entry; each entry lists its instance indices
+function groupInstances(m, idxs) {
+  const map = new Map();
+  for (const i of idxs) {
+    const t = fmtInst(m.patterns[i]);
+    (map.get(t) ?? map.set(t, []).get(t)).push(i);
+  }
+  return [...map].map(([text, is]) => ({ text, is }));
+}
+
+function supportText(m, i, omit) {
+  const s = m.support[i].filter((n) => n !== omit);
+  return s.length > 6 ? `${s.slice(0, 6).join(", ")}, … (${s.length} nodes)` : s.join(", ");
+}
+
+function instItems(side, m, groups, omit) {
+  return groups.map((g) => {
+    const data = `data-side="${side}" data-is="${g.is.join(",")}"`;
+    const label = `${esc(g.text)}${g.is.length > 1 ? ` <span class="count">×${g.is.length}</span>` : ""}${g.note ?? ""}`;
+    if (g.is.length === 1)
+      return `<li class="inst ${g.cls ?? ""}" ${data} title="support: ${esc(supportText(m, g.is[0]))}">${label}</li>`;
+    return `<li class="group"><details><summary class="inst ${g.cls ?? ""}" ${data}>${label}</summary><ul>${
+      g.is.map((i) => `<li class="inst sub" data-side="${side}" data-is="${i}">${esc(supportText(m, i, omit))}</li>`).join("")
+    }</ul></details></li>`;
+  }).join("") || "<li class='shared'>none</li>";
+}
+
+function renderPatterns() {
+  const { group: g, a, b } = state;
+  const A = g.models[a], B = g.models[b];
+  const kernel = $("rel-kernel")?.value ?? "rel-log";
+  const contrib = kernelBreakdown(A, B, kernel);
+  const byPattern = new Map();
+  const get = (p) => byPattern.get(p) ?? byPattern.set(p, { a: [], b: [] }).get(p);
+  A.patterns.forEach((inst, i) => get(inst[0]).a.push(i));
+  B.patterns.forEach((inst, i) => get(inst[0]).b.push(i));
+  const sim = [...contrib.values()].reduce((s, x) => s + x, 0);
+
+  // collapsed entries of one side, compared with the other side's counts
+  const entries = (m, mine, other, otherIdx) => {
+    const theirs = new Map(groupInstances(other, otherIdx).map((x) => [x.text, x.is.length]));
+    return groupInstances(m, mine).map((x) => {
+      const n = theirs.get(x.text) ?? 0;
+      return { ...x, cls: n === x.is.length ? "shared" : "only",
+               note: n !== x.is.length ? ` <span class="other">(other side: ${n})</span>` : "" };
     });
   };
-  const list = (side, items) => `<ul>${items.map((x) =>
-    `<li class="inst ${x.shared ? "shared" : "only"}" data-side="${side}" data-i="${x.i}">${esc(x.text)}</li>`).join("")
-    || "<li class='shared'>none</li>"}</ul>`;
   const rows = [...byPattern.entries()]
-    .sort((x, y) => y[1].contrib - x[1].contrib || (y[1].a.length + y[1].b.length) - (x[1].a.length + x[1].b.length))
-    .map(([p, x]) => {
-      const ma = marks(x.a, x.b), mb = marks(x.b, x.a);
-      const same = ma.every((m) => m.shared) && mb.every((m) => m.shared);
+    .map(([p, x]) => [p, x, contrib.get(p) ?? 0])
+    .sort((x, y) => y[2] - x[2] || (y[1].a.length + y[1].b.length) - (x[1].a.length + x[1].b.length))
+    .map(([p, x, c]) => {
+      const ea = entries(A, x.a, B, x.b), eb = entries(B, x.b, A, x.a);
+      const same = ea.every((m) => m.cls === "shared") && eb.every((m) => m.cls === "shared");
       return `<details data-pattern="${esc(p)}">
         <summary><span><code>${esc(p)}</code>${same ? "" : " <span class='bad' title='instances differ'>≠</span>"}</span>
           <span class="num">${x.a.length}</span><span class="num">${x.b.length}</span>
           <span><span class="bar" style="display:inline-block;width:80px;vertical-align:middle;margin:0">
-            <div style="width:${sim ? (100 * x.contrib) / sim : 0}%"></div></span>
-            <span class="num"> ${fmt(x.contrib, 2)}</span></span>
+            <div style="width:${sim ? (100 * c) / sim : 0}%"></div></span>
+            <span class="num"> ${fmt(c, 2)}</span></span>
         </summary>
-        <div class="instances"><div><span class="tag a">A</span>${list(0, ma)}</div>
-          <div><span class="tag b">B</span>${list(1, mb)}</div></div></details>`;
+        <div class="instances"><div><span class="tag a">A</span><ul>${instItems(0, A, ea)}</ul></div>
+          <div><span class="tag b">B</span><ul>${instItems(1, B, eb)}</ul></div></div></details>`;
     }).join("");
   $("tab-patterns").innerHTML = `
     <p class="hint">Pattern instances derived by <code>relational/patterns.pl</code> from each model's canonical facts.
-      Cosine similarity <b>${fmt(sim, 3)}</b> (distance ${fmt(1 - sim, 3)}) splits into the contributions of the
-      patterns: features shared at every level of detail, from the bare pattern to its binned values.
-      Bold instances have no identical counterpart on the other side (values rounded to 3 digits).
+      Kernel <select id="rel-kernel">${Object.keys(KERNELS).map((k) => `<option${k === kernel ? " selected" : ""}>${k}</option>`).join("")}</select>:
+      cosine similarity <b>${fmt(sim, 3)}</b> (distance ${fmt(1 - sim, 3)}), split into the contributions of the
+      patterns (<code>-log</code>: counts damped to log(1+n); <code>-block</code>: each pattern weighted by
+      <code>relational/pattern_weights.csv</code> rather than by its number of instances).
+      Bold entries differ in number between the sides (values rounded to 3 digits); identical instances are collapsed (×n).
       Values are relative to each model's scale L (A: ${fmt(A.canon.meta.scale_L)}, B: ${fmt(B.canon.meta.scale_L)} mm).
       <b>Hover</b> a pattern or an instance to see its faces on the models; <b>click</b> an instance to keep it highlighted.</p>
     <div class="pattern-head"><span>pattern</span><span class="num">A</span><span class="num">B</span><span>contribution</span></div>
     ${rows || "<p class='hint'>no patterns</p>"}`;
 }
 
-const instSupport = (side, i) => new Set(sideModel(side).support[i]);
+const instSupport = (side, is) => {
+  const m = sideModel(side), s = new Set();
+  for (const i of String(is).split(",")) m.support[+i].forEach((n) => s.add(n));
+  return s;
+};
 const patternSupport = (side, name) => {
   const m = sideModel(side), s = new Set();
   m.patterns.forEach((inst, i) => { if (inst[0] === name) m.support[i].forEach((n) => s.add(n)); });
   return s;
 };
 
-$("tab-patterns").addEventListener("mouseover", (e) => {
-  const li = e.target.closest("li.inst");
-  if (li) {
-    const side = +li.dataset.side, sets = [null, null];
-    sets[side] = instSupport(side, +li.dataset.i);
+function hoverInstances(e, root) {
+  const el = e.target.closest(".inst");
+  if (el) {
+    const side = +el.dataset.side, sets = [null, null];
+    sets[side] = instSupport(side, el.dataset.is);
     sets[1 - side] = new Set();
-    return preview(sets);
+    preview(sets);
+    return true;
   }
-  const sum = e.target.closest("summary");
+  return false;
+}
+function pickInstances(e) {
+  const el = e.target.closest(".inst");
+  if (!el) return;
+  const side = +el.dataset.side, sets = [null, null];
+  const same = el.classList.contains("picked");
+  document.querySelectorAll(".inst.picked").forEach((x) => x.classList.remove("picked"));
+  if (!same) {
+    el.classList.add("picked");
+    sets[side] = instSupport(side, el.dataset.is);
+  }
+  stick(sets);
+}
+
+$("tab-patterns").addEventListener("mouseover", (e) => {
+  if (hoverInstances(e)) return;
+  const sum = e.target.closest("details[data-pattern] > summary");
   if (sum) {
     const name = sum.parentElement.dataset.pattern;
     preview([patternSupport(0, name), patternSupport(1, name)]);
@@ -364,62 +447,54 @@ $("tab-patterns").addEventListener("mouseover", (e) => {
 });
 $("tab-patterns").addEventListener("mouseleave", unpreview);
 $("tab-patterns").addEventListener("mouseout", (e) => {
-  if (!e.relatedTarget?.closest?.("li.inst, summary")) unpreview();
+  if (!e.relatedTarget?.closest?.(".inst, details[data-pattern] > summary")) unpreview();
 });
-$("tab-patterns").addEventListener("click", (e) => {
-  const li = e.target.closest("li.inst");
-  if (!li) return;
-  const side = +li.dataset.side, sets = [null, null];
-  const same = li.classList.contains("picked");
-  document.querySelectorAll("li.inst.picked").forEach((x) => x.classList.remove("picked"));
-  if (!same) {
-    li.classList.add("picked");
-    sets[side] = instSupport(side, +li.dataset.i);
-  }
-  stick(sets);
-});
+$("tab-patterns").addEventListener("click", pickInstances);
+$("tab-patterns").addEventListener("change", (e) => { if (e.target.id === "rel-kernel") renderPatterns(); });
 
 // ---------------------------------------------------------------- inspect a face
 
 function inspect(side, node) {
-  document.querySelectorAll("li.inst.picked").forEach((x) => x.classList.remove("picked"));
+  document.querySelectorAll(".inst.picked").forEach((x) => x.classList.remove("picked"));
   if (!node) { stick([null, null]); $("tab-inspect").innerHTML = inspectHint; return; }
   const m = sideModel(side), info = m.canon.nodes[node];
   const sets = [null, null];
   sets[side] = new Set([node]);
   stick(sets);
   const v = (x) => Array.isArray(x) ? `(${x.map((y) => fmt(y, 4)).join(", ")})` : typeof x === "number" ? fmt(x, 5) : String(x);
-  const insts = m.patterns.map((inst, i) => [inst, i]).filter(([, i]) => m.support[i].includes(node));
+  const idxs = m.patterns.map((_, i) => i).filter((i) => m.support[i].includes(node));
   // edges bounding this face, with their attributes
-  const edges = Object.entries(m.canon.nodes).filter(([id, n]) => id[0] === "e" &&
+  const edges = Object.entries(m.canon.nodes).filter(([id]) => id[0] === "e" &&
     m.support.some((s, i) => m.patterns[i][0] === "adjacency" && s.includes(id) && s.includes(node)));
   $("tab-inspect").innerHTML = `
     <p><span class="tag ${side ? "b" : "a"}">${side ? "B" : "A"}</span> <b>${esc(m.name)}</b>,
       face <code>${esc(node)}</code> <span class="mono">${esc(info?.label ?? "")}</span></p>
     <table>${Object.entries(info?.attrs ?? {}).map(([k, x]) =>
       `<tr><td class="mono">${esc(k)}</td><td class="mono">${esc(v(x))}</td></tr>`).join("")}</table>
-    <h3>Pattern instances using this face (${insts.length})</h3>
-    <ul class="mono">${insts.map(([inst, i]) =>
-      `<li class="inst" data-side="${side}" data-i="${i}">${esc(fmtInst(inst))}</li>`).join("") || "<li>none</li>"}</ul>
+    <h3>Pattern instances using this face (${idxs.length})</h3>
+    <ul class="mono">${instItems(side, m, groupInstances(m, idxs), node)}</ul>
     <h3>Bounding edges (${edges.length})</h3>
     <ul class="mono">${edges.map(([id, n]) =>
       `<li class="node" data-side="${side}" data-node="${id}">${esc(id)} ${esc(n.label)}${n.attrs.dihedral != null ? `, dihedral ${fmt(n.attrs.dihedral, 3)}` : ""}${n.attrs.length != null ? `, length ${fmt(n.attrs.length, 3)} mm` : ""}</li>`).join("") || "<li>none</li>"}</ul>
-    <p class="hint">Hover an entry to see it on the model. Click empty space in a view to clear.</p>`;
+    <p class="hint">Identical instances are collapsed (×n); expand one to see each instance's support
+      (its other faces and edges). Hover an entry to see it on the model. Click empty space in a view to clear.</p>`;
   activateTab("inspect");
 }
 const inspectHint = `<p class="hint">Click a face in either view to see its canonical attributes, its
   bounding edges and every pattern instance derived from it.</p>`;
 
 $("tab-inspect").addEventListener("mouseover", (e) => {
-  const li = e.target.closest("li.inst, li.node");
+  if (hoverInstances(e)) return;
+  const li = e.target.closest("li.node");
   if (!li) return;
   const side = +li.dataset.side, sets = [null, null];
-  sets[side] = li.classList.contains("inst") ? instSupport(side, +li.dataset.i) : new Set([li.dataset.node]);
+  sets[side] = new Set([li.dataset.node]);
   preview(sets);
 });
 $("tab-inspect").addEventListener("mouseout", (e) => {
-  if (!e.relatedTarget?.closest?.("#tab-inspect li")) unpreview();
+  if (!e.relatedTarget?.closest?.("#tab-inspect .inst, #tab-inspect li.node")) unpreview();
 });
+$("tab-inspect").addEventListener("click", pickInstances);
 
 // ---------------------------------------------------------------- canonical graph labels
 
@@ -585,3 +660,6 @@ main().catch((e) => {
   document.body.insertAdjacentHTML("afterbegin",
     `<p class="bad" style="padding:8px 16px">Could not load data/index.json (${esc(e.message)}). Run <code>python -m viewer.build</code> first and serve the viewer folder over HTTP.</p>`);
 });
+
+// for the browser console and tests
+window.viewer = { state, kernelBreakdown, inspect };

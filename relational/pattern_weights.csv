@@ -1,0 +1,20 @@
+# Prior weight of each pattern in the block variants of the pattern kernel
+# (rel-block, rel-log-block): similarity = sum_p w_p cos_p / normaliser.
+# Patterns not listed weigh 1. Uniform for now: every relation counts the
+# same, however many instances it has. A place for designer priors, and the
+# parameters to learn once there is training data (e.g. ABC families).
+pattern,weight,note
+surface,1,every face: surface type and area fraction
+adjacency,1,every edge: kinds of the two faces and convexity
+hole,1,
+boss,1,
+hole_end,1,
+fillet,1,
+bevel,1,
+coaxial,1,
+family,1,
+circular_pattern,1,
+linear_pattern,1,
+plane_gap,1,
+shells,1,
+body,1,

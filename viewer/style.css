@@ -55,17 +55,17 @@ td.method span[title] { border-bottom: 1px dotted var(--muted); cursor: help; }
 .tabs button.active { color: var(--ink); border-bottom-color: var(--accent); }
 .hidden { display: none; }
 
-details { border-bottom: 1px solid var(--line); }
-details summary { white-space: nowrap; cursor: pointer; padding: 4px 0; display: grid;
+details[data-pattern] { border-bottom: 1px solid var(--line); }
+details[data-pattern] > summary { white-space: nowrap; cursor: pointer; padding: 4px 0; display: grid;
                   grid-template-columns: 1fr 50px 50px 150px; gap: 6px; align-items: center; }
-details summary .num { text-align: right; font-variant-numeric: tabular-nums; }
+details[data-pattern] > summary .num { text-align: right; font-variant-numeric: tabular-nums; }
 .pattern-head { display: grid; grid-template-columns: 1fr 50px 50px 150px; gap: 6px;
                 font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 2px 0 4px 16px;
                 border-bottom: 1px solid var(--line); }
 .instances { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 0 8px 16px; }
 .instances ul { margin: 0; padding-left: 16px; font-family: ui-monospace, monospace; font-size: 12px; }
-.instances li.shared { color: var(--muted); }
-.instances li.only { font-weight: 600; }
+.instances .shared { color: var(--muted); }
+.instances .only { font-weight: 600; }
 code, .mono { font-family: ui-monospace, monospace; font-size: 12.5px; }
 
 #matrix { margin-top: 8px; display: grid; gap: 1px; font-size: 11.5px; }
@@ -78,7 +78,13 @@ code, .mono { font-family: ui-monospace, monospace; font-size: 12.5px; }
 #matrix .rowlab.a, #matrix .collab.b { color: var(--ink); font-weight: 600; }
 
 h3 { font-size: 13.5px; margin: 12px 0 4px; }
-li.inst, li.node, tr[data-label], details summary { cursor: pointer; }
-li.inst:hover, li.node:hover, tr[data-label]:hover td { background: #fff1c2; }
-li.inst.picked { background: #ffc21a; color: var(--ink); }
+.inst, li.node, tr[data-label], details summary { cursor: pointer; }
+.inst:hover, li.node:hover, tr[data-label]:hover td { background: #fff1c2; }
+.inst.picked { background: #ffc21a; color: var(--ink); }
 #tab-inspect ul { padding-left: 18px; margin: 0; font-size: 12.5px; }
+li.group { list-style: none; margin-left: -14px; }
+li.group > details > summary { list-style-position: outside; padding-left: 0; }
+li.group ul { padding-left: 18px; }
+li.inst.sub { font-weight: 400; color: var(--muted); }
+.count { color: var(--accent); font-weight: 600; }
+.other { color: var(--muted); font-weight: 400; }

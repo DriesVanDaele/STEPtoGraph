@@ -27,8 +27,11 @@ Methods:
                                        parser's graph; cosine distance
   <graph method>-canon                 the same on the canonical graph
                                        (canon/extract.py output in --canon)
-  rel                                  relational pattern kernel
-                                       (relational/kernel.py); cosine distance
+  rel, rel-log, rel-block, rel-log-block
+                                       relational pattern kernel
+                                       (relational/kernel.py): raw or log-damped
+                                       counts, one vector or weighted per-pattern
+                                       blocks; cosine distance
   A+B                                  vector methods combined: mean of their
                                        cosine distances
   chamfer        mean nearest-neighbour distance, both ways, raw coordinates
@@ -64,7 +67,7 @@ GRAPH_METHODS = ("types", "wl", "gcn")
 
 def is_vector_method(base):
     """Methods compared by cosine distance of per-model vectors."""
-    return all(p.startswith(GRAPH_METHODS) or p == "rel" or p.endswith("-canon")
+    return all(p.startswith(GRAPH_METHODS) or p.split("-")[0] == "rel" or p.endswith("-canon")
                for p in base.split("+"))
 
 
@@ -218,8 +221,8 @@ def method_distances(names, groups, root, profiles, graph_sets, canon, points):
 
     def vectors(part, prof):
         """(n_models, d) vectors of one vector method."""
-        if part == "rel":
-            return pattern_vectors([f"{s}.pl" for s in canon_stems])
+        if part.split("-")[0] == "rel":
+            return pattern_vectors([f"{s}.pl" for s in canon_stems], part)
         if part.endswith("-canon"):
             return graph_methods.get(part[:-len("-canon")])(canon_graphs([f"{s}.json" for s in canon_stems]))
         return graph_methods.get(part)(graph_sets[prof])
