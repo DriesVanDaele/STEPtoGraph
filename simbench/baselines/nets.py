@@ -142,7 +142,7 @@ def device():
 def rotate_triples(x, R, triples, dim):
     """Rotate the xyz channel triples (starting channels) of x along dim."""
     import torch
-    R = torch.as_tensor(R, dtype=x.dtype)
+    R = torch.as_tensor(R, dtype=x.dtype, device=x.device)
     x = x.clone()
     for c in triples:
         sl = [slice(None)] * x.dim()
