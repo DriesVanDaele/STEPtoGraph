@@ -47,8 +47,15 @@ if [ ! -f "$DATA/train_test.json" ]; then
     # resumable (-C -): rerunning setup.sh continues an interrupted download;
     # -f: an HTTP error stops here instead of being saved as the zip
     for try in $(seq 20); do
+        rc=0
         curl -fL -C - --retry 5 --retry-delay 10 -o "$ROOT/s2.0.0.zip" \
-            https://fusion-360-gallery-dataset.s3-us-west-2.amazonaws.com/segmentation/s2.0.0/s2.0.0.zip && break
+            https://fusion-360-gallery-dataset.s3-us-west-2.amazonaws.com/segmentation/s2.0.0/s2.0.0.zip || rc=$?
+        [ "$rc" = 0 ] && break
+        if [ "$rc" = 22 ]; then                  # an HTTP error, e.g. 403: retrying won't help
+            echo "the server refused the download (see AutodeskAILab/Fusion360GalleryDataset issue #113);"
+            echo "everything else is set up: rerun setup.sh once the link works again"
+            exit 1
+        fi
         [ "$try" = 20 ] && { echo "download failed 20 times"; exit 1; }
         echo "download interrupted at $(du -h "$ROOT/s2.0.0.zip" 2>/dev/null | cut -f1), resuming in 30 s"
         sleep 30
