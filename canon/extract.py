@@ -180,7 +180,10 @@ def step_labeller(reader, entity_ids):
 
     def label(shape):
         for mode in (1, 0, -1):
-            e = tr.EntityFromShapeResult(shape, mode)
+            try:
+                e = tr.EntityFromShapeResult(shape, mode)
+            except Exception:                             # OCCT raises for some degenerate edges
+                e = None
             if e is None:
                 continue
             i = index.get(id(e))
@@ -725,6 +728,9 @@ def extract(path):
         "meta": {"source": str(path), "scale_L": L, "epsilon_mm": EPS, "kind": kind, "reader": how,
                  "valid": analyzer.IsValid(),                       # healing level 0
                  "volume": vp.Mass(), "faces_before_merge": len(recs), "edges_before_merge": len(erecs),
+                 # canonical face of each face in OpenCascade's order (TopExp::MapShapes,
+                 # as BRepNet / Fusion 360 Gallery .seg labels), to carry per-face labels over
+                 "occ_faces": [f"f{gid[i] + 1}" if i in gid else None for i in range(len(recs))],
                  "pipeline": pipeline},
         "faces": faces, "edges": edges, "vertices": vertices, "bodies": bodies,
         "directions": dreps, "axes": [(d, p) for d, p in areps], "planes": preps, "centres": creps,

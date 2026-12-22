@@ -20,7 +20,8 @@ Methods: types, wl<h>, gcn-random (parser graph); <method>-canon and
 rel[-log][-block] (canonical facts, --canon); soft:MODEL.pt (learned soft
 pattern kernel, relational/soft_kernel.py); deeplog:RULE[-all][:MODEL.json]
 (neural-SLP rules explains / match, relational/deeplog_sim.py, see
-relational/deeplog_client.py); d2,
+relational/deeplog_client.py); emb:FILE.npz (UV-Net / BRepNet
+embeddings, simbench/baselines/nets.py, cosine similarity); d2,
 chamfer-norm (point clouds);
 A+B averages the similarities of its parts.
 """
@@ -47,6 +48,10 @@ def part_similarity(part, parts, root, canon):
     if part.startswith("soft:"):
         from relational.soft_kernel import load_model
         return load_model(part[5:]).similarity([f"{s}.pl" for s in stems])
+    if part.startswith("emb:"):
+        from simbench.baselines.emb import load_embeddings
+        e = load_embeddings(part[4:], [root / p["file"] for p in parts])
+        return e @ e.T
     if part.startswith("deeplog:"):
         from relational import deeplog_client
         return deeplog_client.similarity(part, [f"{s}.pl" for s in stems])

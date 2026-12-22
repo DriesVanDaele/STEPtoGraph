@@ -28,11 +28,14 @@ Methods:
   <graph method>-canon                 the same on the canonical graph
                                        (canon/extract.py output in --canon)
   rel-log, rel, rel-block, rel-log-block
-  deeplog:RULE[-all][:MODEL] (relational/deeplog_client.py; distance = -similarity)
                                        relational pattern kernel
                                        (relational/kernel.py): raw or log-damped
                                        counts, one vector or weighted per-pattern
                                        blocks; cosine distance
+  deeplog:RULE[-all][:MODEL]           DeepLog similarity (relational/deeplog_client.py);
+                                       distance = -similarity
+  emb:FILE.npz                         UV-Net / BRepNet embeddings
+                                       (simbench/baselines/nets.py); cosine distance
   A+B                                  vector methods combined: mean of their
                                        cosine distances
   chamfer        mean nearest-neighbour distance, both ways, raw coordinates
@@ -230,10 +233,15 @@ def method_distances(names, groups, root, profiles, graph_sets, canon, points):
 
     dist, noise = {}, {}
     for name in names:
-        if name.startswith("deeplog:"):                  # similarity in log space: distance = -sim
-            from relational import deeplog_client
-            s = deeplog_client.similarity(name, [f"{st}.pl" for st in canon_stems])
-            full = np.clip(-s, 0.0, None)
+        if name.startswith(("deeplog:", "emb:")):
+            if name.startswith("emb:"):                  # network embeddings: cosine distance
+                from simbench.baselines.emb import load_embeddings
+                e = load_embeddings(name[4:], [root / m["file"] for m in models])
+                full = np.clip(1 - e @ e.T, 0.0, 2.0)
+            else:                                        # similarity in log space: distance = -sim
+                from relational import deeplog_client
+                s = deeplog_client.similarity(name, [f"{st}.pl" for st in canon_stems])
+                full = np.clip(-s, 0.0, None)
             np.fill_diagonal(full, 0.0)
             dist[name] = {g["name"]: full[offsets[g["name"]]:offsets[g["name"]] + len(g["models"]),
                                           offsets[g["name"]]:offsets[g["name"]] + len(g["models"])]
