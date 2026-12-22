@@ -305,6 +305,9 @@ class Net:
             self.model = brepnet_model(name == "brepnet", ckpt)
         self.keys = [k for k in keys if k in (self.data.g if name == "uvnet" else self.data.d)]
         self.model.to(device())
+        for m in self.model.modules():           # Lightning modules (BRepNet's layers) keep their
+            if hasattr(m, "_device"):            # own device record, used for new tensors; a plain
+                m.to(device())                   # parent's .to() leaves it at the CPU
 
     def embed(self, keys, rng=None):
         if self.name == "uvnet":
