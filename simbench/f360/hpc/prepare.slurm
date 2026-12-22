@@ -13,6 +13,7 @@
 #   sbatch --account=$ACCOUNT --partition=$PARTITION prepare.slurm
 set -euo pipefail
 source "$SLURM_SUBMIT_DIR/config.sh"
+export DGLBACKEND=pytorch
 N=$SLURM_CPUS_PER_TASK
 mkdir -p "$WORK"
 

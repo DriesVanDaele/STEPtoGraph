@@ -111,6 +111,9 @@ def brepnet_one(key):
 def features(args):
     keys = benchmark_keys()
     fn = uvnet_one if args.net == "uvnet" else brepnet_one
+    if args.net == "uvnet":
+        import dgl                               # noqa: F401 - once, before the workers: on
+                                                 # first use DGL writes ~/.dgl, a race in a pool
     with Pool(args.workers) as pool:
         res = pool.map(fn, keys, chunksize=1)
     bad = [(k, r) for k, r in res if r is not True]

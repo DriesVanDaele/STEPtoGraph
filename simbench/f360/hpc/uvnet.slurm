@@ -13,6 +13,7 @@
 #   sbatch --account=$ACCOUNT --partition=$PARTITION uvnet.slurm
 set -euo pipefail
 source "$SLURM_SUBMIT_DIR/config.sh"
+export DGLBACKEND=pytorch
 activate uv_net
 cd "$BASE/UV-Net"
 nvidia-smi -L

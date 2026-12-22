@@ -20,7 +20,7 @@
 #       --export=ALL,SMOKE=1 families.slurm
 set -euo pipefail
 source "$SLURM_SUBMIT_DIR/config.sh"
-export BASELINES=$BASE OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+export BASELINES=$BASE OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK DGLBACKEND=pytorch
 cd "$CODE"
 E=simbench/baselines/emb
 STEPS=1000; SEEDS="0 1 2"
