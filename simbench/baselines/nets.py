@@ -164,6 +164,10 @@ class UVNetData:
             if not p.exists():
                 continue
             g = load_graphs(str(p))[0][0]
+            # a part without edges (one closed face, e.g. a sphere): UV-Net's converter
+            # stores a shapeless empty array and its loader skips the part; we keep it
+            if g.edata["x"].dim() != 3:
+                g.edata["x"] = torch.zeros((g.num_edges(), 10, 6), dtype=g.ndata["x"].dtype)
             g.ndata["x"], c, s = center_and_scale_uvgrid(g.ndata["x"], return_center_scale=True)
             g.edata["x"][..., :3] -= c
             g.edata["x"][..., :3] *= s
