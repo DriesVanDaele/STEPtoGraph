@@ -5,11 +5,17 @@
 set -euo pipefail
 source "$(dirname "$0")/config.sh"
 
+# download caches on scratch: pip would fill $VSC_HOME (~/.cache/pip) and
+# conda's package cache $VSC_DATA (miniforge3/pkgs)
+export PIP_CACHE_DIR=$VSC_SCRATCH/cache/pip
+export CONDA_PKGS_DIRS=$VSC_SCRATCH/cache/conda_pkgs
+mkdir -p "$PIP_CACHE_DIR" "$CONDA_PKGS_DIRS"
+
 if [ ! -x "$CONDA_DIR/bin/conda" ]; then
-    curl -L -o /tmp/miniforge.sh \
+    curl -L -o "$VSC_SCRATCH/miniforge.sh" \
         https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
-    bash /tmp/miniforge.sh -b -p "$CONDA_DIR"
-    rm /tmp/miniforge.sh
+    bash "$VSC_SCRATCH/miniforge.sh" -b -p "$CONDA_DIR"
+    rm "$VSC_SCRATCH/miniforge.sh"
 fi
 set +u
 source "$CONDA_DIR/etc/profile.d/conda.sh"
@@ -43,6 +49,7 @@ if [ ! -d "$DATA" ]; then
     unzip -q "$ROOT/s2.0.0.zip" -d "$ROOT"
     rm "$ROOT/s2.0.0.zip"
 fi
+conda clean -y --all >/dev/null          # downloaded packages are no longer needed
 echo "train / test parts: $(python3 -c "import json; d = json.load(open('$DATA/train_test.json')); print(len(d['train']), len(d['test']))")"
 for e in stepsim brepnet uv_net; do
     echo "== $e"; conda run -n $e python -c "import sys; print(sys.version.split()[0])"
