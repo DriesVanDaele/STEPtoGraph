@@ -43,10 +43,9 @@ surface and adjacency.
 Orbits (--orbits, stored in the model): identical instances of a part (same
 type, numeric values equal to 0.1%), typically the copies a circular or linear
 pattern makes, are matched as one instance with their multiplicity as an
-extra numeric argument (log(1 + n), learned tolerance like any other), and
-extensive values summed over the copies (surface: the area share of all
-copies). A gear with 40 teeth then differs from one with 20 in counts and
-tooth shape, about as much as one design edit, instead of by 20 teeth worth of
+extra numeric argument (log(1 + n), learned tolerance like any other); the
+other values are one copy's. A gear with 40 teeth then differs from one with
+20 in counts and tooth size and shape, instead of by 20 teeth worth of
 unmatched faces and edges. An orbit without a counterpart costs one eps,
 whatever its size. Explanations are expanded back to instances: the copies of
 two matched orbits pair up in order (they are interchangeable), and every pair
@@ -118,7 +117,6 @@ STRUCT = ["hole", "boss", "hole_end", "fillet", "bevel", "coaxial", "family",
           "circular_pattern", "linear_pattern", "plane_gap", "shells", "body"]
 EPS = 1e-3                    # explains: probability that a non-unifying derivation succeeds
 EXACT = (8, 12)               # match: exact while smaller group <= 8 and larger <= 12
-EXTENSIVE = {"surface": [0]}  # orbits: numeric arguments (positions) summed over the copies
 ORBIT_DIGITS = 3              # orbits: copies agree on ln(value) to this many decimals
 SIGN = {"convex": 1.0, "smooth": 0.0, "none": 0.0, "concave": -1.0}   # soft sides
 KIND = re.compile(r"([a-z_]+)-(convex|concave|none)")
@@ -247,9 +245,6 @@ class Parts:
         out, members = [], []
         for (name, sym, _, _), (vs, qs, meas) in groups.items():
             vals = list(vs[0])
-            for k in EXTENSIVE.get(name, []):
-                if k < len(vals):
-                    vals[k] = round(math.log(sum(math.exp(v[k]) for v in vs)), 6)
             counts = [round(math.log1p(len(vs)), 6)] + ([10.0 * len(vs)] if count_step else [])
             out.append((name, sym, vals + counts, meas + [False] * len(counts)))
             members.append(qs)

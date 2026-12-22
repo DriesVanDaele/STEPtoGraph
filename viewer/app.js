@@ -586,9 +586,6 @@ const ARGS = {
   surface: [["area share", "frac"], ["convex edges", "int"], ["concave edges", "int"], ["smooth edges", "int"],
             ["edges to curved faces", "int"]],
 };
-// arguments the orbit match sums over an orbit's copies (relational/deeplog_sim.py EXTENSIVE):
-// an instance shows one copy's value, the match compares the total
-const EXTENSIVE = { surface: [0] };
 const FEATURE_LEVEL = ["body", "shells", "hole", "hole_end", "boss", "family", "circular_pattern",
                        "linear_pattern", "coaxial", "fillet", "bevel", "plane_gap"];
 
@@ -644,8 +641,7 @@ function differences(t, A, B) {
   const diffs = args.map(([nm, u], k) => {
     if (va[k] == null || va[k] === vb[k]) return null;
     const x = fmtVal(u, va[k], LA), y = fmtVal(u, vb[k], LB);
-    const per = t.orbits && EXTENSIVE[t.pattern]?.includes(k) ? " per copy" : "";
-    return x !== y ? `${nm}${per} ${x} in A vs ${y} in B` : null;
+    return x !== y ? `${nm} ${x} in A vs ${y} in B` : null;
   }).filter(Boolean);
   // symbols the type does not fix (soft sides: convex in A, concave in B)
   const syms = (inst) => inst.slice(1).filter((x) => x === "" || Number.isNaN(Number(x)));
