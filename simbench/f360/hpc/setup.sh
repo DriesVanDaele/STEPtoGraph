@@ -43,9 +43,18 @@ if ! conda env list | grep -q "^uv_net "; then
 fi
 
 mkdir -p "$ROOT"
-if [ ! -d "$DATA" ]; then
-    curl -L -o "$ROOT/s2.0.0.zip" \
-        https://fusion-360-gallery-dataset.s3-us-west-2.amazonaws.com/segmentation/s2.0.0/s2.0.0.zip
+if [ ! -f "$DATA/train_test.json" ]; then
+    # resumable (-C -): rerunning setup.sh continues an interrupted download;
+    # -f: an HTTP error stops here instead of being saved as the zip
+    for try in $(seq 20); do
+        curl -fL -C - --retry 5 --retry-delay 10 -o "$ROOT/s2.0.0.zip" \
+            https://fusion-360-gallery-dataset.s3-us-west-2.amazonaws.com/segmentation/s2.0.0/s2.0.0.zip && break
+        [ "$try" = 20 ] && { echo "download failed 20 times"; exit 1; }
+        echo "download interrupted at $(du -h "$ROOT/s2.0.0.zip" 2>/dev/null | cut -f1), resuming in 30 s"
+        sleep 30
+    done
+    ls -lh "$ROOT/s2.0.0.zip"
+    unzip -tq "$ROOT/s2.0.0.zip"                # check the archive before unpacking
     unzip -q "$ROOT/s2.0.0.zip" -d "$ROOT"
     rm "$ROOT/s2.0.0.zip"
 fi
