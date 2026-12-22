@@ -123,8 +123,17 @@ def features(args):
 # networks
 
 def random_rotation(rng):
-    from scipy.spatial.transform import Rotation
-    return Rotation.random(random_state=rng).as_matrix().astype(np.float32)
+    """Uniform random rotation (QR of a Gaussian matrix; no scipy version needed)."""
+    q, r = np.linalg.qr(rng.standard_normal((3, 3)))
+    q = q * np.sign(np.diag(r))
+    if np.linalg.det(q) < 0:
+        q[:, 0] = -q[:, 0]
+    return q.astype(np.float32)
+
+
+def device():
+    import torch
+    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
 def rotate_triples(x, R, triples, dim):
@@ -164,13 +173,15 @@ class UVNetData:
         gs = []
         for k in keys:
             g = self.g[k]
-            if rng is not None:
+            if rng is not None:                  # a new graph: DGL 0.6 has no clone()
                 R = random_rotation(rng)
-                g = g.clone()
-                g.ndata["x"] = rotate_triples(g.ndata["x"], R, (0, 3), -1)    # points, normals
-                g.edata["x"] = rotate_triples(g.edata["x"], R, (0, 3), -1)    # points, tangents
+                u, v = g.edges()
+                h = dgl.graph((u, v), num_nodes=g.num_nodes())
+                h.ndata["x"] = rotate_triples(g.ndata["x"], R, (0, 3), -1)    # points, normals
+                h.edata["x"] = rotate_triples(g.edata["x"], R, (0, 3), -1)    # points, tangents
+                g = h
             gs.append(g)
-        return dgl.batch(gs)
+        return dgl.batch(gs).to(device())
 
 
 def uvnet_model():
@@ -232,7 +243,7 @@ class BRepNetData:
 
     def body(self, k, rng=None):
         b = self.d[k]
-        args = [b[n] for n in self.NAMES]
+        args = [b[n].to(device()) for n in self.NAMES]
         if rng is not None:
             R = random_rotation(rng)
             args[1] = rotate_triples(args[1], R, (0, 3), 1)          # face grids: points, normals
@@ -253,8 +264,12 @@ def brepnet_model(grids, ckpt=None):
             super().__init__()
             opts = brepnet_opts(grids)
             if ckpt is not None:
-                saved = torch.load(ckpt, map_location="cpu", weights_only=False)
-                for k, v in vars(saved["hyper_parameters"]["opts"]).items():
+                try:
+                    saved = torch.load(ckpt, map_location="cpu", weights_only=False)
+                except TypeError:                # PyTorch < 1.13: no weights_only
+                    saved = torch.load(ckpt, map_location="cpu")
+                o = saved["hyper_parameters"]["opts"]
+                for k, v in (o.items() if isinstance(o, dict) else vars(o).items()):
                     if k.startswith(("use_", "num_", "curve_", "surf_")):
                         setattr(opts, k, v)
             self.net = BRepNet(opts)
@@ -281,6 +296,7 @@ class Net:
             self.data = BRepNetData(keys)
             self.model = brepnet_model(name == "brepnet", ckpt)
         self.keys = [k for k in keys if k in (self.data.g if name == "uvnet" else self.data.d)]
+        self.model.to(device())
 
     def embed(self, keys, rng=None):
         if self.name == "uvnet":
@@ -291,7 +307,7 @@ class Net:
         import torch
         self.model.eval()
         with torch.no_grad():
-            return np.concatenate([self.embed(self.keys[i:i + batch]).numpy()
+            return np.concatenate([self.embed(self.keys[i:i + batch]).cpu().numpy()
                                    for i in range(0, len(self.keys), batch)])
 
 
@@ -315,6 +331,7 @@ def family_data(split):
 def batch_loss(S, fb, D, rank_tau=1.0):
     """relational/soft_kernel.py batch_loss on a similarity matrix S."""
     import torch
+    S = S.cpu()
     same = torch.tensor(fb[:, None] == fb[None, :])
     eye = torch.eye(len(fb), dtype=torch.bool)
     S = S.masked_fill(eye, -1e9)
@@ -334,7 +351,8 @@ def train(args):
     keys, fam, dist = family_data("train")
     net = Net(args.net, benchmark_keys())
     ok = np.array([k in set(net.keys) for k in keys])
-    print(f"{args.net}: {ok.sum()}/{len(keys)} train parts available, {len(net.keys)} parts in all")
+    print(f"{args.net}: {ok.sum()}/{len(keys)} train parts available, {len(net.keys)} parts in all, "
+          f"on {device()}", flush=True)
     log_tau = torch.nn.Parameter(torch.tensor(np.log(0.1), dtype=torch.float32))
     opt = torch.optim.Adam(list(net.model.parameters()) + [log_tau], lr=args.lr)
     rng = np.random.default_rng(args.seed)
@@ -345,7 +363,7 @@ def train(args):
         batch = np.concatenate([rng.choice(np.where((fam == f) & ok)[0], 6, replace=False) for f in chosen])
         e = net.embed([keys[i] for i in batch], None if args.no_rotate else rng)
         e = torch.nn.functional.normalize(e, dim=1)
-        fl, rl = batch_loss(e @ e.T / torch.exp(log_tau), fam[batch], dist[np.ix_(batch, batch)])
+        fl, rl = batch_loss((e @ e.T).cpu() / torch.exp(log_tau), fam[batch], dist[np.ix_(batch, batch)])
         opt.zero_grad()
         (fl + args.rank_weight * rl).backward()
         opt.step()
