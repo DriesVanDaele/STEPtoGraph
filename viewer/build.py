@@ -9,10 +9,20 @@ Writes viewer/data/:
                     metadata), every method's distance matrix per group, the
                     ground-truth matrices, triplet agreement per method, group
                     and notion, and per-model explanations (relational pattern
-                    instances and features, canonical-graph label counts)
+                    instances and features, canonical-graph label counts and
+                    structure: canon.graph.bounds [edge, faces…], canon.graph.refs
+                    [reference node, type, members])
                     and, per pair, the DeepLog match explanation (--match:
                     per type its exact share of the similarity, the best
                     matching and each instance's probability of being matched)
+  all.json          the pseudo group "all" (loaded on demand): every method's
+                    distances and the match explanations over all models,
+                    in the order of "models" (group, model)
+  logic.json        the logic behind the patterns (loaded on demand): per
+                    pattern its clauses and helper predicates as written in
+                    relational/patterns.pl; per model ("group/model") the proof
+                    of every distinct instance and, for every feature pattern
+                    it lacks, why not (relational/explain.py)
   meshes/G/M.bin    triangulation of the canonical extraction (M.mesh.npz),
                     little endian: uint32 counts (vertices, triangles, edge
                     points, edges), float32 xyz per vertex, uint32 abc per
@@ -21,6 +31,9 @@ Writes viewer/data/:
                     per edge plus one (edge k = canonical edge e<k+1>).
                     Without a canonical mesh: the generator's, no face
                     indices (0xffffffff) and no edges.
+  step/G/M.step     the original STEP file, for the provenance views (the
+                    canonical faces and edges carry their STEP ids in prov,
+                    and canon.meta.pipeline logs what each stage did)
 
 Distances and agreement come from simbench.synthetic.evaluate, so the viewer
 shows exactly what the benchmark scores.
@@ -28,6 +41,7 @@ shows exactly what the benchmark scores.
 
 import argparse
 import json
+import shutil
 import struct
 from collections import Counter
 from pathlib import Path
@@ -40,7 +54,7 @@ from simbench.synthetic import evaluate as ev
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(__file__).resolve().parent / "data"
 
-MATCH = "deeplog:match:match_all_s0"
+MATCH = "deeplog:match:match_joint_s0"
 DEFAULT_METHODS = (f"types,wl3,types-canon,wl3-canon,{MATCH},rel-log,rel,rel-block,rel-log-block,"
                    "rel-log+wl3-canon,rel-log-block+wl3-canon,chamfer-norm,d2")
 
@@ -81,6 +95,21 @@ def describe(name):
         prof = prof.rstrip("]")
         out += f" (profile {prof}: {PROFILE_NOTES.get(prof, prof)})"
     return out
+
+
+def graph_of(cj):
+    """The canonical graph's structure for drawing: per edge its faces, per
+    reference node (axis, plane, centre) its member faces and edges."""
+    nodes = cj["nodes"]
+    bounds, refs = {}, {}
+    for a, b, kind in cj["edges"]:
+        na, nb = nodes[a], nodes[b]
+        if kind == "bounds":
+            bounds.setdefault(na["id"], []).append(nb["id"])
+        elif kind == "on" and na["type"] in ("face", "edge") and nb["type"] in ("axis", "plane", "centre"):
+            refs.setdefault(nb["id"], [nb["type"], []])[1].append(na["id"])
+    return {"bounds": [[e, *fs] for e, fs in bounds.items()],
+            "refs": [[r, t, ms] for r, (t, ms) in refs.items()]}
 
 
 def write_mesh(canon_mesh, fallback, dst):
@@ -139,8 +168,8 @@ def main():
         return index[k]
 
     match = None
+    from relational import deeplog_client
     if args.match:
-        from relational import deeplog_client
         match = deeplog_client.explain(args.match, [[f"{stems[(g['name'], m['name'])]}.pl" for m in g["models"]]
                                                     for g in groups])
 
@@ -153,6 +182,9 @@ def main():
             cj = json.loads(Path(f"{stem}.json").read_text())
             insts = derived[f"{stem}.pl"]
             feats = Counter(fid(f) for inst, _ in insts for f in features(inst))
+            step_dst = OUT / "step" / m["file"]
+            step_dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(root / m["file"], step_dst)
             mesh_rel = f"meshes/{g['name']}/{m['name']}.bin"
             if args.no_meshes and (OUT / mesh_rel).exists():
                 with open(OUT / mesh_rel, "rb") as fh:
@@ -165,7 +197,8 @@ def main():
                 "canon": {"meta": cj["meta"],
                           "labels": dict(Counter(n["label"] for n in cj["nodes"])),
                           "nodes": {n["id"]: {"label": n["label"], "attrs": n.get("attrs", {})}
-                                    for n in cj["nodes"] if n["type"] in ("face", "edge")}},
+                                    for n in cj["nodes"] if n["type"] in ("face", "edge")},
+                          "graph": graph_of(cj)},
                 "patterns": [list(i) for i, _ in insts],
                 "support": [sup for _, sup in insts],
                 "features": {str(k): v for k, v in feats.items()},
@@ -179,6 +212,31 @@ def main():
             "score": {nm: {t: score[nm][g["name"]][t] for t in ev.NOTIONS} for nm in names},
             "match": match["groups"][gi] if match else None,
         })
+
+    # logic behind the patterns: clause sources, proofs, why not (loaded on demand)
+    from relational import explain
+    expl = explain.proofs([f"{s}.pl" for s in stems.values()])
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "logic.json").write_text(json.dumps({
+        "sources": explain.sources(),
+        "models": {f"{gn}/{mn}": expl[f"{s}.pl"] for (gn, mn), s in stems.items()},
+    }, separators=(",", ":")))
+
+    # the pseudo group "all": every method's distances and the match explanations
+    # over all models (models stay in their groups; the viewer assembles them)
+    pseudo = [{"name": "all", "models": [{**m, "group": g["name"], "index": k}
+                                           for g in groups for k, m in enumerate(g["models"])]}]
+    adist, anoise = ev.method_distances(names, pseudo, root, profiles, graph_sets, canon, args.points)
+    everything = {
+        "models": [[g["name"], m["name"]] for g in groups for m in g["models"]],
+        "dist": {nm: matrix(adist[nm]["all"]) for nm in names},
+        "noise": {nm: list(anoise[nm]["all"]) for nm in names},
+        "match": (deeplog_client.explain(args.match, [[f"{stems[(g['name'], m['name'])]}.pl"
+                                                       for g in groups for m in g["models"]]])["groups"][0]
+                  if args.match else None),
+    }
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "all.json").write_text(json.dumps(everything, separators=(",", ":")))
 
     data = {
         "benchmark": "synthetic",
@@ -201,6 +259,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "index.json").write_text(json.dumps(data, separators=(",", ":")))
     size = (OUT / "index.json").stat().st_size
+    print(f"all.json: {(OUT / 'all.json').stat().st_size / 1e6:.1f} MB, "
+          f"logic.json: {(OUT / 'logic.json').stat().st_size / 1e6:.1f} MB")
     print(f"{len(groups)} groups, {sum(len(g['models']) for g in groups)} models, "
           f"{len(names)} methods -> {OUT / 'index.json'} ({size / 1e6:.1f} MB)")
 

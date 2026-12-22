@@ -121,10 +121,10 @@ def self_distance(name, p, q):
     return point_distances(name, [p, q])[0, 1]
 
 
-def point_distances(name, clouds):
+def point_distances(name, clouds, d2_seeds=None):
     n = len(clouds)
     if name == "d2":
-        hs = [d2_hist(p, k) for k, p in enumerate(clouds)]
+        hs = [d2_hist(p, d2_seeds[k] if d2_seeds else k) for k, p in enumerate(clouds)]
         return np.array([[np.abs(hs[i] - hs[j]).sum() for j in range(n)] for i in range(n)])
     f = {"chamfer": chamfer, "chamfer-norm": chamfer, "hausdorff-norm": hausdorff}[name]
     if name.endswith("-norm"):
@@ -260,9 +260,11 @@ def method_distances(names, groups, root, profiles, graph_sets, canon, points):
             n = int(npts or points)
             dist[name], noise[name] = {}, {}
             for g in groups:
-                seeds = [zlib.crc32(f"{g['name']}/{m['name']}".encode()) for m in g["models"]]
+                # seeded by the model's own group, also inside a pseudo group of several
+                seeds = [zlib.crc32(f"{m.get('group', g['name'])}/{m['name']}".encode()) for m in g["models"]]
                 clouds = [sample(root / m["mesh"], n, s) for m, s in zip(g["models"], seeds)]
-                dist[name][g["name"]] = point_distances(base, clouds)
+                dist[name][g["name"]] = point_distances(
+                    base, clouds, [m.get("index", k) for k, m in enumerate(g["models"])])
                 own = [self_distance(base, p, sample(root / m["mesh"], n, s + 1))
                        for p, m, s in zip(clouds, g["models"], seeds)]
                 noise[name][g["name"]] = (float(np.mean(own)), float(np.ptp(own)))

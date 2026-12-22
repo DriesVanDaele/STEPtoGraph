@@ -21,9 +21,16 @@ that the relational experiment needs:
   S5  L2: shared Direction, Axis, Plane and Centre nodes, clustered within
       eps (angles within eps / L)
 
-Not yet: healing policy (OpenCascade's default reader repair runs), tolerance
-from the file, STEP-id provenance (prov lists OpenCascade face indices),
-coedges and loops, G2 continuity and SmoothRegion, symmetry, L3, residual L0,
+Provenance and pipeline log (spec 4.1, 4.2 item 5): every face and edge
+records the STEP ids it came from (attribute prov, through the reader's
+transfer map), and meta["pipeline"] records what each stage did, element by
+element where it changed something: the file as declared (canon.stepfile),
+reading and the level-0 defect check, analytic recognition, merging and
+dropped seams, normalisation, reference nodes. The viewer's pipeline view
+shows it.
+
+Not yet: healing policy (OpenCascade's default reader repair runs, unlogged),
+tolerance from the file, coedges and loops, G2 continuity and SmoothRegion, symmetry, L3, residual L0,
 canonical frame rotation and full canonisation (ids follow a deterministic
 sort, not a canonical form).
 """
@@ -37,9 +44,11 @@ from pathlib import Path
 
 import numpy as np
 
+from canon import stepfile
+
 from OCP.BRep import BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
-from OCP.BRepCheck import BRepCheck_Analyzer
+from OCP.BRepCheck import BRepCheck_Analyzer, BRepCheck_Status
 from OCP.BRepClass3d import BRepClass3d
 from OCP.BRepGProp import BRepGProp
 from OCP.BRepLProp import BRepLProp_SLProps
@@ -47,7 +56,8 @@ from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.BRepTools import BRepTools
 from OCP.BRepTopAdaptor import BRepTopAdaptor_FClass2d
 from OCP.GProp import GProp_GProps
-from OCP.GeomAbs import (GeomAbs_BezierSurface, GeomAbs_BSplineSurface, GeomAbs_Circle,
+from OCP.GeomAbs import (GeomAbs_BezierCurve, GeomAbs_BSplineCurve,
+                         GeomAbs_BezierSurface, GeomAbs_BSplineSurface, GeomAbs_Circle,
                          GeomAbs_Cone, GeomAbs_Cylinder, GeomAbs_Ellipse, GeomAbs_Line,
                          GeomAbs_Plane, GeomAbs_Sphere, GeomAbs_Torus)
 from OCP.GCPnts import GCPnts_TangentialDeflection
@@ -137,15 +147,15 @@ FALLBACK_TYPES = (
 
 
 def read_step(path):
-    """(shape, how): how is "roots", or "representations" when the file has no
-    product structure and its shape representations were transferred directly
-    (recorded in meta, spec 5.1: every repair is visible)."""
+    """(shape, how, reader): how is "roots", or "representations" when the file
+    has no product structure and its shape representations were transferred
+    directly (recorded in meta, spec 5.1: every repair is visible)."""
     r = STEPControl_Reader()
     if r.ReadFile(str(path)) != IFSelect_RetDone:
         raise ValueError(f"cannot read {path}")
     if r.NbRootsForTransfer() > 0:
         r.TransferRoots()
-        return r.OneShape(), "roots"
+        return r.OneShape(), "roots", r
     model = r.WS().Model()
     names = {i: model.Value(i).DynamicType().Name() for i in range(1, model.NbEntities() + 1)}
     for types in FALLBACK_TYPES:
@@ -153,8 +163,75 @@ def read_step(path):
         for i in chosen:
             r.TransferOne(i)                    # by entity number (TransferEntity fails here)
         if r.NbShapes() > 0:
-            return r.OneShape(), "representations"
+            return r.OneShape(), "representations", r
     raise ValueError(f"no shape in {path}")
+
+
+def step_labeller(reader, entity_ids):
+    """Function shape -> its STEP entity id (int) or None, through the reader's
+    transfer map; entity_ids are the file's ids in file order (the model's
+    numbering follows the file)."""
+    sm, tr = reader.StepModel(), reader.WS().TransferReader()
+    n = sm.NbEntities()
+    if n != len(entity_ids):
+        return lambda s: None
+    values = [sm.Value(i) for i in range(1, n + 1)]     # kept alive: pybind then hands back
+    index = {id(v): i for i, v in enumerate(values, 1)}  # the same wrapper for the same entity
+
+    def label(shape):
+        for mode in (1, 0, -1):
+            e = tr.EntityFromShapeResult(shape, mode)
+            if e is None:
+                continue
+            i = index.get(id(e))
+            if i and values[i - 1] == e:
+                return entity_ids[i - 1]
+        return None
+    return label
+
+
+STEP_SURFACES = {"PLANE": "plane", "CYLINDRICAL_SURFACE": "cylinder", "CONICAL_SURFACE": "cone",
+                 "SPHERICAL_SURFACE": "sphere", "TOROIDAL_SURFACE": "torus"}
+
+
+def step_surface_type(parsed, face_id):
+    """Surface type of a STEP face entity, in our names ("bspline" for any
+    B-spline or Bezier surface, None if unknown)."""
+    r = stepfile.refs(parsed["entities"].get(face_id, ""))
+    t = parsed["types"].get(r[-1], "") if r else ""
+    if "B_SPLINE_SURFACE" in t or "BEZIER_SURFACE" in t:
+        return "bspline"
+    return STEP_SURFACES.get(t)
+
+
+def reader_splits(recs, parsed):
+    """Faces the reader produced without a STEP binding: OpenCascade's built-in
+    repair split a STEP face into several (spec 4.2: every change recorded).
+    The pieces share one surface; the STEP face is found when exactly one
+    unused STEP face has that surface type. Sets prov on the pieces and
+    returns the log entries."""
+    used = {i for r in recs for i in r["prov"]}
+    unused = [i for i, t in parsed["types"].items() if t == "ADVANCED_FACE" and i not in used]
+    groups = {}
+    for k, r in enumerate(recs):
+        if not r["prov"]:
+            groups.setdefault(id(r["_surf"]), []).append(k)
+    out = []
+    for ks in groups.values():
+        stype = recs[ks[0]].get("_recognised_from") or recs[ks[0]]["surface"]
+        cands = [i for i in unused if step_surface_type(parsed, i) == stype]
+        entry = {"pieces": len(ks), "surface": stype, "_recs": ks}
+        if len(cands) == 1:
+            entry["prov"] = [cands[0]]
+            unused.remove(cands[0])
+            for k in ks:
+                recs[k]["prov"] = [cands[0]]
+                recs[k]["_split"] = True
+        else:
+            entry["prov"] = []
+            entry["candidates"] = len(cands)
+        out.append(entry)
+    return out
 
 
 def indexed(shape, kind):
@@ -164,7 +241,8 @@ def indexed(shape, kind):
 
 
 def surface_of(face):
-    """(type name, adaptor for the parameters, original Geom surface).
+    """(type name, adaptor for the parameters, original Geom surface, type name in
+    the file if it was recognised as another type, else None).
 
     B-splines are recognised as analytic where exact; normals and inside
     tests must use the original surface, to which the face's orientation
@@ -180,8 +258,8 @@ def surface_of(face):
             g = GeomAdaptor_Surface(ana)
             if g.GetType() in SURF_NAMES and g.GetType() not in (GeomAbs_BSplineSurface,
                                                                   GeomAbs_BezierSurface):
-                return SURF_NAMES[g.GetType()], g, BRep_Tool.Surface_s(face)
-    return SURF_NAMES.get(t, "other"), ad, BRep_Tool.Surface_s(face)
+                return SURF_NAMES[g.GetType()], g, BRep_Tool.Surface_s(face), SURF_NAMES[t]
+    return SURF_NAMES.get(t, "other"), ad, BRep_Tool.Surface_s(face), None
 
 
 def outward_normal(face, surf, p):
@@ -214,13 +292,16 @@ def face_sample(face):
     return vec(pr.Value()), n
 
 
-def face_record(face, idx, centre):
-    stype, ad, surf = surface_of(face)
+def face_record(face, idx, centre, label=None):
+    stype, ad, surf, recognised_from = surface_of(face)
     gp = GProp_GProps()
     BRepGProp.SurfaceProperties_s(face, gp)
     c = vec(gp.CentreOfMass())
-    rec = {"prov": [idx], "surface": stype, "area": gp.Mass(), "centroid": sub(c, centre),
-           "_face": face, "_surf": surf}
+    sid = label(face) if label else None
+    rec = {"prov": [sid] if sid else [], "surface": stype, "area": gp.Mass(), "centroid": sub(c, centre),
+           "_face": face, "_surf": surf, "_idx": idx}
+    if recognised_from:
+        rec["_recognised_from"] = recognised_from
     q, n = face_sample(face)
     if q is not None:
         q = sub(q, centre)
@@ -309,6 +390,7 @@ def edge_record(edge, fids, recs, centre, delta):
     else:                                                # B-spline stand-ins
         r = recognise_curve(c, t0, t1)
         if r:
+            rec["_recognised_from"] = "bspline" if c.GetType() in (GeomAbs_BSplineCurve, GeomAbs_BezierCurve) else "other"
             rec["curve"], rec["direction"] = r[0], r[1]
             if r[0] == "circle":
                 rec["centre"], rec["radius"] = sub(r[2], centre), r[3]
@@ -396,6 +478,7 @@ def merged_faces(recs, groups):
         m["centroid"] = mul(tuple(sum(recs[i]["centroid"][k] * recs[i]["area"] for i in members)
                                   for k in range(3)), 1 / area) if area > 0 else first["centroid"]
         m["prov"] = sorted(p for i in members for p in recs[i]["prov"])
+        m["_members"] = members
         out.append(m)
     return out
 
@@ -419,7 +502,9 @@ def cluster(items, same):
 # --------------------------------------------------------------------------
 
 def extract(path):
-    shape, how = read_step(path)
+    shape, how, reader = read_step(path)
+    parsed = stepfile.parse(path)
+    label = step_labeller(reader, list(parsed["entities"]))
     vp = GProp_GProps()
     BRepGProp.VolumeProperties_s(shape, vp)
     if vp.Mass() > 1e-9:
@@ -436,7 +521,8 @@ def extract(path):
     atol = EPS / L                                      # angular tolerance (spec 5.3)
 
     fmap = indexed(shape, TopAbs_FACE)
-    recs = [face_record(TopoDS.Face_s(fmap.FindKey(i)), i, centre) for i in range(1, fmap.Size() + 1)]
+    recs = [face_record(TopoDS.Face_s(fmap.FindKey(i)), i, centre, label) for i in range(1, fmap.Size() + 1)]
+    splits = reader_splits(recs, parsed)
     e2f = TopTools_IndexedDataMapOfShapeListOfShape()
     TopExp.MapShapesAndAncestors_s(shape, TopAbs_EDGE, TopAbs_FACE, e2f)
 
@@ -452,10 +538,11 @@ def extract(path):
 
     face_index = {Key(fmap.FindKey(i + 1)): i for i in range(fmap.Size())}
     delta = 1e-3 * L
-    erecs = []
+    erecs, dropped = [], {"degenerated": [], "seam": [], "interior": []}
     for i in range(1, e2f.Size() + 1):
         edge = TopoDS.Edge_s(e2f.FindKey(i))
         if BRep_Tool.Degenerated_s(edge):
+            dropped["degenerated"].append(label(edge))
             continue
         fs, seen = [], set()
         for f in e2f.FindFromIndex(i):
@@ -464,8 +551,11 @@ def extract(path):
                 seen.add(k)
                 fs.append(k)
         if len(fs) == 1 and BRep_Tool.IsClosed_s(edge, TopoDS.Face_s(fs[0].s)):
-            continue                                    # seam: a parametrisation detail
+            dropped["seam"].append(label(edge))         # seam: a parametrisation detail
+            continue
         er = edge_record(edge, [face_index[k] for k in fs], recs, centre, delta)
+        sid = label(edge)
+        er["prov"] = [sid] if sid else []
         er["_faces"] = [face_index[k] for k in fs]
         er["_edge"] = edge
         erecs.append(er)
@@ -497,7 +587,8 @@ def extract(path):
     for er in erecs:
         fs = tuple(sorted({gid[i] for i in er["_faces"]}))
         if len(er["_faces"]) == 2 and len(fs) == 1:
-            continue                                    # interior after merging
+            dropped["interior"].extend(er["prov"])     # interior after merging
+            continue
         by_pair.setdefault((fs, curve_key(er), er["convexity"]), []).append(er)
     edges = []
     for (fs, _, conv), ers in sorted(by_pair.items(), key=lambda kv: (kv[0][0], str(kv[0][1:]))):
@@ -507,6 +598,9 @@ def extract(path):
             e["dihedral"] = sum(x.get("dihedral", 0) for x in ers) / len(ers)
         e["faces"] = list(fs)
         e["_edges"] = [x["_edge"] for x in ers]
+        e["prov"] = sorted(p for x in ers for p in x["prov"])
+        e["_merged"] = len(ers)
+        e["_recognised_from"] = next((x["_recognised_from"] for x in ers if "_recognised_from" in x), None)
         edges.append(e)
 
     # vertices: endpoints of the surviving edges
@@ -519,9 +613,22 @@ def extract(path):
                 p = tuple(round(x / EPS) for x in sub(vec(BRep_Tool.Pnt_s(v)), centre))
                 if p not in vkey:
                     vkey[p] = len(vertices)
-                    vertices.append({"point": mul(p, EPS), "edges": set()})
+                    vertices.append({"point": mul(p, EPS), "edges": set(), "pieces": set()})
                 vertices[vkey[p]]["edges"].add(k)
+                vertices[vkey[p]]["pieces"].add((k, id(ed)))
                 exp.Next()
+    # a vertex inside a merged edge (between two of its pieces, on no other
+    # edge) only marks where the original split was, e.g. a seam crossing a
+    # circle: dropped; a closed chain keeps one, like an unsplit circle
+    interior = [len(v["edges"]) == 1 and len(v["pieces"]) >= 2 for v in vertices]
+    keep = [not x for x in interior]
+    for k in range(len(edges)):
+        own = [i for i, v in enumerate(vertices) if v["edges"] == {k}]
+        if own and not any(keep[i] for i in own) and \
+                not any(keep[i] for i, v in enumerate(vertices) if k in v["edges"]):
+            keep[min(own, key=lambda i: vertices[i]["point"])] = True
+    dropped["split_vertices"] = [None] * sum(1 for x in keep if not x)
+    vertices = [v for v, x in zip(vertices, keep) if x]
     for k, e in enumerate(edges):
         e["vertices"] = sorted(i for i, v in enumerate(vertices) if k in v["edges"])
 
@@ -590,10 +697,35 @@ def extract(path):
     centre_items.sort(key=lambda it: tuple(round(x, 6) for x in it[1]))
     ccl, creps = cluster([p for _, p in centre_items], lambda a, b: norm(sub(a, b)) < EPS)
 
+    # level-0 check (spec 4.2): defects per face and edge, kept as data
+    analyzer = BRepCheck_Analyzer(shape)
+    defects = []
+    if not analyzer.IsValid():
+        emap = indexed(shape, TopAbs_EDGE)
+        for kind_name, mp in (("face", fmap), ("edge", emap)):
+            for i in range(1, mp.Size() + 1):
+                sh = mp.FindKey(i)
+                if analyzer.IsValid(sh):
+                    continue
+                res = analyzer.Result(sh)
+                st = [BRepCheck_Status(x).name.replace("BRepCheck_", "") for x in res.Status()] if res is not None else []
+                d = {"shape": kind_name, "prov": [label(sh)] if label(sh) else [], "status": st}
+                if kind_name == "face":
+                    d["node"] = f"f{gid[i - 1] + 1}"
+                    d["prov"] = list(recs[i - 1]["prov"])          # includes faces split by the reader
+                defects.append(d)
+
+    for sp in splits:                                   # canonical faces the pieces ended up in
+        sp["nodes"] = sorted({f"f{gid[k] + 1}" for k in sp.pop("_recs")}, key=lambda x: int(x[1:]))
+    pipeline = pipeline_log(path, parsed, how, analyzer.IsValid(), defects, splits, recs, erecs, faces, edges,
+                            dropped, centre, L, kind, {"directions": len(dreps), "axes": len(areps),
+                                                       "planes": len(preps), "centres": len(creps)},
+                            len(vertices), len(bodies))
     return {
         "meta": {"source": str(path), "scale_L": L, "epsilon_mm": EPS, "kind": kind, "reader": how,
-                 "valid": BRepCheck_Analyzer(shape).IsValid(),     # healing level 0
-                 "volume": vp.Mass(), "faces_before_merge": len(recs), "edges_before_merge": len(erecs)},
+                 "valid": analyzer.IsValid(),                       # healing level 0
+                 "volume": vp.Mass(), "faces_before_merge": len(recs), "edges_before_merge": len(erecs),
+                 "pipeline": pipeline},
         "faces": faces, "edges": edges, "vertices": vertices, "bodies": bodies,
         "directions": dreps, "axes": [(d, p) for d, p in areps], "planes": preps, "centres": creps,
         "dir_links": [(o, c) for (o, _), c in zip(dir_items, dcl)],
@@ -602,6 +734,53 @@ def extract(path):
         "centre_links": [(o, c) for (o, _), c in zip(centre_items, ccl)],
         "mesh": tessellate(shape, fmap, gid, edges, L),
     }
+
+
+def pipeline_log(path, parsed, how, valid, defects, splits, recs, erecs, faces, edges, dropped,
+                 centre, L, kind, refs, n_vertices, n_bodies):
+    """What each stage did, for inspection: one record per stage; changes name
+    the canonical elements (f3, e12) and the STEP ids involved."""
+    clean = lambda ids: [i for i in ids if i]
+    summary = stepfile.summary(parsed)
+    file_step = {"step": "file", "title": "STEP file as declared", **{k: summary[k] for k in (
+        "schema", "description", "originating_system", "entities", "length_unit", "uncertainty",
+        "products", "styled_items", "colours", "layers", "pmi")},
+        "top_types": dict(list(summary["types"].items())[:12])}
+    read = {"step": "read", "title": "Reading (OpenCascade)", "reader": how,
+            "faces": len(recs), "edges": len(erecs) + sum(len(dropped[k]) for k in ("degenerated", "seam")),
+            "step_faces": sum(1 for t in parsed["types"].values() if t == "ADVANCED_FACE"),
+            "valid": valid, "defects": defects, "reader_splits": splits,
+            "healing": "Level 0 only: defects are recorded, not repaired. OpenCascade's built-in reader "
+                       "repair runs with its defaults; its effects are reconstructed where visible "
+                       "(faces split from one STEP face) but not logged by the reader itself. Healing "
+                       "levels 1-3 (spec 4.2) are not yet implemented."}
+    units = {"step": "units", "title": "Units", "file_unit": summary["length_unit"], "to": "mm, radians",
+             "note": "OpenCascade converts lengths to mm while reading"}
+    rec_faces = [{"node": f"f{k + 1}", "from": recs[i]["_recognised_from"], "to": f["surface"],
+                  "prov": recs[i]["prov"]}
+                 for k, f in enumerate(faces) for i in f["_members"] if "_recognised_from" in recs[i]]
+    rec_edges = [{"node": f"e{k + 1}", "from": e["_recognised_from"], "to": e["curve"], "prov": e["prov"]}
+                 for k, e in enumerate(edges) if e.get("_recognised_from")]
+    recognise = {"step": "recognise", "title": "Analytic recognition (S2.2)", "eps_mm": EPS,
+                 "faces": rec_faces, "edges": rec_edges}
+    merge = {"step": "merge", "title": "Merging and cleanup (S2.3)",
+             "faces": [{"node": f"f{k + 1}", "from": f["prov"], "count": len(f["_members"]), "surface": f["surface"]}
+                       for k, f in enumerate(faces) if len(f["_members"]) > 1],
+             "edges": [{"node": f"e{k + 1}", "from": e["prov"], "count": e["_merged"], "curve": e["curve"]}
+                       for k, e in enumerate(edges) if e["_merged"] > 1],
+             "dropped": {k: clean(v) for k, v in dropped.items()},
+             "dropped_counts": {k: len(v) for k, v in dropped.items()},
+             "faces_before": len(recs), "faces_after": len(faces),
+             "edges_before": len(erecs), "edges_after": len(edges)}
+    normalise = {"step": "normalise", "title": "Pose and scale (S3)", "centroid_mm": list(centre),
+                 "scale_L_mm": L, "kind": kind,
+                 "note": "positions relative to the centroid; pattern sizes relative to L; "
+                         "orientation not yet canonical"}
+    reference = {"step": "reference", "title": "Canonical graph (S4, S5)", "bodies": n_bodies,
+                 "faces": len(faces), "edges": len(edges), "vertices": n_vertices, **refs,
+                 "note": "faces and edges (L1) share direction, axis, plane and centre nodes (L2) "
+                         "within eps; ids follow a deterministic sort"}
+    return [file_step, read, units, recognise, merge, normalise, reference]
 
 
 # --------------------------------------------------------------------------
@@ -715,14 +894,17 @@ def write_outputs(rep, stem):
                     "major_radius", "minor_radius", "normal", "offset"):
             if key in f:
                 attr(fid, key, f[key])
-        lines.append(f"prov({fid}, {f['prov']}).")
-        nodes[ids[fid]]["attrs"]["prov"] = f["prov"]
+        lines.append(f"prov({fid}, {list(f['prov'])}).")        # STEP entity ids
+        nodes[ids[fid]]["attrs"]["prov"] = list(f["prov"])
     for k, e in enumerate(rep["edges"], 1):
         eid = f"e{k}"
         node(eid, "edge", f"edge:{e['curve']}:{e['convexity']}")
         for key in ("curve", "length", "convexity", "dihedral", "radius"):
             if key in e:
                 attr(eid, key, e[key])
+        if e.get("prov"):
+            lines.append(f"prov({eid}, {list(e['prov'])}).")
+            nodes[ids[eid]]["attrs"]["prov"] = list(e["prov"])
         for f in e["faces"]:
             link("bounds", eid, f"f{f + 1}")
         for v in e["vertices"]:

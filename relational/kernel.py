@@ -43,6 +43,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 PATTERNS = ROOT / "relational" / "patterns.pl"
 LOG_WIDTHS = (1.0, 0.3, 0.05)       # bins of ln(x), coarse to fine
+# Trailing context arguments some patterns carry for instance-level matching
+# (deeplog match): surface(T, S, Frac, Convex, Concave, Smooth, Curved). The
+# feature kernels (rel*, soft) drop them: as features they would multiply each
+# face's feature count by 16 and change those methods' results.
+CONTEXT_ARGS = {"surface": 4}
 WEIGHTS = ROOT / "relational" / "pattern_weights.csv"
 
 
@@ -90,7 +95,13 @@ def options(a):
     return ["*"] + [f"~{w}:{math.floor(math.log(x) / w)}" for w in LOG_WIDTHS]
 
 
+def without_context(instance):
+    k = CONTEXT_ARGS.get(instance[0], 0)
+    return instance[:-k] if k else instance
+
+
 def features(instance):
+    instance = without_context(instance)
     name, args = instance[0], instance[1:]
     for combo in product(*(options(a) for a in args)):
         yield name + "(" + ",".join(combo) + ")"

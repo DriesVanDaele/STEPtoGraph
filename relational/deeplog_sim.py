@@ -39,11 +39,71 @@ match     a one-to-one alignment: per type, every instance of A is matched
 
 Instances: the structural patterns (STRUCT) by default; --patterns all adds
 surface and adjacency.
+
+Orbits (--orbits, stored in the model): identical instances of a part (same
+type, numeric values equal to 0.1%), typically the copies a circular or linear
+pattern makes, are matched as one instance with their multiplicity as an
+extra numeric argument (log(1 + n), learned tolerance like any other), and
+extensive values summed over the copies (surface: the area share of all
+copies). A gear with 40 teeth then differs from one with 20 in counts and
+tooth shape, about as much as one design edit, instead of by 20 teeth worth of
+unmatched faces and edges. An orbit without a counterpart costs one eps,
+whatever its size. Explanations are expanded back to instances: the copies of
+two matched orbits pair up in order (they are interchangeable), and every pair
+carries the orbit pair's number. With --count-step the multiplicity also
+enters as 10 n: any difference in count then costs about the same (lambda of
+that argument), as one design edit does, 20 vs 21 as much as 20 vs 40.
+
+Soft sides (--soft-sides): a face's side and an edge's convexity are signs of
+curvature (convex +1, flat or smooth 0, concave -1). Instead of symbols that
+split types (surface(sphere, convex) never meets surface(sphere, concave)),
+they become numeric arguments with a learned tolerance, appended after the
+pattern's own: a bump and a dimple are the same kind of thing with a flipped
+sign, and lambda says what the flip costs. Kinds like sphere-convex in
+adjacency or pattern arguments are split the same way. A face's edge counts
+are then taken relative to its own side (a concave face's convex edges count
+as concave), so a flip is charged once, by the sign, not again by the counts.
+
+Size as a cost (--size-cost): measurements (the patterns' real-valued
+arguments: area share, radii, gaps, angles) no longer decide which instances
+pair, structure does (type, counts, signs, multiplicities). Per type,
+    log Z_t = log sum over matchings of the structure weights
+              + sum_ij P(i ~ j) log size(i, j),
+P the pairing marginals under the structure weights: a feature that grew
+pairs with its counterpart and pays for the change, as an edit substitutes
+rather than deletes and inserts. The size factor is floored at eps
+(eps + (1 - eps) size): changing a feature's measurements never costs more
+than removing the feature.
+
+Joint matching (--joint, needs --orbits): an edge pair also needs its faces
+to pair. Edges are refined by the faces they join (an adjacency orbit holds
+the edges between the same two face orbits, one Weisfeiler-Lehman step), and
+an edge pair's structure weight is multiplied by eps + (1 - eps) c, c the
+probability that its two face orbits pair with the other's two, from the
+face (surface) matching of the same two parts (taken as given, like the size
+marginals: exact values, constant in the gradient). Score and explanation use
+the same terms; the explanation shows the most likely joint pairing.
+
+Correspondence in explanations (joint): faces and edges pair under one
+objective, the score's own pair terms: choose a one-to-one face pairing that
+maximises
+    sum over paired faces of gain(f, f')
+  + sum over edges whose two faces are paired with the two faces of an edge
+    of the other part of gain(e, e'),
+gain = log(structure / eps^2) + log(eps + (1 - eps) size), the contribution a
+pair makes to log Z. Edges pair only along with their faces, so the face and
+edge correspondences agree. This is a quadratic assignment; it is solved by
+iterating: the per-face optimum first, then repeatedly the assignment in which
+each face pair also earns the edges it would preserve, given the current
+pairing of the neighbours, keeping the best objective. Exact ties (identical
+copies) are broken by position (centroids relative to the part's centre, over
+L). Other pattern types pair their copies by position.
 """
 
 import argparse
 import json
 import math
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -58,6 +118,11 @@ STRUCT = ["hole", "boss", "hole_end", "fillet", "bevel", "coaxial", "family",
           "circular_pattern", "linear_pattern", "plane_gap", "shells", "body"]
 EPS = 1e-3                    # explains: probability that a non-unifying derivation succeeds
 EXACT = (8, 12)               # match: exact while smaller group <= 8 and larger <= 12
+EXTENSIVE = {"surface": [0]}  # orbits: numeric arguments (positions) summed over the copies
+ORBIT_DIGITS = 3              # orbits: copies agree on ln(value) to this many decimals
+SIGN = {"convex": 1.0, "smooth": 0.0, "none": 0.0, "concave": -1.0}   # soft sides
+KIND = re.compile(r"([a-z_]+)-(convex|concave|none)")
+PARTS_OPTIONS = ("orbits", "count_step", "soft_sides", "size_cost", "joint")
 REPO = Path(__file__).resolve().parent.parent
 
 
@@ -76,43 +141,135 @@ def numeric(a):
 
 class Parts:
     """Pattern instances of a list of parts as padded tensors.
-    tok[p, r] = (type id, pattern id, number of values, values...)."""
+    tok[p, r] = (type id, pattern id, number of values, values...).
+    members[p][r]: the positions in derive()'s list that row r stands for (one,
+    or an orbit's copies)."""
 
-    def __init__(self, fact_files, patterns=STRUCT, vocab=None):
-        derived = derive([str(f) for f in fact_files])
+    def __init__(self, fact_files, patterns=STRUCT, vocab=None, orbits=False, count_step=False, soft_sides=False,
+                 size_cost=False, joint=False):
+        derived = derive([str(f) for f in fact_files], support=True)
         rows = []
-        self.index = []                        # per part: row -> position in derive()'s list
+        self.members = []
+        self.size_cost = size_cost
+        self.joint = joint
+        self.links = []                        # per part: {adjacency row: (surface row, surface row)}
+        assert orbits or not joint, "--joint needs --orbits"
+        self.support = [[sup for _, sup in derived[str(f)]] for f in fact_files]
+        self.fact_files = [str(f) for f in fact_files]
         for f in fact_files:
             inst, pos = [], []
-            for q, d in enumerate(derived[str(f)]):
+            for q, (d, _) in enumerate(derived[str(f)]):
                 name, args = d[0], d[1:]
                 if patterns is not None and name not in patterns:
                     continue
                 vals = [round(v, 6) for v in (numeric(a) for a in args) if v is not None]
-                sym = tuple(a for a in args if kind_of(a) == "sym")
-                inst.append((name, sym, vals))
-                pos.append(q)
+                meas = [kind_of(a) == "real" for a in args if numeric(a) is not None]
+                sym, signs = [], []
+                for a in (a for a in args if kind_of(a) == "sym"):
+                    k = KIND.fullmatch(a) if soft_sides else None
+                    if soft_sides and a in SIGN:
+                        signs.append(SIGN[a])
+                    elif k:
+                        sym.append(k[1])
+                        signs.append(SIGN[k[2]])
+                    else:
+                        sym.append(a)
+                if soft_sides and name == "surface" and signs and signs[0] < 0:
+                    vals[1], vals[2] = vals[2], vals[1]          # edge counts relative to the face's side
+                inst.append((name, tuple(sym), vals + signs, meas + [False] * len(signs)))
+                pos.append([q])
+            sup = self.support[len(rows)]
+            extra = self.edge_faces(inst, pos, sup) if joint else None
+            if orbits:
+                inst, pos = self.orbits(inst, pos, count_step, extra)
+            if joint:
+                self.links.append(self.link_rows(inst, pos, sup, extra))
             rows.append(inst)
-            self.index.append(pos)
-        self.patterns = sorted({n for r in rows for n, _, _ in r} | set(vocab or []))
+            self.members.append(pos)
+        self.patterns = sorted({n for r in rows for n, _, _, _ in r} | set(vocab or []))
         pid = {p: k for k, p in enumerate(self.patterns)}
         types = {}
-        self.arity = max([len(v) for r in rows for _, _, v in r] + [1])
+        self.arity = max([len(v) for r in rows for _, _, v, _ in r] + [1])
         self.n = len(rows)
         self.maxn = max([len(r) for r in rows] + [1])
         self.tok = torch.zeros(self.n, self.maxn, 3 + self.arity)
+        self.meas = torch.zeros(self.n, self.maxn, self.arity, dtype=torch.bool)   # measurement arguments
         self.count = torch.zeros(self.n, dtype=torch.long)
         self.groups = []                       # per part: {type id: LongTensor of rows}
         for p, r in enumerate(rows):
             g = defaultdict(list)
-            for k, (name, sym, vals) in enumerate(r):
+            for k, (name, sym, vals, meas) in enumerate(r):
                 t = types.setdefault((name, sym), len(types))
                 self.tok[p, k, :3 + len(vals)] = torch.tensor([t, pid[name], len(vals)] + vals)
+                self.meas[p, k, :len(meas)] = torch.tensor(meas, dtype=torch.bool)
                 g[t].append(k)
             self.count[p] = len(r)
             self.groups.append({t: torch.tensor(v) for t, v in g.items()})
         self.types = types
         self.type_key = {t: k for k, t in types.items()}
+
+    @staticmethod
+    def face_key(sym, vals):
+        return (sym, tuple(round(v, ORBIT_DIGITS) for v in vals))
+
+    @staticmethod
+    def edge_faces(inst, pos, sup):
+        """joint: {derive pos of an adjacency instance: its two faces' orbit keys, sorted}."""
+        fkey = {sup[q][0]: Parts.face_key(sym, vals) for (name, sym, vals, _), (q,) in zip(inst, pos) if name == "surface"}
+        out = {}
+        for (name, *_), (q,) in zip(inst, pos):
+            fs = [n for n in sup[q] if n.startswith("f")]
+            if name == "adjacency" and len(fs) == 2 and all(f in fkey for f in fs):
+                out[q] = tuple(sorted((fkey[fs[0]], fkey[fs[1]])))
+        return out
+
+    @staticmethod
+    def link_rows(inst, pos, sup, extra):
+        """joint: {adjacency row: (surface row, surface row)} after orbits."""
+        face_row = {sup[q][0]: r for r, ((name, *_), qs) in enumerate(zip(inst, pos)) if name == "surface" for q in qs}
+        out = {}
+        for r, ((name, *_), qs) in enumerate(zip(inst, pos)):
+            if name == "adjacency" and qs[0] in extra:
+                fs = [n for n in sup[qs[0]] if n.startswith("f")]
+                out[r] = (face_row[fs[0]], face_row[fs[1]])
+        return out
+
+    @staticmethod
+    def orbits(inst, pos, count_step=False, extra=None):
+        """Identical instances -> one, with log(1 + n) (and 10 n) appended to its values;
+        with extra ({derive pos: key}) instances also agree on their extra key."""
+        groups = {}
+        for (name, sym, vals, meas), q in zip(inst, pos):
+            key = (name, sym, tuple(round(v, ORBIT_DIGITS) for v in vals), (extra or {}).get(q[0]))
+            groups.setdefault(key, ([], [], meas))
+            groups[key][0].append(vals)
+            groups[key][1].extend(q)
+        out, members = [], []
+        for (name, sym, _, _), (vs, qs, meas) in groups.items():
+            vals = list(vs[0])
+            for k in EXTENSIVE.get(name, []):
+                if k < len(vals):
+                    vals[k] = round(math.log(sum(math.exp(v[k]) for v in vs)), 6)
+            counts = [round(math.log1p(len(vs)), 6)] + ([10.0 * len(vs)] if count_step else [])
+            out.append((name, sym, vals + counts, meas + [False] * len(counts)))
+            members.append(qs)
+        return out, members
+
+    def positions(self, p):
+        """Instance position of part p (derive() position -> 3-vector or None): the
+        mean centroid of its supporting faces, relative to the part's centre, over L."""
+        cen, L = {}, 1.0
+        for line in Path(self.fact_files[p]).read_text().splitlines():
+            m = re.match(r"attr\((\w+), centroid, v\(([^,]+),([^,]+),([^)]+)\)\)\.", line)
+            if m:
+                cen[m[1]] = np.array([float(m[2]), float(m[3]), float(m[4])])
+            elif line.startswith("meta(scale_L,"):
+                L = float(line[len("meta(scale_L,"):].rstrip(").")) or 1.0
+        out = []
+        for sup in self.support[p]:
+            xs = [cen[n] for n in sup if n in cen]
+            out.append(np.mean(xs, 0) / L if xs else None)
+        return out
 
 
 # --------------------------------------------------------------------------
@@ -128,15 +285,19 @@ class Unify(torch.nn.Module):
         self.log_eps = torch.nn.Parameter(torch.tensor(math.log(eps)))
         self.log_tau = torch.nn.Parameter(torch.tensor(math.log(0.5)))
 
-    def forward(self, x, j):
-        """unify for rows x, j (..., 3 + arity) -> (...); 0 across types."""
-        same = (x[..., 0] == j[..., 0]).double()
+    def factors(self, x, j):
+        """Per-argument unify factors for rows x, j of one type: (..., arity), 1 past the values."""
         p = x[..., 1].long()
         a = self.lam.shape[1]
         lam, sig = torch.sigmoid(self.lam[p]), torch.exp(self.sig[p])
         f = lam + (1 - lam) * torch.exp(-(x[..., 3:3 + a] - j[..., 3:3 + a]) ** 2 / (2 * sig ** 2))
         k = torch.arange(a) < x[..., 2:3]
-        return same * torch.where(k, f, torch.ones_like(f)).prod(-1)
+        return torch.where(k, f, torch.ones_like(f))
+
+    def forward(self, x, j):
+        """unify for rows x, j (..., 3 + arity) -> (...); 0 across types."""
+        same = (x[..., 0] == j[..., 0]).double()
+        return same * self.factors(x, j).prod(-1)
 
     def describe(self):
         out = {}
@@ -282,11 +443,80 @@ def explains_sim(model, parts, idx):
     return (L + L.T) / 2
 
 
+def structure_size(model, parts, xa, xb, meas):
+    """Unify of all pairs of rows xa (..., n, F), xb (..., m, F) of one type, split
+    into (structure, size) when parts.size_cost (size None otherwise)."""
+    f = model.factors(xa[..., :, None, :], xb[..., None, :, :])            # (..., n, m, arity)
+    if not parts.size_cost:
+        return f.prod(-1), None
+    mk = meas[..., :, None, :]
+    return torch.where(mk, torch.ones_like(f), f).prod(-1), torch.where(mk, f, torch.ones_like(f)).prod(-1)
+
+
+def logz_matchings(lv, n, m):
+    """log sum over partial one-to-one matchings, pair weights exp(lv) (B, n, m),
+    an unmatched row weighing 1 (exact while small, else distinctness dropped)."""
+    v = torch.exp(lv)
+    if n <= EXACT[0] and m <= EXACT[1]:
+        denom = 1 + v.sum(2, keepdim=True)                                  # per-row normaliser
+        w = torch.cat([v, torch.ones(len(lv), n, 1)], 2) / denom
+        return torch.log(denom).sum((1, 2)) + torch.log(match_circuit(n, m)(w.reshape(len(lv), -1)).reshape(-1))
+    return torch.log1p(v.sum(2)).sum(1)
+
+
+def oriented(fm, flip):
+    return {(y, x): v for (x, y), v in fm.items()} if flip else fm
+
+
+def type_logz(lv, size, n, m, log_eps, create_graph, want_marg=False):
+    """log Z_t for a batch (B, n, m) of log structure weights lv (= log unify / eps^2),
+    plus, with size, sum_ij P(i ~ j) log size(i, j). Returns (log Z, marginals).
+    The marginals are exact but enter the gradient as constants (the compiled
+    circuit has no second derivative), as in EM: training moves the size
+    tolerances given the pairing, and the structure weights through log Z."""
+    with torch.enable_grad():
+        lz = (n + m) * log_eps + logz_matchings(lv, n, m)
+        marg = None
+        if size is not None or not create_graph or want_marg:
+            marg, = torch.autograd.grad(lz.sum(), lv, retain_graph=create_graph)
+            marg = marg.detach()
+    if size is not None:                        # a change never costs more than a removal (eps)
+        eps = torch.exp(log_eps)
+        lz = lz + (marg * torch.log(eps + (1 - eps) * size)).sum((1, 2))
+    return lz, marg
+
+
+def consistency(parts, a, b, ra, rb, fm):
+    """joint: c (len(ra), len(rb)) for adjacency rows ra of part a and rb of part b: the
+    probability that their two face orbits pair with each other's, from the face
+    marginals fm {(face row of a, face row of b): P}."""
+    c = np.zeros((len(ra), len(rb)))
+    la, lb = parts.links[a], parts.links[b]
+    for i, r in enumerate(ra):
+        if r not in la:
+            continue
+        x, y = la[r]
+        for j, r2 in enumerate(rb):
+            if r2 in lb:
+                x2, y2 = lb[r2]
+                c[i, j] = max(fm.get((x, x2), 0.0) * fm.get((y, y2), 0.0), fm.get((x, y2), 0.0) * fm.get((y, x2), 0.0))
+    return torch.tensor(c)
+
+
+def edge_factor(parts, t, pa, ra, pb, rb, fm, log_eps):
+    """log(eps + (1 - eps) c) for an adjacency type under --joint, else 0. fm is oriented (pa, pb)."""
+    if not parts.joint or parts.type_key[t][0] != "adjacency":
+        return 0.0
+    eps = torch.exp(log_eps)
+    return torch.log(eps + (1 - eps) * consistency(parts, pa, pb, [int(x) for x in ra], [int(x) for x in rb], fm))
+
+
 def match_logz(model, parts, pairs):
     """S(A, B) = sum_t log Z_t(A, B) for a list of (a, b) part indices."""
+    grad = torch.is_grad_enabled()
     log_eps = model.log_eps
     out = [torch.zeros(()) for _ in pairs]
-    jobs = defaultdict(list)                    # (n, m) -> [(pair k, rows of small side, part, rows, part)]
+    jobs = defaultdict(list)                    # (phase, n, m) -> [(pair k, rows of small side, part, rows, part, type)]
     for k, (a, b) in enumerate(pairs):
         ga, gb = parts.groups[a], parts.groups[b]
         lone = 0
@@ -297,21 +527,33 @@ def match_logz(model, parts, pairs):
             ra, rb, pa, pb = ga[t], gb[t], a, b
             if len(ra) > len(rb):
                 ra, rb, pa, pb = rb, ra, b, a
-            jobs[(len(ra), len(rb))].append((k, pa, ra, pb, rb))
+            phase = 0 if parts.joint and parts.type_key[t][0] == "surface" else 1
+            jobs[(phase, len(ra), len(rb))].append((k, pa, ra, pb, rb, t))
         out[k] = out[k] + lone * log_eps
-    for (n, m), js in jobs.items():
+    fms = [{} for _ in pairs]                   # joint: face marginals per pair, oriented (a, b)
+    for (phase, n, m), js in sorted(jobs.items(), key=lambda x: x[0][0]):
         ks = torch.tensor([j[0] for j in js])
         xa = torch.stack([parts.tok[j[1], j[2]] for j in js])               # (B, n, F)
         xb = torch.stack([parts.tok[j[3], j[4]] for j in js])               # (B, m, F)
-        v = model(xa[:, :, None], xb[:, None, :]) * torch.exp(-2 * log_eps)  # (B, n, m) = u / eps^2
-        const = (n + m) * log_eps
-        if n <= EXACT[0] and m <= EXACT[1]:
-            denom = 1 + v.sum(2, keepdim=True)                              # per-row normaliser
-            w = torch.cat([v, torch.ones(len(js), n, 1)], 2) / denom
-            e = match_circuit(n, m)(w.reshape(len(js), -1)).reshape(-1)
-            lz = const + torch.log(denom).sum((1, 2)) + torch.log(e)
-        else:
-            lz = const + torch.log1p(v.sum(2)).sum(1)                       # distinctness dropped
+        ma = torch.stack([parts.meas[j[1], j[2]] for j in js])              # (B, n, arity)
+        with torch.enable_grad():
+            st, size = structure_size(model, parts, xa, xb, ma)
+            lv = torch.log(st.clamp(min=1e-300)) - 2 * log_eps              # log(u / eps^2)
+            if parts.joint and phase == 1:
+                lv = lv + torch.stack([edge_factor(parts, j[5], j[1], j[2], j[3], j[4], oriented(fms[j[0]], j[1] != pairs[j[0]][0]),
+                                                   log_eps) if parts.type_key[j[5]][0] == "adjacency" else torch.zeros(n, m)
+                                       for j in js])
+            if not lv.requires_grad:
+                lv = lv.detach().requires_grad_()
+            lz, marg = type_logz(lv, size, n, m, log_eps, create_graph=grad, want_marg=phase == 0)
+            if phase == 0:
+                for i, j in enumerate(js):
+                    flip = j[1] != pairs[j[0]][0]
+                    for x, ra_ in enumerate(j[2].tolist()):
+                        for y, rb_ in enumerate(j[4].tolist()):
+                            fms[j[0]][(rb_, ra_) if flip else (ra_, rb_)] = float(marg[i, x, y])
+        if not grad:
+            lz = lz.detach()
         for i, k in enumerate(ks.tolist()):
             out[k] = out[k] + lz[i]
     return torch.stack(out)
@@ -331,66 +573,217 @@ def match_sim(model, parts, idx):
     return (S - (d[:, None] + d[None, :]) / 2) / mean
 
 
-def group_logz(model, parts, a, b, t, grad=False):
-    """log Z_t(A, B) for one type; with grad also, per instance of A and of B,
-    the probability that it is matched (from the marginals P(i matched to j) =
-    d log Z / d log v_ij) and the best matching (row, row, marginal, unify)."""
+def face_marginals(model, parts, a, b):
+    """joint: {(face row of a, face row of b): P(pair)} over the surface types."""
+    fm = {}
+    for t in set(parts.groups[a]) & set(parts.groups[b]):
+        if parts.type_key[t][0] == "surface":
+            tab = group_logz(model, parts, a, b, t, grad=True)[3]
+            for i, r in enumerate(tab[0]):
+                for j, r2 in enumerate(tab[1]):
+                    fm[(r, r2)] = float(tab[3][i, j])
+    return fm
+
+
+def group_logz(model, parts, a, b, t, grad=False, fm=None):
+    """log Z_t(A, B) for one type (no gradient to the model); with grad also, per
+    instance of A and of B, the probability that it is matched (from the marginals
+    P(i ~ j) = d log Z / d log v_ij) and the best matching (row, row, marginal, unify),
+    chosen on the structure weights."""
     ga, gb = parts.groups[a], parts.groups[b]
-    log_eps = model.log_eps.detach() if grad else model.log_eps
+    log_eps = model.log_eps.detach()
     if t not in ga or t not in gb:
         lone = [(int(r), 0.0) for r in ga.get(t, [])], [(int(r), 0.0) for r in gb.get(t, [])]
-        return (len(ga.get(t, [])) + len(gb.get(t, []))) * log_eps, lone, []
+        return (len(ga.get(t, [])) + len(gb.get(t, []))) * log_eps, lone, [], None
     ra, rb, flip = ga[t], gb[t], False
     if len(ra) > len(rb):
         ra, rb, flip = rb, ra, True
     pa, pb = (b, a) if flip else (a, b)
     n, m = len(ra), len(rb)
-    with torch.set_grad_enabled(True):
-        v0 = model(parts.tok[pa, ra][:, None], parts.tok[pb, rb][None, :]) * torch.exp(-2 * log_eps)
-        lv = torch.log(v0.detach().clamp(min=1e-300)).requires_grad_(grad) if grad else None
-        v = torch.exp(lv) if grad else v0
-        const = (n + m) * log_eps
-        if n <= EXACT[0] and m <= EXACT[1]:
-            denom = 1 + v.sum(1, keepdim=True)
-            w = torch.cat([v, torch.ones(n, 1)], 1) / denom
-            lz = const + torch.log(denom).sum() + torch.log(match_circuit(n, m)(w.reshape(1, -1)).reshape(()))
-        else:
-            lz = const + torch.log1p(v.sum(1)).sum()
-        if not grad:
-            return lz, None, []
-        marg, = torch.autograd.grad(lz, lv)
+    with torch.no_grad():
+        st, size = structure_size(model, parts, parts.tok[pa, ra][None], parts.tok[pb, rb][None], parts.meas[pa, ra][None])
+    lv = torch.log(st.clamp(min=1e-300)) - 2 * log_eps
+    if parts.joint and fm is not None:
+        lv = lv + edge_factor(parts, t, pa, ra, pb, rb, oriented(fm, flip), log_eps)
+    lv = lv.detach().requires_grad_()
+    lz, marg = type_logz(lv, size, n, m, log_eps, create_graph=False)
+    lz, marg = lz[0].detach(), marg[0]
+    if not grad:
+        return lz, None, [], None
     from scipy.optimize import linear_sum_assignment
-    gain = torch.log(v0.detach().clamp(min=1e-300)).numpy()
+    gain = lv[0].detach().numpy()
     rows, cols = linear_sum_assignment(np.maximum(gain, 0.0), maximize=True)
     best = [(int(i), int(j)) for i, j in zip(rows, cols) if gain[i, j] > 0]
+    u = (st[0] * (size[0] if size is not None else 1.0))
     if flip:
-        marg = marg.T
+        marg, u = marg.T, u.T
         best = [(j, i) for i, j in best]
         ra, rb = rb, ra
-    u = (v0.detach() * torch.exp(2 * log_eps)).numpy()                      # unify(i, j)
-    best = [(int(ra[i]), int(rb[j]), float(marg[i, j]), float(u[i, j] if not flip else u[j, i])) for i, j in best]
+    gain = gain.T if flip else gain
+    if size is not None:                                                     # + the pair's size cost
+        eps = math.exp(log_eps.item())
+        sz = size[0].T if flip else size[0]
+        gain = gain + np.log(eps + (1 - eps) * sz.numpy())
+    table = (ra.tolist(), rb.tolist(), gain, marg.numpy(), u.numpy())         # rows of A x rows of B
+    best = [(int(ra[i]), int(rb[j]), float(marg[i, j]), float(u[i, j])) for i, j in best]
     matched = ([(int(r), float(x)) for r, x in zip(ra, marg.sum(1))],      # P(instance is matched)
                [(int(r), float(x)) for r, x in zip(rb, marg.sum(0))])
-    return lz.detach(), matched, best
+    return lz, matched, best, table
 
 
 def explain_pair(model, parts, a, b, self_terms):
-    """Exact split of match_sim(A, B) over types, with each type's best matching
-    (rows given as positions in derive()'s instance lists)."""
+    """Exact split of match_sim(A, B) over types, with each type's best matching,
+    expanded to instances (positions in derive()'s instance lists): matches are
+    [i, j, marginal, unify, orbit pair], pa / pb [i, P(matched)]."""
     mean = max(1.0, (parts.count[a] + parts.count[b]).item() / 2)
+    ma, mb = parts.members[a], parts.members[b]
+    xa, xb = parts.positions(a), parts.positions(b)
+    types = sorted(set(parts.groups[a]) | set(parts.groups[b]))
+    fm = face_marginals(model, parts, a, b) if parts.joint else None
+    res = {t: group_logz(model, parts, a, b, t, grad=True, fm=fm) for t in types}
+    joint = joint_correspondence(parts, a, b, {t: r[3] for t, r in res.items() if r[3] is not None}, xa, xb)
     out = []
-    for t in sorted(set(parts.groups[a]) | set(parts.groups[b])):
-        lz, matched, best = group_logz(model, parts, a, b, t, grad=True)
+    for t in types:
+        lz, matched, best, _ = res[t]
         c = (lz - (self_terms[a].get(t, 0.0) + self_terms[b].get(t, 0.0)) / 2) / mean
         name, sym = parts.type_key[t]
-        na, nb = len(parts.groups[a].get(t, [])), len(parts.groups[b].get(t, []))
-        out.append({"pattern": name, "sym": list(sym), "a": na, "b": nb, "contrib": float(c),
-                    "exact": min(na, nb) <= EXACT[0] and max(na, nb) <= EXACT[1],
-                    "matches": [[parts.index[a][i], parts.index[b][j], round(pr, 4), round(u, 4)] for i, j, pr, u in best],
-                    "pa": [[parts.index[a][i], round(x, 4)] for i, x in matched[0]],
-                    "pb": [[parts.index[b][j], round(x, 4)] for j, x in matched[1]]})
+        ra, rb = parts.groups[a].get(t, []), parts.groups[b].get(t, [])
+        matches, paired = [], (set(), set())      # copies that got a partner
+        if name in JOINT:
+            for x, y, pr, u in joint.get(t, []):
+                matches.append([x, y, round(pr, 4), round(u, 4), 0])
+            best_rows = ({int(r) for r in ra}, {int(r) for r in rb})
+        else:
+            for o, (i, j, pr, u) in enumerate(best):
+                matches += [[x, y, round(pr, 4), round(u, 4), o] for x, y in copy_pairs(ma[i], mb[j], xa, xb)]
+            best_rows = ({i for i, *_ in best}, {j for _, j, *_ in best})
+        for x, y, *_ in matches:
+            paired[0].add(x)
+            paired[1].add(y)
+
+        def side(mem, mt, pd, rows):
+            return [[q, round(x, 4) if r not in rows or q in pd else 0.0] for r, x in mt for q in mem[r]]
+        out.append({"pattern": name, "sym": list(sym), "a": sum(len(ma[int(r)]) for r in ra),
+                    "b": sum(len(mb[int(r)]) for r in rb), "orbits": [len(ra), len(rb)], "contrib": float(c),
+                    "exact": min(len(ra), len(rb)) <= EXACT[0] and max(len(ra), len(rb)) <= EXACT[1],
+                    "matches": matches, "pa": side(ma, matched[0], paired[0], best_rows[0]),
+                    "pb": side(mb, matched[1], paired[1], best_rows[1])})
     out.sort(key=lambda x: x["contrib"])
     return out
+
+
+JOINT = ("surface", "adjacency")       # pattern types paired jointly: faces and the edges between them
+TIE = 1e-3                             # joint: position tie-break weight (per unit of distance / L)
+
+
+def joint_correspondence(parts, a, b, tables, xa, xb, iters=20):
+    """{type: [(derive pos in A, derive pos in B, marginal, unify)]} for the surface
+    (face) and adjacency (edge) types, from the joint objective (module docstring)."""
+    from scipy.optimize import linear_sum_assignment
+
+    def index(p):
+        faces, edges = {}, []                  # face -> (type, row, pos); [(face, face, type, row, pos)]
+        for t, rows in parts.groups[p].items():
+            name = parts.type_key[t][0]
+            for r in rows.tolist() if name in JOINT else []:
+                for q in parts.members[p][r]:
+                    sup = parts.support[p][q]
+                    fs = [n for n in sup if n.startswith("f")]
+                    if name == "surface" and len(fs) == 1:
+                        faces[fs[0]] = (t, r, q)
+                    elif name == "adjacency" and len(fs) == 2 and fs[0] != fs[1]:
+                        edges.append((fs[0], fs[1], t, r, q))
+        return faces, edges
+
+    def lookup(t, r, r2, k):                   # k: 2 gain, 3 marginal, 4 unify
+        tab = tables.get(t)
+        if tab is None:
+            return None
+        ia, ib = tab[0].index(r) if r in tab[0] else None, tab[1].index(r2) if r2 in tab[1] else None
+        return None if ia is None or ib is None else float(tab[k][ia, ib])
+
+    FA, EA = index(a)
+    FB, EB = index(b)
+    fa, fb = list(FA), list(FB)
+    if not fa or not fb:
+        return {}
+    ia, ib = {f: i for i, f in enumerate(fa)}, {f: i for i, f in enumerate(fb)}
+    U = np.full((len(fa), len(fb)), -1e9)
+    for i, f in enumerate(fa):
+        t, r, q = FA[f]
+        for j, g in enumerate(fb):
+            t2, r2, q2 = FB[g]
+            if t == t2:
+                v = lookup(t, r, r2, 2)
+                if v is not None:
+                    d = np.linalg.norm(xa[q] - xb[q2]) if xa[q] is not None and xb[q2] is not None else 0.0
+                    U[i, j] = v - TIE * d
+    nb_b = defaultdict(list)                   # face of B -> [(other face, type, row, pos)]
+    between_b = defaultdict(list)              # (face, face) of B -> [(type, row, pos)]
+    for f, g, t, r, q in EB:
+        nb_b[f].append((g, t, r, q))
+        nb_b[g].append((f, t, r, q))
+        between_b[(f, g)].append((t, r, q))
+        between_b[(g, f)].append((t, r, q))
+    edge_gain = lambda t, r, t2, r2: (lookup(t, r, r2, 2) if t == t2 else None)
+
+    def assign(S):
+        rows, cols = linear_sum_assignment(np.maximum(S, 0.0), maximize=True)
+        return {fa[i]: fb[j] for i, j in zip(rows, cols) if S[i, j] > 0}
+
+    def edge_pairs(M):
+        """Edges of A whose faces map onto the faces of edges of B, paired one to one per face pair."""
+        out, by_pair = [], defaultdict(list)
+        for f, g, t, r, q in EA:
+            if f in M and g in M and between_b.get((M[f], M[g])):
+                by_pair[(f, g)].append((t, r, q))
+        for (f, g), ea in by_pair.items():
+            eb = between_b[(M[f], M[g])]
+            G = np.array([[edge_gain(t, r, t2, r2) or -1e9 for t2, r2, _ in eb] for t, r, _ in ea])
+            rows, cols = linear_sum_assignment(np.maximum(G, 0.0), maximize=True)
+            out += [(ea[i], eb[j], G[i, j]) for i, j in zip(rows, cols) if G[i, j] > 0]
+        return out
+
+    def objective(M):
+        return sum(U[ia[f], ib[g]] for f, g in M.items()) + sum(gn for _, _, gn in edge_pairs(M))
+
+    M = assign(U)
+    best, best_val = M, objective(M)
+    for _ in range(iters):
+        S = U.copy()
+        for f, g, t, r, q in EA:               # f earns the edges to g's partner's neighbours
+            for x, y in ((f, g), (g, f)):
+                if y in M:
+                    for z, t2, r2, _ in nb_b[M[y]]:
+                        gn = edge_gain(t, r, t2, r2)
+                        if gn and gn > 0:
+                            S[ia[x], ib[z]] += gn
+        M2 = assign(S)
+        if M2 == M:
+            break
+        M = M2
+        val = objective(M)
+        if val > best_val:
+            best, best_val = M, val
+    out = defaultdict(list)
+    for f, g in best.items():
+        (t, r, q), (_, r2, q2) = FA[f], FB[g]
+        out[t].append((q, q2, lookup(t, r, r2, 3), lookup(t, r, r2, 4)))
+    for (t, r, q), (_, r2, q2), _ in edge_pairs(best):
+        out[t].append((q, q2, lookup(t, r, r2, 3), lookup(t, r, r2, 4)))
+    return out
+
+
+def copy_pairs(qa, qb, xa, xb):
+    """The copies qa, qb (derive() positions) of two matched orbits, paired one to
+    one by position (nearest overall); copies without a position pair in order."""
+    if len(qa) == 1 and len(qb) == 1:
+        return [(qa[0], qb[0])]
+    from scipy.optimize import linear_sum_assignment
+    D = np.array([[np.linalg.norm(xa[x] - xb[y]) if xa[x] is not None and xb[y] is not None else 0.0
+                   for y in qb] for x in qa])
+    rows, cols = linear_sum_assignment(D)
+    return [(qa[i], qb[j]) for i, j in zip(rows, cols)]
 
 
 RULES = {"explains": explains_sim, "match": match_sim}
@@ -411,10 +804,15 @@ class Similarity:
 #   Commands
 # --------------------------------------------------------------------------
 
+def parts_options(args, meta):
+    """Parts options: from the command line, else as the model was trained."""
+    return {k: bool(getattr(args, k, False) or meta.get(k)) for k in PARTS_OPTIONS}
+
+
 def similarity(args):
     model, meta = load_model(args.model) if args.model else (None, {})
     pats = None if (args.patterns or meta.get("patterns_set", "struct")) == "all" else STRUCT
-    parts = Parts(args.facts, pats, vocab=model.patterns if model else None)
+    parts = Parts(args.facts, pats, vocab=model.patterns if model else None, **parts_options(args, meta))
     m = fit_model(model, parts)
     with torch.no_grad():
         S = RULES[args.rule](m, parts, range(parts.n)).numpy()
@@ -428,11 +826,14 @@ def explain(args):
     pats = None if (args.patterns or meta.get("patterns_set", "struct")) == "all" else STRUCT
     groups = json.loads(Path(args.groups).read_text())
     flat = [f for g in groups for f in g]
-    parts = Parts(flat, pats, vocab=model.patterns if model else None)
+    parts = Parts(flat, pats, vocab=model.patterns if model else None, **parts_options(args, meta))
     m = fit_model(model, parts)
     out, k = [], 0
     with torch.no_grad():
-        self_terms = [{t: group_logz(m, parts, p, p, t)[0].item() for t in parts.groups[p]} for p in range(parts.n)]
+        self_terms = []
+        for p in range(parts.n):
+            fm = face_marginals(m, parts, p, p) if parts.joint else None
+            self_terms.append({t: group_logz(m, parts, p, p, t, fm=fm)[0].item() for t in parts.groups[p]})
     for g in groups:
         idx = list(range(k, k + len(g)))
         k += len(g)
@@ -442,6 +843,7 @@ def explain(args):
                  for i in range(len(g)) for j in range(i + 1, len(g))}
         out.append({"sim": S.round(6).tolist(), "pairs": pairs})
     info = {"eps": math.exp(m.log_eps.item()), "exact": list(EXACT), "patterns": m.patterns,
+            **parts_options(args, meta),
             "lambda": torch.sigmoid(m.lam).tolist(), "sigma": torch.exp(m.sig).tolist(),
             "model": args.model, "trained": bool(meta.get("trained"))}
     Path(args.out).write_text(json.dumps({"model": info, "groups": out}))
@@ -450,7 +852,8 @@ def explain(args):
 def train(args):
     from relational.soft_kernel import batch_loss, family_data
     parts_meta, files, fam, dist = family_data("train")
-    parts = Parts(files, None if args.patterns == "all" else STRUCT)
+    opts = parts_options(args, {})
+    parts = Parts(files, None if args.patterns == "all" else STRUCT, **opts)
     model = fit_model(None, parts)
     sim = Similarity(model, args.rule)
     init = {k: v.detach().clone() for k, v in model.named_parameters()}
@@ -469,6 +872,7 @@ def train(args):
             print(f"step {step:>4}: family {fl:.3f}  rank {rl:.3f}  eps {math.exp(model.log_eps.item()):.3g}",
                   flush=True)
     model.save(args.out, {"rule": args.rule, "patterns_set": args.patterns, "trained": args.steps > 0,
+                          **opts,
                           "setting": {"steps": args.steps, "rank_weight": args.rank_weight, "l2": args.l2,
                                       "lr": args.lr, "seed": args.seed}})
     print(f"model: {args.out}")
@@ -493,6 +897,11 @@ def main():
                    help="default: the model's, else struct")
     s.add_argument("--out", required=True)
     s.add_argument("facts", nargs="+")
+    s.add_argument("--orbits", action="store_true", help="match identical instances as one orbit")
+    s.add_argument("--count-step", action="store_true", help="orbits: any count difference costs alike")
+    s.add_argument("--soft-sides", action="store_true", help="sides and convexity as numeric signs")
+    s.add_argument("--size-cost", action="store_true", help="measurements cost on pairs, structure decides pairing")
+    s.add_argument("--joint", action="store_true", help="edge pairs need their faces to pair (needs --orbits)")
     s.set_defaults(func=similarity)
     x = sub.add_parser("explain")
     x.add_argument("--rule", default="match", choices=["match"])
@@ -500,6 +909,11 @@ def main():
     x.add_argument("--patterns", default=None, choices=["struct", "all"])
     x.add_argument("--groups", required=True, help="JSON list of lists of fact files")
     x.add_argument("--out", required=True)
+    x.add_argument("--orbits", action="store_true", help="match identical instances as one orbit")
+    x.add_argument("--count-step", action="store_true", help="orbits: any count difference costs alike")
+    x.add_argument("--soft-sides", action="store_true", help="sides and convexity as numeric signs")
+    x.add_argument("--size-cost", action="store_true", help="measurements cost on pairs, structure decides pairing")
+    x.add_argument("--joint", action="store_true", help="edge pairs need their faces to pair (needs --orbits)")
     x.set_defaults(func=explain)
     t = sub.add_parser("train")
     t.add_argument("--rule", default="match", choices=sorted(RULES))
@@ -510,6 +924,11 @@ def main():
     t.add_argument("--lr", type=float, default=0.03)
     t.add_argument("--seed", type=int, default=0)
     t.add_argument("--out", required=True)
+    t.add_argument("--orbits", action="store_true", help="match identical instances as one orbit")
+    t.add_argument("--count-step", action="store_true", help="orbits: any count difference costs alike")
+    t.add_argument("--soft-sides", action="store_true", help="sides and convexity as numeric signs")
+    t.add_argument("--size-cost", action="store_true", help="measurements cost on pairs, structure decides pairing")
+    t.add_argument("--joint", action="store_true", help="edge pairs need their faces to pair (needs --orbits)")
     t.set_defaults(func=train)
     w = sub.add_parser("show")
     w.add_argument("model")

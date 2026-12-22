@@ -54,15 +54,32 @@
   <div class="panel" id="explain-panel">
     <nav class="tabs">
       <button data-tab="match" class="active">Match</button>
+      <button data-tab="pipeline">Pipeline</button>
       <button data-tab="patterns">Relational patterns</button>
+      <button data-tab="logic">Logic</button>
       <button data-tab="labels">Canonical graph</button>
       <button data-tab="design">Design &amp; export</button>
       <button data-tab="matrix">Distance matrix</button>
       <button data-tab="inspect">Inspect</button>
     </nav>
     <div class="tab" id="tab-match"></div>
+    <div class="tab hidden" id="tab-pipeline"></div>
     <div class="tab hidden" id="tab-patterns"></div>
-    <div class="tab hidden" id="tab-labels"></div>
+    <div class="tab hidden" id="tab-logic"></div>
+    <div class="tab hidden" id="tab-labels">
+      <div class="graph-bar">
+        <label>colour <select id="graph-mode"><option value="type">surface type and convexity</option>
+          <option value="match">correspondence (match)</option></select></label>
+        <label><input type="checkbox" id="graph-refs"> shared axes, planes, centres</label>
+        <button id="graph-fit">fit</button>
+      </div>
+      <p class="hint" id="graph-legend"></p>
+      <div class="graph-title" id="graph-0-title"></div><div class="graph" id="graph-0"></div>
+      <div class="graph-title" id="graph-1-title"></div><div class="graph" id="graph-1"></div>
+      <p class="hint">Faces are nodes (size: area), edges are links. Hover to see an element on the model, click to
+        inspect it; drag to pan, scroll to zoom, drag a node to move it.</p>
+      <div id="labels-table"></div>
+    </div>
     <div class="tab hidden" id="tab-design"></div>
     <div class="tab hidden" id="tab-inspect"></div>
     <div class="tab hidden" id="tab-matrix">

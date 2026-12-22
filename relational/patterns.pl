@@ -15,7 +15,14 @@ collected with setof over their defining faces, never by counting proofs.
 The vocabulary is hand written and deliberately small; patterns are
 definitions in the similarity layer, not part of the representation.
 
-    surface(Type, Side, AreaFraction)      every face
+    surface(Type, Side, AreaFraction,      every face, with its local context:
+            Convex, Concave, Smooth,       its edges by convexity, and how many
+            Curved)                        of them border a curved (non-plane)
+                                           face. The context tells apart faces
+                                           whose area share alone is ambiguous
+                                           (a flange's top and bottom); the
+                                           feature kernels drop it (see
+                                           relational.kernel.CONTEXT_ARGS)
     adjacency(KindA, KindB, Convexity)     every edge between two faces
     hole(R) / boss(R)                      concave / convex cylinder without
                                            tangent edges
@@ -29,7 +36,12 @@ definitions in the similarity layer, not part of the representation.
     family(Kind, N, R)                     >= 2 congruent holes or bosses on
                                            parallel axes
     circular_pattern(Kind, N, Ring)        >= 3 congruent faces, centroids on a
-                                           circle, equally spaced
+                                           circle, equally spaced: a whole
+                                           congruence group, else every ring
+                                           within one (members at one height
+                                           along a direction of the part; a
+                                           cube has three rings of 4, a bar
+                                           one)
     linear_pattern(Kind, N, Spacing)       >= 3 congruent faces, centroids on a
                                            line, equally spaced
     plane_gap(Gap)                         consecutive parallel planes
@@ -123,10 +135,15 @@ total_area(Tot) :- aggregate_all(sum(A), (face(F), face_attr(F, area, A)), Tot).
 %   Patterns
 % --------------------------------------------------------------------------
 
-pattern(surface(T, S, Frac), [F]) :-
+pattern(surface(T, S, Frac, Cx, Cc, Sm, Cu), [F]) :-
     total_area(Tot), Tot > 0,
     face(F), face_attr(F, surface, T), side(F, S), face_attr(F, area, A),
-    Frac is round(A / Tot * 1.0e6) / 1.0e6.
+    Frac is round(A / Tot * 1.0e6) / 1.0e6,
+    edge_count(F, convex, Cx), edge_count(F, concave, Cc), edge_count(F, smooth, Sm),
+    aggregate_all(count, ( face_edge(F, E), f_edge(bounds, E, G), G \== F,
+                           \+ face_attr(G, surface, plane) ), Cu).
+
+edge_count(F, C, N) :- aggregate_all(count, (face_edge(F, E), convexity(E, C)), N).
 
 pattern(adjacency(K1, K2, C), [E, A, B]) :-
     edge_faces(E, A, B), convexity(E, C),
@@ -166,10 +183,10 @@ pattern(family(Kind, N, R), G) :-
     member(G, Groups), length(G, N), N >= 2,
     G = [F1|_], face_attr(F1, radius, R0), rel(R0, R).
 
-pattern(circular_pattern(Kind, N, Ring), G) :-
-    congruent_group(G, Kind), length(G, N), N >= 3,
-    maplist(centroid, G, Ps),
-    on_circle(Ps, Rad), rel(Rad, Ring).
+pattern(circular_pattern(Kind, N, Ring), R) :-
+    congruent_group(G, Kind),
+    rings(G, Rings),
+    member(R-Rad, Rings), length(R, N), rel(Rad, Ring).
 
 pattern(linear_pattern(Kind, N, Spacing), Run) :-
     congruent_group(G, Kind), length(G, N0), N0 >= 3,
@@ -241,6 +258,21 @@ congruent(F, G) :-
     face_attr(F, area, A1), face_attr(G, area, A2),
     abs(A1 - A2) =< 1.0e-4 * max(A1, A2),
     ( face_attr(F, radius, R1) -> face_attr(G, radius, R2), near(R1, R2) ; true ).
+
+%   rings of a congruence group: the whole group if it lies on a circle, else
+%   each set of >= 3 members at one height along a direction of the part that
+%   does (each set once)
+rings(G, [G-R]) :-
+    maplist(centroid, G, Ps), on_circle(Ps, R), !.
+rings(G, Rings) :-
+    findall(Key-R, ( f_node(D, direction), f_attr(D, vector, V),
+                     member(F, G), height(V, F, H),
+                     include(at_height(V, H), G, Layer), length(Layer, N), N >= 3,
+                     maplist(centroid, Layer, Ps), on_circle(Ps, R), msort(Layer, Key) ), KRs),
+    sort(1, @<, KRs, Rings).
+
+height(V, F, H) :- centroid(F, P), dot(P, V, H).
+at_height(V, H, F) :- height(V, F, H1), tol(T), abs(H1 - H) =< 10 * T.
 
 centroid(F, P) :- face_attr(F, centroid, P).
 centroid_pair(F, F-P) :- centroid(F, P).

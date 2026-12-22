@@ -108,3 +108,80 @@ ul.pairs li:hover, .inst:hover { background: var(--bg); }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 .a-text { color: #2f5fb0; }
 .b-text { color: #b0651f; }
+
+.summary { border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; margin: 4px 0 10px; background: #fbfcfe; font-size: 13.5px; }
+.summary p { margin: 6px 0; }
+.summary ol.says { margin: 4px 0; padding-left: 22px; }
+.summary ol.says li { margin: 2px 0; }
+.say { cursor: default; border-radius: 2px; }
+.say:hover { background: #fff3c4; }
+
+#tab-matrix { overflow-x: auto; }
+#matrix.big { font-size: 10px; }
+#matrix.big .cell { min-width: 12px; height: 13px; }
+#matrix.big .rowlab { line-height: 13px; }
+#matrix.big .collab { height: 150px; }
+
+/* logic tab */
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.chip { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 2px 9px; font-size: 12px; cursor: pointer; font-family: ui-monospace, monospace; }
+.chip.differs { border-color: #d4a72c; }
+.chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.chip.on .other { color: #cfd6e4; }
+pre.prolog { background: #f6f8fa; border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; margin: 4px 0; font-size: 12px; overflow-x: auto; white-space: pre; }
+pre.prolog .cm { color: #6a737d; }
+details.helpers > summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margin: 4px 0; }
+.logic-sides { grid-template-columns: 1fr 1fr; padding-left: 0; margin-top: 10px; }
+.logic-sides > div { min-width: 0; }
+details.proof-of > summary { cursor: pointer; font-family: ui-monospace, monospace; font-size: 12px; padding: 1px 0; }
+ol.proof { list-style: none; margin: 2px 0 6px; padding-left: 8px; font-family: ui-monospace, monospace; font-size: 11.5px; }
+ol.proof li { padding: 1px 0; overflow-wrap: anywhere; }
+ol.proof li.d2 { padding-left: 16px; color: #57606a; }
+ol.proof li.d3 { padding-left: 32px; color: #57606a; }
+ol.proof li.fail { color: #cf222e; font-weight: 600; }
+.ok { color: #2ea043; } .no { color: #cf222e; } .in { color: #9a6700; }
+span.node { text-decoration: underline dotted; cursor: default; }
+span.node:hover { background: #fff3c4; }
+a.logic-link { font-size: 11.5px; color: #0969da; text-decoration: none; margin-left: 4px; font-family: system-ui, sans-serif; }
+a.logic-link:hover { text-decoration: underline; }
+.tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.tabs button { white-space: nowrap; padding-left: 7px; padding-right: 7px; flex: none; font-size: 13.5px; }
+
+/* pipeline tab */
+.stage-head, details.stage > summary { display: grid; grid-template-columns: 22px 150px 1fr 1fr; gap: 8px; align-items: baseline; }
+.stage-head { font-size: 12px; color: var(--muted, #666); padding: 0 6px 4px; border-bottom: 1px solid var(--line); }
+details.stage { border-bottom: 1px solid var(--line); padding: 5px 6px; }
+details.stage > summary { cursor: pointer; list-style: none; }
+details.stage > summary::-webkit-details-marker { display: none; }
+details.stage > summary .num { color: #999; font-size: 12px; }
+details.stage > summary .title { font-weight: 600; }
+details.stage > summary .ab { grid-column: 3 / 5; }
+details.stage.differs > summary .title::after { content: " ●"; color: var(--accent, #c50); font-size: 10px; vertical-align: middle; }
+details.stage.differs > summary .a, details.stage.differs > summary .b { background: #fff4d6; }
+details.stage[open] { background: #fafbfc; }
+details.stage .what { margin: 4px 0 4px 30px; }
+details.stage .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-left: 30px; }
+details.stage .cols > div { min-width: 0; overflow-wrap: anywhere; }
+details.stage h4 { margin: 8px 0 2px; font-size: 13px; }
+ul.plist { margin: 2px 0; padding-left: 18px; }
+table.kv td { padding: 1px 6px 1px 0; vertical-align: top; }
+table.kv td:first-child { color: #777; white-space: nowrap; }
+a.sid, a.sref { font-family: ui-monospace, monospace; font-size: 12px; color: #2458b8; text-decoration: none; }
+a.sid:hover, a.sref:hover { text-decoration: underline; }
+span.node[data-nodes] { border-bottom: 1px dotted currentColor; cursor: pointer; }
+
+/* STEP entity tree */
+details.ent { font-family: ui-monospace, monospace; font-size: 12px; margin-left: 14px; }
+details.ent > summary { cursor: pointer; overflow-wrap: anywhere; padding: 1px 0; }
+details.ent.leaf > summary { list-style: none; cursor: default; }
+details.ent.leaf > summary::before { content: "· "; color: #aaa; }
+details.ent .eid { color: #888; }
+.step-ent > details.ent { margin-left: 0; }
+.step-ent { margin: 4px 0 10px; }
+pre.step-header { font-size: 12px; white-space: pre-wrap; background: #f6f7f9; padding: 8px; }
+
+/* canonical graph */
+.graph-bar { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+.graph { height: 330px; border: 1px solid var(--line); border-radius: 4px; background: #fcfcfd; margin-bottom: 8px; }
+.graph-title { font-size: 13px; margin: 6px 0 3px; }
+.eswatch { display: inline-block; width: 16px; height: 0; border-top: 3px solid; vertical-align: middle; margin: 0 3px 0 6px; }

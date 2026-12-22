@@ -26,6 +26,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
+import cadquery as cq
 import numpy as np
 
 from .shapes import GROUPS, apply_export
@@ -58,6 +59,19 @@ def xor_ratio(a, b):
     return max(0.0, (va + vb - 2 * vi) / union) if union > 0 else None
 
 
+def check_readback(shape, step):
+    """The exported file must read back as the shape that was written: valid,
+    same volume (or area, for sheets). Exports can break silently, e.g. a
+    trimmed face whose loops cross the surface's seam."""
+    back = cq.importers.importStep(str(step)).val()
+    want, got = shape.Volume(), back.Volume()
+    if want <= 1e-9:
+        want, got = shape.Area(), back.Area()
+    if not back.isValid() or abs(got - want) > 1e-3 * max(abs(want), 1e-9):
+        raise RuntimeError(f"{step}: reads back {'invalid' if not back.isValid() else 'changed'} "
+                           f"({got:.4g} instead of {want:.4g})")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -74,6 +88,7 @@ def main():
             shape = apply_export(design, m.export)
             step = out / g.name / f"{m.name}.step"
             shape.exportStep(str(step))
+            check_readback(shape, step)
             v, f = mesh(shape)
             np.savez_compressed(out / g.name / f"{m.name}.npz", vertices=v, faces=f)
             sig = signature(shape)

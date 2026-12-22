@@ -83,8 +83,16 @@ def spiky_sphere(p):
     s = cq.Solid.makeSphere(R, angleDegrees1=-90, angleDegrees2=90)
     if p["spikes"] == 0:
         return s
-    cones = [cq.Solid.makeCone(p["spike_base"], 0, p["height"] + 0.5, d * (R - 0.5), d)
-             for d in sphere_dirs(p["spikes"], p["seed"])]
+    dirs = sphere_dirs(p["spikes"], p["seed"])
+    # The sphere's seam (the meridian where its parametrisation closes) goes in
+    # the widest gap in longitude between spikes: a spike base crossing it gives
+    # a sphere face whose STEP export reads back inverted (spikes100: volume 4
+    # instead of 4193 mm3).
+    az = sorted(math.atan2(d.y, d.x) for d in dirs)
+    gaps = [((az[(i + 1) % len(az)] - az[i]) % (2 * math.pi) or 2 * math.pi, az[i]) for i in range(len(az))]
+    gap, start = max(gaps)
+    s = s.rotate(V(0, 0, 0), V(0, 0, 1), math.degrees(start + gap / 2))
+    cones = [cq.Solid.makeCone(p["spike_base"], 0, p["height"] + 0.5, d * (R - 0.5), d) for d in dirs]
     return fuse(s, *cones)
 
 

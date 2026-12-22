@@ -49,7 +49,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from relational.kernel import derive, kind_of
+from relational.kernel import derive, kind_of, without_context
 
 REPO = Path(__file__).resolve().parent.parent
 FAMILIES = REPO / "simbench" / "families"
@@ -79,7 +79,7 @@ class Instances:
         rows = defaultdict(Counter)                   # type key -> Counter((part, values))
         self.pattern_of = {}
         for part, f in enumerate(fact_files):
-            for inst in derived[str(f)]:
+            for inst in map(without_context, derived[str(f)]):
                 name, args = inst[0], inst[1:]
                 vals = tuple(round(v, 6) for v in (numeric(a) for a in args) if v is not None)
                 sym = tuple(a for a in args if kind_of(a) == "sym")
