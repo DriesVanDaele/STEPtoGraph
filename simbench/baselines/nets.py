@@ -250,7 +250,8 @@ class BRepNetData:
 
     def body(self, k, rng=None):
         b = self.d[k]
-        args = [b[n].to(device()) for n in self.NAMES]
+        dev = device()                           # coedges_of_big_faces is a list of tensors
+        args = [[t.to(dev) for t in b[n]] if isinstance(b[n], list) else b[n].to(dev) for n in self.NAMES]
         if rng is not None:
             R = random_rotation(rng)
             args[1] = rotate_triples(args[1], R, (0, 3), 1)          # face grids: points, normals
