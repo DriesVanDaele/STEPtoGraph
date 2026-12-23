@@ -22,4 +22,6 @@ output.
 - [2026-12-23_primitives](2026-12-23_primitives/README.md):
   background knowledge made explicit (relational/primitives.pl, 72 predicates); hand-written patterns frozen; new patterns.pl identical on all 1525 files
 - [2026-12-23_claudien](2026-12-23_claudien/README.md):
-  Claudien prototype over ground models of the background knowledge; 2417 clauses on the families benchmark, generator design rules recovered (cam eccentric, washer concentric, ...); redundancy and numbers are the next steps
+  Claudien prototype over ground models of the background knowledge; 2417 clauses on the families benchmark, generator design rules recovered (cam eccentric, washer concentric, ...); redundancy pruning by bounded chase (about 4x fewer); size comparisons added (7827 clauses, all families gain distinctive rules; housing wall thickness still out of reach)
+- [2026-12-23_popper](2026-12-23_popper/README.md):
+  Popper relearns hole, boss and same_family exactly from the primitives (test P/R 1.0); blind_floor and fillet fit by shortcuts; set-level patterns (rings, rows, groups) need aggregate primitives

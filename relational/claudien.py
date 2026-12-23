@@ -36,20 +36,25 @@ readable OUT/report.md.
 
 Language bias: types face (F..) and edge (E..); constants surface/2, side/2,
 convexity/2, curve/2; relations face_edge/2, adjacent/3, coaxial/2,
-parallel/2, perpendicular/2, coplanar/2, concentric/2, congruent/2. Heads:
-one literal on the body's variables, or a relation to new variables with at
-most one constant on one of them. Numbers (radii, counts) are not in the bias
-yet.
+parallel/2, perpendicular/2, coplanar/2, concentric/2, congruent/2 and the
+size comparisons same_radius/2, smaller_radius/2, same_area/2, equal_length/2
+(between distinct entities). Heads: one literal on the body's variables, or a
+relation to new variables with at most one constant on one of them. Not in
+the bias: smaller_area/2 and shorter/2 (dense orders, half of all pairs) and
+numbers of their own (counts, values).
 """
 import argparse
 import itertools
 import json
+import re
 import subprocess
 import tempfile
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from relational import entail
 
 ROOT = Path(__file__).resolve().parent.parent
 GROUND = ROOT / "relational" / "ground.pl"
@@ -68,6 +73,10 @@ REL = {                                     # predicate: (types, symmetric)
     "coplanar": (("face", "face"), True),
     "concentric": (("face", "face"), True),
     "congruent": (("face", "face"), True),
+    "same_radius": (("face", "face"), True),
+    "smaller_radius": (("face", "face"), False),
+    "same_area": (("face", "face"), True),
+    "equal_length": (("edge", "edge"), True),
     "adjacent": (("face", "face", "edge"), False),      # symmetric in the faces
 }
 PREFIX = {"face": "F", "edge": "E"}
@@ -172,31 +181,34 @@ def refinements(body, max_lits, max_vars):
                 yield body + (lit,)
 
 
-# Head templates. On one variable V (a face or an edge):
-#   ("u", p, c)            p(V, c)
-#   ("x", rel[, p, c])     rel(V, Fh1)[, p(Fh1, c)]            face-face relations
-#   ("xe"[, p, c])         face_edge(V, Eh1)[, p(Eh1, c)]
-#   ("xa"[, "F"|"E", p, c]) adjacent(V, Fh1, Eh1)[, p(Fh1|Eh1, c)]
-#   ("xf"[, p, c])         face_edge(Fh1, V)[, p(Fh1, c)]       V an edge
-#   ("xa2"[, p, c])        adjacent(Fh1, Fh2, V)[, p(Fh1, c)]  V an edge
+# Head templates. On one variable V (a face or an edge), for any binary relation
+# rel of the bias with V's type in the first (x) or second (xi) place, and W a
+# new variable of the other place's type:
+#   ("u", p, c)               p(V, c)
+#   ("x", rel[, p, c])        rel(V, W)[, p(W, c)]
+#   ("xi", rel[, p, c])       rel(W, V)[, p(W, c)]     (not for symmetric relations)
+#   ("xa"[, "F"|"E", p, c])   adjacent(V, Fh1, Eh1)[, p(Fh1|Eh1, c)]
+#   ("xa2"[, p, c])           adjacent(Fh1, Fh2, V)[, p(Fh1, c)]  V an edge
 # On two or three variables: ("r", rel) rel(V1, V2); ("adj",) adjacent(V1, V2, E).
+
+BINARY = {p: ts for p, (ts, _) in REL.items() if len(ts) == 2}
+
 
 def head_lits(t, vs):
     v = vs[0]
     k = t[0]
     if k == "u":
         return ((t[1], (v, t[2])),)
-    if k == "x":
-        return (norm_lit((t[1], (v, "Fh1"))),) + ((((t[2], ("Fh1", t[3]))),) if len(t) > 2 else ())
-    if k == "xe":
-        return (("face_edge", (v, "Eh1")),) + (((t[1], ("Eh1", t[2])),) if len(t) > 1 else ())
+    if k in ("x", "xi"):
+        types = BINARY[t[1]]
+        w = PREFIX[types[1] if k == "x" else types[0]] + "h1"
+        lit = norm_lit((t[1], (v, w) if k == "x" else (w, v)))
+        return (lit,) + (((t[2], (w, t[3])),) if len(t) > 2 else ())
     if k == "xa":
         lit = norm_lit(("adjacent", (v, "Fh1", "Eh1")))
         if len(t) == 1:
             return (lit,)
         return (lit, (t[2], ("Fh1" if t[1] == "F" else "Eh1", t[3])))
-    if k == "xf":
-        return (("face_edge", ("Fh1", v)),) + (((t[1], ("Fh1", t[2])),) if len(t) > 1 else ())
     if k == "xa2":
         return (("adjacent", ("Fh1", "Fh2", v)),) + (((t[1], ("Fh1", t[2])),) if len(t) > 1 else ())
     if k == "r":
@@ -275,10 +287,11 @@ class Model:
     def __init__(self, atoms):
         self.ext = defaultdict(set)
         for p, args in atoms:
-            if p in REL and REL[p][0][1] == "face" and args[0] == args[1]:
-                continue                    # relations hold between distinct faces (congruent/2 is reflexive)
+            if p in REL and len(args) >= 2 and args[0] == args[1]:
+                continue                    # relations hold between distinct entities (congruent/2 is reflexive)
             self.ext[p].add(args)
         self.idx = {}
+        self.type = {e: t for t in ("face", "edge") for (e,) in self.ext[t]}
         self.uconst = defaultdict(set)
         for p, (_, cs) in CONST.items():
             for e, c in self.ext[p]:
@@ -300,24 +313,21 @@ class Model:
         if e in self._feats:
             return self._feats[e]
         out = {("u",) + pc for pc in self.uconst[e]}
-        if (e,) in self.ext["face"]:
-            for rel, (types, _) in REL.items():
-                if types != ("face", "face"):
+        t = self.type.get(e)
+        for rel, types in BINARY.items():
+            sym = REL[rel][1]
+            for k, pos, other in (("x", 0, 1), ("xi", 1, 0)):
+                if types[pos] != t or (k == "xi" and sym):
                     continue
-                for _, g in self.index(rel, 0).get(e, []):
-                    out.add(("x", rel))
-                    out |= {("x", rel) + pc for pc in self.uconst[g]}
-            for _, x in self.index("face_edge", 0).get(e, []):
-                out.add(("xe",))
-                out |= {("xe",) + pc for pc in self.uconst[x]}
+                for tup in self.index(rel, pos).get(e, []):
+                    out.add((k, rel))
+                    out |= {(k, rel) + pc for pc in self.uconst[tup[other]]}
+        if t == "face":
             for _, g, x in self.index("adjacent", 0).get(e, []):
                 out.add(("xa",))
                 out |= {("xa", "F") + pc for pc in self.uconst[g]}
                 out |= {("xa", "E") + pc for pc in self.uconst[x]}
         else:
-            for f, _ in self.index("face_edge", 1).get(e, []):
-                out.add(("xf",))
-                out |= {("xf",) + pc for pc in self.uconst[f]}
             for f, _, _ in self.index("adjacent", 2).get(e, []):
                 out.add(("xa2",))
                 out |= {("xa2",) + pc for pc in self.uconst[f]}
@@ -355,8 +365,13 @@ def ground(parts, jobs=8):
 #   Substitutions and head counts
 # --------------------------------------------------------------------------
 
-def extend(subs, order, lit, m):
-    """Substitutions of order + new variables that also satisfy lit."""
+class TooMany(Exception):
+    pass
+
+
+def extend(subs, order, lit, m, limit=None):
+    """Substitutions of order + new variables that also satisfy lit (TooMany if
+    there would be more than limit)."""
     p, args = lit
     pos = {v: k for k, v in enumerate(order)}
     new = [a for a in dict.fromkeys(args) if is_var(a) and a not in pos]
@@ -384,6 +399,8 @@ def extend(subs, order, lit, m):
                         ok = False
             if ok:
                 out.append(s + tuple(b[a] for a in new))
+        if limit and len(out) > limit:
+            raise TooMany
     return out, order + new
 
 
@@ -412,22 +429,15 @@ def head_support(subs, order, m, types_only=None):
         for e, k in cnt.items():
             for t in m.feats(e):
                 sup[(t, (v,))] += k
-    for i, j in itertools.combinations(range(len(order)), 2):
+    for i, j in itertools.permutations(range(len(order)), 2):
         vi, vj = order[i], order[j]
-        tt = (vtype(vi), vtype(vj))
-        if tt == ("face", "face"):
-            pairs = Counter((s[i], s[j]) for s in subs)
-            for rel, (types, _) in REL.items():
-                if types == ("face", "face"):
-                    n = sum(k for pr, k in pairs.items() if pr in m.ext[rel])
-                    if n:
-                        a, b = sorted((vi, vj))
-                        sup[(("r", rel), (a, b))] += n
-        elif "edge" in tt:
-            f, e = (i, j) if tt[0] == "face" else (j, i)
-            n = sum(1 for s in subs if (s[f], s[e]) in m.ext["face_edge"])
+        for rel, types in BINARY.items():
+            if types != (vtype(vi), vtype(vj)) or (REL[rel][1] and i > j):
+                continue
+            n = sum(1 for s in subs if (s[i], s[j]) in m.ext[rel])
             if n:
-                sup[(("r", "face_edge"), (order[f], order[e]))] += n
+                key = tuple(sorted((vi, vj))) if REL[rel][1] else (vi, vj)
+                sup[(("r", rel), key)] += n
     faces = [i for i, v in enumerate(order) if vtype(v) == "face"]
     edges = [i for i, v in enumerate(order) if vtype(v) == "edge"]
     for i, j in itertools.combinations(faces, 2):
@@ -458,10 +468,34 @@ def rename_head(h, m):
 #   Search per set of parts
 # --------------------------------------------------------------------------
 
+SUBS_LIMIT = 100_000         # substitutions of one body in one part; more: the body is skipped
+
+
+def subs_of(st, models):
+    """A body's substitutions per part, computed from its parent's on first use
+    (None if over SUBS_LIMIT somewhere)."""
+    if "subs" not in st:
+        par, lit, ren = st.pop("from")
+        if par["subs"] is None:
+            st["subs"] = None
+            return None
+        subs = []
+        try:
+            for (s, o), m in zip(par["subs"], models):
+                s2, o2 = extend(s, o, lit, m, SUBS_LIMIT)
+                subs.append((s2, [ren[v] for v in o2]))
+            st["subs"] = subs
+        except TooMany:
+            st["subs"] = None
+    return st["subs"]
+
+
 def discover(models, max_lits=4, max_vars=3, conf=0.95, log=None):
     """Most general clauses valid in every model whose body occurs in every model.
     models: [Model]. Returns {"rules": [(body, head lits, support, violations)],
-    "constraints": [body], "stats": [...]}."""
+    "constraints": [body], "stats": [...]}. Substitutions are kept only for
+    bodies that are refined further, and only until their refinements are
+    evaluated (memory: two levels at a time, the last one never)."""
     level = {}
     for t in ("face", "edge"):
         body = ((t, (f"{PREFIX[t]}0",)),)
@@ -472,8 +506,11 @@ def discover(models, max_lits=4, max_vars=3, conf=0.95, log=None):
     depth = 1
     while level:
         t0 = time.time()
-        nxt, n_rules, n_cons, n_heads = {}, 0, 0, 0
+        nxt, n_rules, n_cons, n_heads, n_big = {}, 0, 0, 0, 0
         for body, st in level.items():
+            if subs_of(st, models) is None:
+                n_big += 1
+                continue
             ns = [len(s) for s, _ in st["subs"]]
             if all(n == 0 for n in ns):
                 if not any(canonical(tuple(l for l in body if l != x))[0] in known_cons for x in body):
@@ -504,6 +541,7 @@ def discover(models, max_lits=4, max_vars=3, conf=0.95, log=None):
                     continue
                 rules.append((body, h, sum(ns), sum(n - sp[h] for sp, n in zip(sups, ns))))
                 n_rules += 1
+            del sups
             for r in refinements(body, max_lits, max_vars):
                 cb, ren = canonical(r)
                 inh = {rename_head(h, ren) for h in valid}
@@ -513,13 +551,11 @@ def discover(models, max_lits=4, max_vars=3, conf=0.95, log=None):
                 if cb in seen:
                     continue
                 seen.add(cb)
-                subs = []
-                for (s, o), m in zip(st["subs"], models):
-                    s2, o2 = extend(s, o, r[-1], m)
-                    subs.append((s2, [ren[v] for v in o2]))
-                nxt[cb] = {"inh": inh, "subs": subs}
+                nxt[cb] = {"inh": inh, "from": (st, r[-1], ren)}
+            if len(body) >= max_lits:
+                st["subs"] = None                    # never refined: not needed any more
         stats.append({"level": depth, "bodies": len(level), "heads tried": n_heads, "rules": n_rules,
-                      "constraints": n_cons, "seconds": round(time.time() - t0, 1)})
+                      "constraints": n_cons, "too large": n_big, "seconds": round(time.time() - t0, 1)})
         if log:
             log(stats[-1])
         level, depth = nxt, depth + 1
@@ -559,8 +595,20 @@ def main():
     ap.add_argument("--max-vars", type=int, default=3)
     ap.add_argument("--conf", type=float, default=0.95)
     ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--reduce-only", action="store_true",
+                    help="redo the redundancy step and the report on OUT/clauses.json")
     a = ap.parse_args()
     out = Path(a.out)
+    if a.reduce_only:
+        d = json.loads((out / "clauses.json").read_text())
+        fams = {d2.name: sorted(d2.glob("*.pl")) for d2 in sorted(Path(a.families).iterdir()) if d2.is_dir()}
+        d["reduction"] = reduce_records(d["clauses"], list(d["families"]))
+        print(f"redundancy: {d['reduction']}")
+        (out / "clauses.json").write_text(json.dumps(d, indent=1))
+        for k in ("max_body", "max_vars", "conf"):
+            setattr(a, k, d["settings"][k])
+        report(d["clauses"], list(d["families"]), fams, a, out)
+        return
     out.mkdir(parents=True, exist_ok=True)
     fams = {d.name: [str(p) for p in sorted(d.glob("*.pl"))]
             for d in sorted(Path(a.families).iterdir()) if d.is_dir()}
@@ -609,36 +657,83 @@ def main():
         violated = sorted(f for f in fams if per[f]["status"] == "violated")
         records.append({
             "clause": clause_text(body, hkey_lits(h) if h else None), "kind": "rule" if h else "constraint",
+            "body": body, "head": hkey_lits(h) if h else None,
             "families": sorted(owners), "body_literals": len(body),
             "occurs_in": sum(per[f]["status"] != "absent" for f in fams),
             "violated_in": violated, "general": not violated, "per_family": per,
         })
+    t0 = time.time()
+    reduction = reduce_records(records, list(mine))
+    print(f"redundancy: {reduction}, {time.time() - t0:.0f}s", flush=True)
     (out / "clauses.json").write_text(json.dumps({
-        "settings": vars(a),
+        "settings": vars(a), "reduction": reduction,
         "families": {f: {"stats": r["stats"], "seconds": r["seconds"]} for f, r in found.items()},
         "clauses": records}, indent=1))
-    report(records, found, fams, a, out)
+    report(records, list(mine), fams, a, out)
+
+
+def as_lits(x):
+    return None if x is None else tuple((p, tuple(args)) for p, args in x)
+
+
+def parse_clause(s):
+    """(body, head) of a clause as clause_text writes it."""
+    h, b = s.rstrip(".").split(" :- ")
+    lits = lambda t: tuple((p, tuple(x.strip() for x in a.split(",")))
+                           for p, a in re.findall(r"(\w+)\(([^)]*)\)", t))
+    return lits(b), (None if h == "false" else lits(h))
+
+
+def reduce_records(records, families):
+    """Mark redundant clauses (relational/entail.py): the general rules are reduced
+    among themselves (simplest first; "kept_general"), then each family's other
+    clauses against the kept general rules and the family's simpler kept clauses
+    ("kept_in": the families where the clause is not redundant)."""
+    for r in records:
+        if "body" not in r:
+            r["body"], r["head"] = parse_clause(r["clause"])
+    cl = [(as_lits(r["body"]), as_lits(r["head"])) for r in records]
+    gen = [k for k, r in enumerate(records) if r["general"] and r["kind"] == "rule"]
+    stats = {}
+    keep = entail.reduce([cl[k] for k in gen], (), stats=stats)
+    theory = [cl[gen[k]] for k in keep]
+    kept_gen = {gen[k] for k in keep}
+    for k, r in enumerate(records):
+        r["kept_general"] = k in kept_gen
+        r["kept_in"] = []
+    out = {"general": [len(gen), len(keep)], "families": {}}
+    for f in families:
+        own = [k for k, r in enumerate(records) if f in r["families"] and not (r["general"] and r["kind"] == "rule")]
+        st = {}
+        kk = entail.reduce([cl[k] for k in own], theory, stats=st)
+        for j in kk:
+            records[own[j]]["kept_in"].append(f)
+        out["families"][f] = [len(own), len(kk), st.get("timeouts", 0)]
+    out["timeouts_general"] = stats.get("timeouts", 0)
+    return out
 
 
 def report(records, found, fams, a, out):
     rules = [r for r in records if r["kind"] == "rule"]
-    general = sorted((r for r in rules if r["general"]),
+    general = sorted((r for r in rules if r["general"] and r.get("kept_general", True)),
                      key=lambda r: (r["body_literals"], -r["occurs_in"], r["clause"]))
     lines = ["# Claudien on the families benchmark\n",
              f"Body up to {a.max_body} literals and {a.max_vars} variables, confidence {a.conf}. "
              f"{len(records)} distinct clauses ({len(rules)} rules, {len(records) - len(rules)} constraints). "
-             f"{len(general)} rules hold in every family where their body occurs: truths of geometry or "
-             f"of the representation, or blind spots of the bias. The others are violated by some family.\n",
+             f"{sum(r['general'] for r in rules)} rules hold in every family where their body occurs: truths of "
+             f"geometry or of the representation, or blind spots of the bias; {len(general)} of them are not "
+             f"entailed by simpler ones (relational/entail.py). The others are violated by some family. Below, "
+             f"only clauses not entailed by the general rules and simpler clauses of their family.\n",
              "## Rules that hold everywhere (simplest first, first 40)\n", "```prolog"]
     lines += [r["clause"] for r in general[:40]] + ["```\n"]
     for f in found:
-        own = [r for r in records if f in r["families"]]
+        own = [r for r in records if f in r["families"] and (f in r.get("kept_in", [f]))]
         # distinctive: violated by at least half the other families where the body occurs; simplest first
         dist = sorted((r for r in own if r["occurs_in"] > 1 and len(r["violated_in"]) >= (r["occurs_in"] - 1) / 2),
                       key=lambda r: (r["body_literals"], -len(r["violated_in"]), r["clause"]))
         lines.append(f"## {f}\n")
         lines.append(f"{sum(r['kind'] == 'rule' for r in own)} rules and {sum(r['kind'] == 'constraint' for r in own)} "
-                     f"constraints valid in all {len(fams[f])} parts; {len(dist)} of them are distinctive (violated by at "
+                     f"constraints valid in all {len(fams[f])} parts and not redundant; {len(dist)} of them are distinctive (violated by at "
                      f"least half the other families where their body occurs). Simplest first:\n")
         lines.append("```prolog")
         for r in dist[:15]:

@@ -3,8 +3,9 @@
     swipl relational/ground.pl -- BIAS.pl PART.pl ...
 
 BIAS.pl holds terms bias(Pred, Types), Types a list of face, edge or const
-per argument, e.g. bias(surface, [face, const]), bias(adjacent, [face, face,
-edge]). Pred is any predicate of the background knowledge
+per argument, or a fixed value (any other atom or number, bound before the
+call), e.g. bias(surface, [face, const]), bias(adjacent, [face, face, edge]),
+bias(edge_count, [face, smooth, const]). Pred is any predicate of the background knowledge
 (relational/primitives.pl). Per part: a line "# PART", then one line per
 true atom of each bias predicate, its arguments separated by tabs, faces and
 edges as the part's node ids:
@@ -38,12 +39,18 @@ ground_part(Part, Bias) :-
 
 ground(P, Types) :-
     length(Types, N), functor(G, P, N), G =.. [_|Args],
+    fix(Types, Args),
     forall(( first_typed(Types, Args), call(primitives:G), typed(Types, Args) ),
            ( atomic_list_concat([P|Args], '\t', Line), format("~w~n", [Line]) )).
 
 first_typed([T|Ts], [A|As]) :-
     (   entity_type(T) -> is_type(T, A)
     ;   first_typed(Ts, As) ).
+
+fix([], []).
+fix([T|Ts], [A|As]) :-
+    ( memberchk(T, [face, edge, const]) -> true ; A = T ),
+    fix(Ts, As).
 
 entity_type(face).
 entity_type(edge).

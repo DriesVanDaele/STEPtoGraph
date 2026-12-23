@@ -1,0 +1,12 @@
+train: 94 parts, 119545 facts, {'hole': (231, 1629), 'boss': (42, 1818), 'fillet': (91, 1769), 'blind_floor': (4, 4479), 'same_family': (968, 454)} (7s)
+test: 94 parts, 100873 facts, {'hole': (243, 1429), 'boss': (72, 1600), 'fillet': (61, 1611), 'blind_floor': (12, 5209), 'same_family': (1282, 966)} (6s)
+
+== blind_floor (4s)
+blind_floor(V0,V1):- zero(V3),n_convex_edges(V1,V3),adjacent(V0,V1,V2).
+  train {'tp': 4, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0}
+  test  {'tp': 12, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0}
+
+== same_family (5s)
+same_family(V0,V1):- same_radius(V0,V1),parallel(V0,V1).
+  train {'tp': 968, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0}
+  test  {'tp': 1282, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0}

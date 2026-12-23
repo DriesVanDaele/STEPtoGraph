@@ -32,6 +32,9 @@ the geometric tolerance 1e-4 L.
                     orientation/2
     Relations       coaxial/2 coplanar/2 concentric/2 parallel/2
                     perpendicular/2 congruent/2
+    Sizes           same_radius/2 smaller_radius/2 same_area/2 smaller_area/2
+                    equal_length/2 shorter/2 (scale free: equal within the
+                    tolerance, or smaller beyond it)
     Counts          edge_count/3 total_area/1
     Grouping        classes/3 (the classes of an equivalence relation)
     Point sets      mean/2 height/3 on_circle/4 evenly_spaced/3
@@ -55,6 +58,7 @@ those apart).
     shell_face/2, body_shell/2, outer/1, inner/1, body_kind/2,
     axis_of/2, plane_of/2, centre_of/2, direction_of/2, orientation/2,
     coaxial/2, coplanar/2, concentric/2, parallel/2, perpendicular/2, congruent/2,
+    same_radius/2, smaller_radius/2, same_area/2, smaller_area/2, equal_length/2, shorter/2,
     edge_count/3, total_area/1,
     classes/3,
     mean/2, height/3, on_circle/4, evenly_spaced/3, regular_polygon/2,
@@ -181,6 +185,17 @@ congruent(F, G) :-
     area(F, A1), area(G, A2),
     abs(A1 - A2) =< 1.0e-4 * max(A1, A2),
     ( radius(F, R1) -> radius(G, R2), near(R1, R2) ; true ).
+
+% --------------------------------------------------------------------------
+%   Sizes: comparisons, so that rules need no numbers of their own
+% --------------------------------------------------------------------------
+
+same_radius(X, Y)    :- radius(X, R1), radius(Y, R2), X \== Y, near(R1, R2).
+smaller_radius(X, Y) :- radius(X, R1), radius(Y, R2), tol(T), R1 < R2 - T.
+same_area(F, G)      :- area(F, A1), area(G, A2), F \== G, abs(A1 - A2) =< 1.0e-4 * max(A1, A2).
+smaller_area(F, G)   :- area(F, A1), area(G, A2), A1 < A2 - 1.0e-4 * max(A1, A2).
+equal_length(E, D)    :- edge_length(E, L1), edge_length(D, L2), E \== D, near(L1, L2).
+shorter(E, D)        :- edge_length(E, L1), edge_length(D, L2), tol(T), L1 < L2 - T.
 
 % --------------------------------------------------------------------------
 %   Counts

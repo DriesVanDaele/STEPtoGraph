@@ -1,0 +1,33 @@
+train: 94 parts, 119545 facts, {'hole': (231, 1629), 'boss': (42, 1818), 'fillet': (91, 1769), 'blind_floor': (4, 4479), 'same_family': (968, 454)} (9s)
+test: 94 parts, 100873 facts, {'hole': (243, 1429), 'boss': (72, 1600), 'fillet': (61, 1611), 'blind_floor': (12, 5209), 'same_family': (1282, 966)} (8s)
+
+== hole (175s)
+hole(V0):- surface_cylinder(V0),side_concave(V0),zero(V1),n_smooth_edges(V0,V1).
+  train {'tp': 231, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0}
+  test  {'tp': 243, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0}
+
+== boss (59s)
+boss(V0):- surface_cylinder(V0),side_convex(V0),zero(V1),n_smooth_edges(V0,V1).
+  train {'tp': 42, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0}
+  test  {'tp': 72, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0}
+847.4s TIMEOUT OF 600 SECONDS EXCEEDED
+
+== fillet (608s)
+fillet(V0):- same_radius(V1,V2),convexity_smooth(V3),curve_circle(V3),adjacent(V0,V2,V3).
+fillet(V0):- surface_cylinder(V0),n_smooth_edges(V0,V1),n_smooth_edges(V2,V1),surface_torus(V2).
+  train {'tp': 91, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0}
+  test  {'tp': 61, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0}
+list index out of range
+
+== blind_floor (3s)
+KeyError: ('neg_fact', (0, 0))
+  train None
+  test  None
+list index out of range
+
+== same_family (3s)
+KeyError: ('neg_fact', (0, 0))
+  train None
+  test  None
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 14:36.63
+	Maximum resident set size (kbytes): 474948

@@ -52,16 +52,90 @@ with its status per family), `raw/report.md` (readable), `raw/run.log`.
 | ribbed_plate | `surface(F0, plane) :- face(F0).`, `perpendicular(F0, F1) :- face(F0), adjacent(F0, F1, E0).` (21/21) | all planes, all corners square |
 | housing, ... | `false :- edge(E0), convexity(E0, smooth).` | no fillets |
 
+## Redundancy pruning (`relational/entail.py`)
+
+A clause is dropped if the general rules, plus the simpler clauses of its own family
+already kept, entail it. Entailment is checked with a bounded chase:
+- freeze the body into facts;
+- apply the rules to a fixpoint (existential heads fire only on matches touching the body);
+- check the head.
+
+Each clause gets 1 s; if that runs out, the clause is kept. Clauses go simplest first.
+Run on its own with `--reduce-only`. On `raw/`, 2 min 48 s:
+- the general rules went from 209 to 113;
+- family clauses went from about 5300 to 1300, e.g. bolt 233 → 50, gear 213 → 44,
+  pillow_block 615 → 93;
+- 11 clauses ran out of time for collar and 15 for pillow_block, and were kept.
+
+`raw/` holds the first bias, mined before the size relations and the reflexivity fix
+(every relation now excludes `X = X`). The pruning was applied to it afterwards.
+
+## Second run: size comparisons (`raw_sizes/`)
+
+The bias gains `same_radius`, `smaller_radius`, `same_area`, `equal_length` (between
+distinct entities, within tolerance). `smaller_radius` is asymmetric and is tried as
+head both ways. Run time: 73 min in all. Mining took 36 min (knob 12 min, gear 8 min), the
+cross-check 26 min, the pruning 13 min. Peak memory was 1.3 GB.
+
+Mining memory: a body's substitutions are now computed only when it is evaluated, and
+freed once its refinements are done. A body with more than 100,000 substitutions in one
+part is skipped. That happened only for gear (44 bodies at levels 3 and 4: congruent
+teeth). The first attempt kept every level's substitutions in memory and was stopped
+when the machine ran low on memory.
+
+- 7827 clauses (7252 rules, 575 constraints). 743 rules are general; 302 are left after
+  pruning. Family clauses kept after pruning: 1117 in all.
+- Distinctive clauses kept, first run → sizes: every family gains. The bracket gives
+  how many of the new ones use a size relation.
+
+| family | first | sizes | family | first | sizes |
+|---|---|---|---|---|---|
+| bolt | 36 | 37 (7) | lid | 31 | 35 (6) |
+| cam | 34 | 45 (11) | pillow_block | 48 | 74 (27) |
+| collar | 63 | 90 (33) | pocket_plate | 36 | 44 (9) |
+| flange | 31 | 40 (17) | profile | 26 | 32 (6) |
+| gear | 18 | 23 (6) | pulley | 55 | 100 (55) |
+| hex_nut | 24 | 29 (5) | ribbed_plate | 12 | 14 (2) |
+| hinge | 61 | 78 (22) | shaft | 25 | 39 (13) |
+| hole_plate | 25 | 32 (6) | tube | 31 | 40 (13) |
+| housing | 13 | 18 (5) | u_channel | 35 | 39 (5) |
+| knob | 56 | 73 (21) | washer | 39 | 50 (11) |
+| l_bracket | 23 | 27 (4) | z_bracket | 28 | 33 (5) |
+
+- New design rules:
+  - washer, tube: `smaller_radius(F0, Fh1), side(Fh1, convex) :- face(F0), side(F0, concave).`
+    The bore is smaller than an outside cylinder.
+  - shaft, washer: `coaxial(F0, F1) :- face(F0), smaller_radius(F0, F1).` (13 of 14 other
+    families violate it.) All radii share one axis.
+  - cam, profile: `false :- face(F0), same_radius(F0, F1).` There are no two faces of equal
+    radius.
+  - hole_plate: `false :- face(F0), side(F0, concave), smaller_radius(F1, F0).` (10/10)
+    No hole has a smaller radius face anywhere: the holes are the smallest radii.
+  - collar, hinge, knob, pillow_block, u_channel, z_bracket:
+    `congruent(F0, F1) :- face(F0), same_radius(F0, F1).` Equal radius means the same
+    feature repeated.
+  - flange: `congruent(F1, Fh1), side(Fh1, concave) :- face(F0), same_radius(F0, F1).`
+    Equal radii come from the bolt-hole circle.
+  - pocket_plate: `same_area(F0, Fh1), side(Fh1, concave) :- face(F0), surface(F0, cylinder).`
+    Every cylinder has a congruent twin: the corner radii of the pockets.
+- The housing only gains a little (13 → 18). Its defining rule, constant wall thickness,
+  is a distance between parallel planes, and that is still not in the bias.
+- Some general rules are truths of the benchmark only. Example:
+  `side(F1, convex) :- face(F0), coaxial(F0, F1), smaller_radius(F0, F1).`
+  "the larger of two coaxial cylinders is convex" would fail on a counterbore. No family
+  has one, so no family violates the rule. General rules need checking on other data
+  (ABC, NIST) before they serve as background truths.
+
 ## Limits seen
 
 1. **Redundancy.** Many clauses restate one another through implications in the
    background knowledge, e.g. `adjacent(F, G, E)` implies `face_edge(F, E)`, so most rules
    come in an adjacent version and a face_edge version. The 209 general rules can be used
    as known truths to prune such clauses: Claudien's own use of discovered regularities.
-   That is the next filtering step.
-2. **Numbers.** Rules like the housing's constant wall thickness, equal hole radii and
-   counts (n holes) are not expressible yet: only 3 clauses are distinctive for the
-   housing. Comparisons of relative lengths are the next bias extension.
+   Done since: see Redundancy pruning above.
+2. **Numbers.** In the first run, the housing's constant wall thickness, equal hole radii
+   and counts (n holes) were not expressible. Size comparisons were added in the second
+   run (see above). Distances between faces and counts are still missing.
 3. **Meaning of parallel/perpendicular across face types.** They compare orientations:
    a plane's normal, a cylinder's axis. So "a cylinder parallel to a plane" stands
    upright on it, as in `parallel(F0, F1) :- face(F0), adjacent(F0, F1, E0).` (flange).

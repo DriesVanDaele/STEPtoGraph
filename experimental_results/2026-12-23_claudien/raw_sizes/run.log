@@ -1,0 +1,27 @@
+ground models of 440 parts: 9s
+bolt: 337 rules, 93 constraints, 16.1s (bodies per level [2, 29, 333, 3098])
+cam: 184 rules, 65 constraints, 5.5s (bodies per level [2, 29, 374, 3182])
+collar: 1787 rules, 138 constraints, 72.1s (bodies per level [2, 29, 466, 6556])
+flange: 567 rules, 74 constraints, 90.5s (bodies per level [2, 29, 436, 5099])
+gear: 291 rules, 100 constraints, 471.5s (bodies per level [2, 29, 333, 2649])
+hex_nut: 381 rules, 86 constraints, 18.7s (bodies per level [2, 29, 332, 3039])
+hinge: 1396 rules, 141 constraints, 46.9s (bodies per level [2, 29, 468, 6339])
+hole_plate: 653 rules, 106 constraints, 55.6s (bodies per level [2, 29, 367, 3955])
+housing: 107 rules, 94 constraints, 48.6s (bodies per level [2, 29, 314, 2529])
+knob: 1420 rules, 130 constraints, 746.4s (bodies per level [2, 29, 439, 5895])
+l_bracket: 207 rules, 79 constraints, 11.7s (bodies per level [2, 29, 332, 3030])
+lid: 820 rules, 72 constraints, 59.2s (bodies per level [2, 29, 401, 4450])
+pillow_block: 1752 rules, 179 constraints, 49.3s (bodies per level [2, 29, 494, 6916])
+pocket_plate: 898 rules, 116 constraints, 75.3s (bodies per level [2, 29, 367, 3955])
+profile: 364 rules, 61 constraints, 44.0s (bodies per level [2, 29, 368, 3774])
+pulley: 2019 rules, 121 constraints, 69.1s (bodies per level [2, 29, 441, 6025])
+ribbed_plate: 56 rules, 36 constraints, 75.7s (bodies per level [2, 29, 351, 3293])
+shaft: 270 rules, 58 constraints, 6.9s (bodies per level [2, 29, 332, 2947])
+tube: 152 rules, 56 constraints, 9.9s (bodies per level [2, 29, 406, 3807])
+u_channel: 778 rules, 92 constraints, 26.3s (bodies per level [2, 29, 401, 4687])
+washer: 220 rules, 76 constraints, 5.0s (bodies per level [2, 29, 406, 3929])
+z_bracket: 906 rules, 81 constraints, 21.7s (bodies per level [2, 29, 368, 4016])
+cross-check: 7827 clauses on 440 parts, 1582s
+redundancy: {'general': [743, 302], 'families': {'bolt': [381, 52, 0], 'cam': [238, 72, 0], 'collar': [1701, 131, 35], 'flange': [513, 86, 4], 'gear': [344, 53, 1], 'hex_nut': [404, 46, 4], 'hinge': [1326, 130, 12], 'hole_plate': [583, 66, 2], 'housing': [152, 43, 0], 'knob': [1337, 130, 15], 'l_bracket': [190, 66, 0], 'lid': [694, 63, 0], 'pillow_block': [1659, 140, 41], 'pocket_plate': [777, 118, 7], 'profile': [373, 51, 5], 'pulley': [1784, 151, 57], 'ribbed_plate': [76, 24, 0], 'shaft': [277, 63, 0], 'tube': [190, 78, 0], 'u_channel': [682, 65, 0], 'washer': [256, 69, 0], 'z_bracket': [813, 60, 6]}, 'timeouts_general': 3}, 790s
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:13:30
+	Maximum resident set size (kbytes): 1329136
