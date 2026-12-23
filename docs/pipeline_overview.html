@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>STEPtoGraph: from STEP file to similarity score</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  body { font-family: "DejaVu Serif", Georgia, serif; font-size: 10.3pt; line-height: 1.45; color: #1d2430; }
+  h1, h2, h3, .sans, table, figcaption, .box, .tag { font-family: "DejaVu Sans", "Noto Sans", Arial, sans-serif; }
+  h1 { font-size: 21pt; margin: 0 0 2mm; color: #13294b; }
+  .sub { font-family: "DejaVu Sans", sans-serif; color: #5a6475; font-size: 10pt; margin-bottom: 6mm; }
+  h2 { font-size: 13.5pt; color: #13294b; border-bottom: 1.5px solid #c9d3e3; padding-bottom: 1mm; margin: 7mm 0 2.5mm; break-after: avoid; }
+  h3 { font-size: 11pt; color: #23406e; margin: 4.5mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.4mm; }
+  ul { margin: 0 0 2.4mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  code, .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; }
+  pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; line-height: 1.35; background: #f4f6fa; border: 1px solid #dde3ee;
+        border-radius: 3px; padding: 2mm 3mm; margin: 1mm 0 3mm; white-space: pre-wrap; break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.7pt; margin: 1mm 0 3.5mm; break-inside: avoid; }
+  th { text-align: left; background: #e8edf5; color: #13294b; font-weight: 600; }
+  th, td { border: 1px solid #d3dae6; padding: 1.2mm 2mm; vertical-align: top; }
+  td code { font-size: 8pt; }
+  .card { border: 1px solid #c9d3e3; border-left: 4px solid #2f6db5; background: #f7f9fc; padding: 2.5mm 4mm; margin: 2mm 0 4mm; break-inside: avoid; }
+  .card.warn { border-left-color: #c77b12; background: #fdf8ef; }
+  .card h3 { margin-top: 0.5mm; }
+  .stage { break-inside: avoid; }
+  .meta { font-family: "DejaVu Sans", sans-serif; font-size: 8.6pt; color: #44506a; margin: -0.5mm 0 2mm; }
+  .meta b { color: #13294b; }
+  figure { margin: 2mm 0 4mm; break-inside: avoid; }
+  figcaption { font-size: 8.6pt; color: #5a6475; margin-top: 1mm; }
+  .pb { break-before: page; }
+  .small { font-size: 8.8pt; }
+  .num { text-align: right; }
+  b.k { color: #13294b; }
+</style>
+</head>
+<body>
+
+<h1>From STEP file to similarity score</h1>
+<div class="sub">An overview of the STEPtoGraph pipeline: what each stage does, which module does it,
+and what it stores along the way. State of 23 December 2026.</div>
+
+<h2 style="margin-top:0">In short</h2>
+<p>A STEP file goes through five stages:</p>
+<ol style="margin:0 0 2.4mm; padding-left:5mm">
+  <li><b class="k">Read</b> the file, both as plain text and as geometry (OpenCascade).</li>
+  <li><b class="k">Canonical representation:</b> turn the geometry into one clean, pose- and
+    scale-independent graph of bodies, faces, edges and shared axes and planes, written as Prolog facts.</li>
+  <li><b class="k">Relational patterns:</b> hand-written Prolog rules find recognisable structures
+    in those facts: holes, fillets, hole families, circular patterns, and so on.</li>
+  <li><b class="k">Similarity:</b> two parts are compared through their pattern instances, either by
+    counting shared features (<code>rel-log</code>) or, the main method, by a learned
+    one-to-one matching of instances (the DeepLog <i>match</i>).</li>
+  <li><b class="k">Evaluation</b> on four benchmarks, plus the <b class="k">viewer</b>, which shows every
+    step for any part.</li>
+</ol>
+<p>Every stage keeps track of where its output came from: a pattern instance names the faces it was derived
+from, and a face names the STEP entities it came from. The final score can therefore be traced back to the file.
+This traceability is the main thing that sets the approach apart from learned embeddings such as UV-Net and BRepNet.</p>
+
+<figure>
+<svg viewBox="0 0 700 545" width="88%" style="display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5a75"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9aa5b8"/></marker>
+  </defs>
+  <style>
+    .main rect { fill: #e7effa; stroke: #2f6db5; stroke-width: 1.4; }
+    .side rect { fill: #eef7ef; stroke: #3f8a4f; stroke-width: 1.2; }
+    .base rect { fill: #f5f5f7; stroke: #9aa5b8; stroke-width: 1.1; stroke-dasharray: 4 3; }
+    .file rect { fill: #fff8e8; stroke: #c99a2e; stroke-width: 1.1; }
+    .t { font-size: 12px; font-weight: 700; fill: #13294b; }
+    .m { font-size: 9.6px; fill: #3c4a63; font-family: DejaVu Sans Mono, monospace; }
+    .d { font-size: 9.6px; fill: #3c4a63; }
+    .ln { stroke: #4a5a75; stroke-width: 1.3; fill: none; marker-end: url(#a); }
+    .lg { stroke: #9aa5b8; stroke-width: 1.1; fill: none; stroke-dasharray: 4 3; marker-end: url(#g); }
+    .lbl { font-size: 9.5px; fill: #5a6475; font-style: italic; }
+    .col { font-size: 10.5px; font-weight: 700; fill: #7a8496; letter-spacing: .5px; }
+  </style>
+
+  <text class="col" x="20" y="14">BASELINES</text>
+  <text class="col" x="262" y="14">MAIN PIPELINE</text>
+  <text class="col" x="510" y="14">EXPLANATION &amp; VIEWER</text>
+
+  <!-- main column x=230..470 -->
+  <g class="file"><rect x="250" y="24" width="200" height="40" rx="6"/>
+    <text class="t" x="350" y="41" text-anchor="middle">STEP file (.stp / .step)</text>
+    <text class="d" x="350" y="56" text-anchor="middle">ISO 10303-21 text: #id = ENTITY(...)</text></g>
+
+  <g class="main"><rect x="230" y="84" width="240" height="56" rx="6"/>
+    <text class="t" x="350" y="101" text-anchor="middle">1  Read</text>
+    <text class="m" x="350" y="116" text-anchor="middle">canon/stepfile.py  (plain text)</text>
+    <text class="m" x="350" y="130" text-anchor="middle">OpenCascade reader (geometry)</text></g>
+
+  <g class="main"><rect x="230" y="160" width="240" height="70" rx="6"/>
+    <text class="t" x="350" y="177" text-anchor="middle">2  Canonical representation</text>
+    <text class="m" x="350" y="192" text-anchor="middle">canon/extract.py   [cadquery env]</text>
+    <text class="d" x="350" y="207" text-anchor="middle">solids only · merge split faces · scale L</text>
+    <text class="d" x="350" y="221" text-anchor="middle">faces, edges, shared axes / planes</text></g>
+
+  <g class="file"><rect x="250" y="248" width="200" height="34" rx="6"/>
+    <text class="m" x="350" y="262" text-anchor="middle">STEM.pl  STEM.json  STEM.mesh.npz</text>
+    <text class="d" x="350" y="276" text-anchor="middle">stored once per file (canon/ folders)</text></g>
+
+  <g class="main"><rect x="230" y="300" width="240" height="56" rx="6"/>
+    <text class="t" x="350" y="317" text-anchor="middle">3  Relational patterns</text>
+    <text class="m" x="350" y="332" text-anchor="middle">relational/patterns.pl  [swipl]</text>
+    <text class="d" x="350" y="347" text-anchor="middle">hole(0.14)  family(hole, 2, 0.14) ...</text></g>
+
+  <g class="main"><rect x="230" y="376" width="240" height="84" rx="6"/>
+    <text class="t" x="350" y="393" text-anchor="middle">4  Similarity of two parts</text>
+    <text class="d" x="350" y="409" text-anchor="middle">main: learned one-to-one match</text>
+    <text class="m" x="350" y="423" text-anchor="middle">relational/deeplog_sim.py  [deeplog]</text>
+    <text class="d" x="350" y="439" text-anchor="middle">simple: shared pattern features</text>
+    <text class="m" x="350" y="453" text-anchor="middle">relational/kernel.py  (rel-log)</text></g>
+
+  <g class="main"><rect x="230" y="480" width="240" height="56" rx="6"/>
+    <text class="t" x="350" y="497" text-anchor="middle">5  Evaluation</text>
+    <text class="m" x="350" y="512" text-anchor="middle">simbench/{synthetic,families,</text>
+    <text class="m" x="350" y="526" text-anchor="middle">bank,nist}/evaluate.py</text></g>
+
+  <path class="ln" d="M350,64 V82"/><path class="ln" d="M350,140 V158"/><path class="ln" d="M350,230 V246"/>
+  <path class="ln" d="M350,282 V298"/><path class="ln" d="M350,356 V374"/><path class="ln" d="M350,460 V478"/>
+  <text class="lbl" x="356" y="472">a score per pair</text>
+
+  <!-- right column x=500..690 -->
+  <g class="side"><rect x="505" y="84" width="185" height="56" rx="6"/>
+    <text class="t" x="597" y="101" text-anchor="middle">STEP content</text>
+    <text class="m" x="597" y="116" text-anchor="middle">canon/content.py</text>
+    <text class="d" x="597" y="130" text-anchor="middle">PMI, colours, layers, units</text></g>
+  <g class="side"><rect x="505" y="300" width="185" height="56" rx="6"/>
+    <text class="t" x="597" y="317" text-anchor="middle">Proofs</text>
+    <text class="m" x="597" y="332" text-anchor="middle">relational/explain.pl</text>
+    <text class="d" x="597" y="347" text-anchor="middle">why a pattern holds</text></g>
+  <g class="side"><rect x="505" y="376" width="185" height="84" rx="6"/>
+    <text class="t" x="597" y="393" text-anchor="middle">Viewer</text>
+    <text class="m" x="597" y="409" text-anchor="middle">viewer/build.py → data/</text>
+    <text class="m" x="597" y="423" text-anchor="middle">viewer/serve.py</text>
+    <text class="d" x="597" y="439" text-anchor="middle">index.html: compare two</text>
+    <text class="d" x="597" y="453" text-anchor="middle">part.html: one part, upload</text></g>
+
+  <path class="ln" d="M470,112 H503"/>
+  <path class="ln" d="M450,265 C 520,265 560,250 590,142"/>
+  <text class="lbl" x="500" y="236">ties items to faces</text>
+  <path class="ln" d="M470,328 H503"/>
+  <path class="ln" d="M470,418 H503"/>
+  <path class="ln" d="M597,356 V374"/>
+  <path class="ln" d="M660,140 C 680,200 680,330 660,374"/>
+
+  <!-- left column baselines x=10..200 -->
+  <g class="base"><rect x="10" y="84" width="195" height="70" rx="6"/>
+    <text class="t" x="107" y="101" text-anchor="middle">Entity graph</text>
+    <text class="m" x="107" y="116" text-anchor="middle">step2graph.pl (Prolog parser)</text>
+    <text class="d" x="107" y="131" text-anchor="middle">every entity a node,</text>
+    <text class="d" x="107" y="145" text-anchor="middle">every #reference an edge</text></g>
+  <g class="base"><rect x="10" y="172" width="195" height="44" rx="6"/>
+    <text class="d" x="107" y="190" text-anchor="middle">types · WL kernels · GCN</text>
+    <text class="m" x="107" y="205" text-anchor="middle">simbench/methods.py, gcn/</text></g>
+  <g class="base"><rect x="10" y="236" width="195" height="44" rx="6"/>
+    <text class="d" x="107" y="254" text-anchor="middle">wl3-canon: WL on the</text>
+    <text class="d" x="107" y="269" text-anchor="middle">canonical graph</text></g>
+  <g class="base"><rect x="10" y="300" width="195" height="56" rx="6"/>
+    <text class="t" x="107" y="317" text-anchor="middle">Point clouds</text>
+    <text class="d" x="107" y="332" text-anchor="middle">d2, chamfer-norm</text>
+    <text class="d" x="107" y="347" text-anchor="middle">sampled from the mesh</text></g>
+  <g class="base"><rect x="10" y="376" width="195" height="56" rx="6"/>
+    <text class="t" x="107" y="393" text-anchor="middle">UV-Net, BRepNet</text>
+    <text class="m" x="107" y="408" text-anchor="middle">simbench/baselines/</text>
+    <text class="d" x="107" y="423" text-anchor="middle">published networks</text></g>
+
+  <path class="lg" d="M250,40 C 150,40 110,50 107,82"/>
+  <path class="lg" d="M107,154 V170"/>
+  <path class="lg" d="M230,195 C 215,215 210,240 207,250"/>
+  <path class="lg" d="M250,268 C 225,280 215,300 207,318"/>
+  <path class="lg" d="M205,200 C 220,330 222,470 228,498"/>
+  <path class="lg" d="M205,328 C 215,400 220,470 228,505"/>
+  <path class="lg" d="M205,404 C 213,450 220,490 228,512"/>
+</svg>
+<figcaption>The pipeline. Blue: the main path from file to score. Green: explanation and display, which read the same
+stored results. Dashed grey: the baselines we compare against; they enter the same evaluation.
+Yellow: files on disk.</figcaption>
+</figure>
+
+<!-- ============================================================ -->
+<h2 class="pb">0  The input: a STEP file</h2>
+<p>A STEP file (ISO 10303-21, "Part 21") is a text file with a header and a list of numbered
+<i>entities</i>. Each entity refers to others by number:</p>
+<pre>#17 = ADVANCED_FACE('', (#30), #45, .T.);      /* a face: loop #30, on surface #45 */
+#45 = PLANE('', #46);                          /* an infinite plane, placed by #46 */
+#46 = AXIS2_PLACEMENT_3D('', #47, #48, #49);   /* a point and two directions */
+#47 = CARTESIAN_POINT('', (0., 0., 10.));</pre>
+<p>Besides the shape (B-rep: solids, faces, edges, vertices and the surfaces and curves underneath), a file can carry
+product names, assembly structure, units, colours, layers, saved views and, in AP242 files,
+<b class="k">PMI</b>: dimensions, geometric tolerances and datums, tied to faces. The same part exported by two CAD systems
+gives two very different files: other entity numbers, another order, faces split differently. That is why the pipeline does not
+compare files directly.</p>
+
+<!-- ============================================================ -->
+<div class="stage">
+<h2>1  Reading the file</h2>
+<div class="meta"><b>Modules:</b> <code>canon/stepfile.py</code> (any env) · OpenCascade via <code>canon/extract.py</code> (cadquery env)</div>
+<p>The file is read twice, for two purposes:</p>
+<ul>
+  <li><b class="k">As plain text</b> (<code>canon/stepfile.py</code>): header, every entity as text, counts per entity type, declared
+    length unit, product names. No CAD kernel is involved, so this is what the file <i>says</i>, before any interpretation.</li>
+  <li><b class="k">As geometry</b> by OpenCascade, the open-source CAD kernel. It builds the actual solids and faces and converts
+    lengths to millimetres. It also records which STEP entity each face and edge came from.</li>
+</ul>
+<p><b class="k">Solids only.</b> When the file has solids, only the solids are kept. Faces and edges outside them,
+such as reference planes and construction wireframe, are left out and recorded. This changed on 23 December; before,
+they were counted as part of the shape. The fix came from the files' own validation volumes, which disagreed with ours on six NIST files.</p>
+</div>
+
+<!-- ============================================================ -->
+<div class="stage">
+<h2>2  The canonical representation</h2>
+<div class="meta"><b>Module:</b> <code>canon/extract.py</code> (cadquery env) · <b>spec:</b> <code>docs/canonical_representation.md</code>
+· <b>output:</b> <code>STEM.pl</code>, <code>STEM.json</code>, <code>STEM.mesh.npz</code></div>
+<p>The goal is one representation per <i>shape</i>, independent of which CAD system wrote the file, of the
+part's position and of its size. The extractor does this in a few steps (S1–S5 in the code):</p>
+<table>
+<tr><th style="width:22%">step</th><th>what it does</th><th style="width:28%">why</th></tr>
+<tr><td>S1 read</td><td>OpenCascade reading, solids only (stage 1)</td><td>one shape, in mm</td></tr>
+<tr><td>S2 clean up</td><td>recognise B-spline faces that are really planes, cylinders, etc.; merge adjacent faces that lie on the
+  same surface, and edges between the same faces on the same curve; drop seam edges</td><td>CAD systems split and approximate
+  faces differently</td></tr>
+<tr><td>S3 normalise</td><td>scale <i>L</i> = radius of gyration; positions relative to the centre of mass; lengths later divided by <i>L</i></td>
+  <td>pose and size do not matter</td></tr>
+<tr><td>S4 elements</td><td>bodies, shells, faces (surface type, side, area, centroid, radius ...), edges (curve type,
+  length, convex / concave, dihedral angle), vertices</td><td>the B-rep as a graph</td></tr>
+<tr><td>S5 shared references</td><td>nodes for directions, axes, planes and centres that several faces share (clustered
+  within a tolerance)</td><td>makes "coaxial", "parallel" and "on one circle" explicit</td></tr>
+</table>
+<p>The result is written three ways: as <b class="k">Prolog facts</b> (<code>.pl</code>, read by the patterns), as
+<b class="k">JSON</b> (the same graph, for Python and the viewer) and as a <b class="k">mesh</b> (<code>.mesh.npz</code>, a
+triangulation whose triangles know their face, for display and for the point-cloud baselines only). A small bracket with two holes
+(10 faces, 22 edges) gives about 400 facts, such as:</p>
+<pre>meta(scale_L, 13.955).
+node(f1, face).   attr(f1, surface, plane).   attr(f1, area, 600).   attr(f1, normal, v(-1,0,0)).
+prov(f1, [17]).                              % face f1 came from STEP entity #17
+node(e1, edge).   attr(e1, curve, line).   attr(e1, convexity, convex).
+edge(bounds, e1, f1).   edge(bounds, e1, f2).   % edge e1 lies between faces f1 and f2
+edge(on, a1, d1).                            % axis a1 has direction d1</pre>
+<p><b class="k">Provenance and the pipeline log.</b> Every face and edge records the STEP entities it came from
+(<code>prov</code>), and the JSON holds a log of what each step changed, element by element: which faces were
+merged, which B-splines recognised, what was left outside the solids. The viewer's <i>Pipeline</i> tab shows this log.</p>
+</div>
+
+<!-- ============================================================ -->
+<div class="stage">
+<h2>3  Relational patterns</h2>
+<div class="meta"><b>Module:</b> <code>relational/patterns.pl</code> (SWI-Prolog), called from <code>relational/kernel.py</code> (<code>derive</code>)</div>
+<p>A small, hand-written vocabulary of Prolog rules recognises structures an engineer would name. Each rule reads the
+canonical facts. Each <i>instance</i> it finds carries a few numbers, always relative to the scale <i>L</i>
+(or angles, or area shares), and the list of faces and edges it was derived from (its <i>support</i>):</p>
+<table>
+<tr><th style="width:36%">pattern</th><th>holds for</th></tr>
+<tr><td><code>surface(Type, Side, Area, ...)</code></td><td>every face, with its local context (how many convex / concave / smooth edges)</td></tr>
+<tr><td><code>adjacency(KindA, KindB, Convexity)</code></td><td>every edge between two faces</td></tr>
+<tr><td><code>hole(R)</code>, <code>boss(R)</code></td><td>a concave / convex cylinder without tangent edges</td></tr>
+<tr><td><code>hole_end(blind | through, R)</code></td><td>a hole with or without a floor</td></tr>
+<tr><td><code>fillet(Side, R)</code>, <code>bevel(Angle)</code></td><td>rounded edges; chamfers</td></tr>
+<tr><td><code>coaxial(Kinds)</code></td><td>two or more faces on one axis</td></tr>
+<tr><td><code>family(Kind, N, R)</code></td><td>N congruent holes or bosses on parallel axes</td></tr>
+<tr><td><code>circular_pattern(Kind, N, Ring)</code>, <code>linear_pattern(Kind, N, Spacing)</code></td><td>three or more congruent faces equally spaced on a circle / a line</td></tr>
+<tr><td><code>plane_gap(Gap)</code>, <code>shells(inner)</code>, <code>body(Kind)</code></td><td>distances between parallel planes; voids; bodies</td></tr>
+</table>
+<p>For the bracket above, the output includes:</p>
+<pre>hole|0.143316|@f9                        a hole of radius 0.143 L, face f9
+hole_end|through|0.143316|@f10
+family|hole|2|0.143316|@f10+f9           two equal holes on parallel axes
+plane_gap|1.791455|@f5+f7
+adjacency|cylinder-concave|plane-none|convex|@e12+f3+f9</pre>
+<p>Each instance is produced exactly once, however many ways it can be proved. <code>relational/explain.pl</code> records
+one proof per instance and, for patterns a part lacks, how far the rule got before failing; the viewer's <i>Logic</i> tab shows both.
+The patterns belong to the similarity layer, not to the representation: they can be changed, or later learned (planned), without
+re-extracting anything.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 class="pb">4  Similarity between two parts</h2>
+<p>Two methods turn the pattern instances of parts A and B into a score. Both are fully explainable in terms of the instances.</p>
+
+<div class="stage">
+<h3>4a  The pattern kernel (<code>rel-log</code>): counting shared features</h3>
+<div class="meta"><b>Module:</b> <code>relational/kernel.py</code> (smartem env) · no training</div>
+<p>Each instance is expanded into features at several levels of detail, from "the pattern occurs" to "with all its values":</p>
+<pre>circular_pattern(cylinder-concave, *, *)        occurs
+circular_pattern(cylinder-concave, 6, *)        with 6 members
+circular_pattern(cylinder-concave, *, ~0.57)    on a ring of about that size (three bin widths)
+circular_pattern(cylinder-concave, 6, ~0.57)    both</pre>
+<p>A part becomes a vector of feature counts (log-damped, hence <i>log</i>), and two parts are compared by cosine
+similarity. It is fast and simple, but it cannot say <i>which</i> hole of A corresponds to which hole of B.</p>
+</div>
+
+<div class="stage">
+<h3>4b  The match (main method): a learned one-to-one correspondence</h3>
+<div class="meta"><b>Module:</b> <code>relational/deeplog_sim.py</code> (deeplog env), called from other envs through
+<code>relational/deeplog_client.py</code> · <b>model:</b> <code>relational/deeplog_match_best_s0.json</code></div>
+<p>The match pairs the instances of A with those of B one-to-one, per pattern type, and leaves the rest unmatched:</p>
+<ul>
+  <li><b class="k">A pair</b> of instances scores <i>unify(i, j)</i>: 0 if the types differ, otherwise a product over their numeric arguments
+    with a learned <b class="k">tolerance</b> per argument (how much a radius may differ) and a learned
+    <b class="k">weight</b> (how much the argument matters at all).</li>
+  <li><b class="k">An unmatched</b> instance costs a learned penalty ε.</li>
+  <li><b class="k">The best matching</b> per type is found exactly, as a linear assignment problem. The scores are summed over types and
+    normalised by the parts' self-scores (a log-space analogue of cosine similarity), so the score is 0 for identical parts and
+    negative otherwise.</li>
+</ul>
+<p>Refinements, all in the stored model:</p>
+<ul>
+  <li><b class="k">Orbits.</b> Identical copies, such as 40 gear teeth, are matched as one instance with a count.</li>
+  <li><b class="k">Signed sides.</b> Convex and concave become a signed number, so a bump and a dimple can still match at a price.</li>
+  <li><b class="k">Size as a cost.</b> Structure decides which instances pair; differing measurements then cost something.</li>
+  <li><b class="k">Joint matching.</b> An edge pair counts only if its faces are paired too.</li>
+</ul>
+<p>The tolerances, weights and ε are trained on the <i>train</i> families of the families benchmark
+(about 15 minutes, 3 seeds) with a ranking loss: parts of the same family, and design-wise closer parts, should score higher.</p>
+<p><b class="k">The explanation</b> is the matching itself: which face, edge or hole of A corresponds to which of B, and what each pair or
+each unmatched instance contributes. The viewer's <i>Match</i> tab shows this, colouring corresponding faces alike.</p>
+</div>
+
+<div class="card">
+<h3>The baselines, for comparison</h3>
+<ul class="small" style="margin-bottom:0">
+  <li><b class="k">Entity graph</b> (<code>step2graph.pl</code>, the project's first component): a Prolog parser for STEP that turns
+    <i>every</i> entity into a node and every reference into an edge. On it run <code>types</code> (counts per entity type),
+    Weisfeiler–Lehman graph kernels (<code>wl2</code>, <code>wl3</code>) and the GCN of arXiv:2210.16815 (<code>gcn/</code>).
+    It sees all of the file, including presentation and product data, but it also sees serialisation differences.</li>
+  <li><b class="k">wl3-canon:</b> the same WL kernel on the canonical graph instead.</li>
+  <li><b class="k">Point clouds:</b> <code>d2</code> (distribution of distances between random surface points) and
+    <code>chamfer-norm</code>, sampled from the mesh. These are purely geometric, with no structure.</li>
+  <li><b class="k">UV-Net, BRepNet:</b> published B-rep networks, used as embeddings (<code>simbench/baselines/</code>).</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<div class="stage">
+<h2>5  Evaluation</h2>
+<div class="meta"><b>Modules:</b> <code>simbench/*/evaluate.py</code> (smartem env) · results in <code>experimental_results/</code></div>
+<table>
+<tr><th style="width:18%">benchmark</th><th>what it is</th><th style="width:34%">question asked</th></tr>
+<tr><td>synthetic (56)</td><td>generated groups (<code>simbench/synthetic/generate.py</code>), each a shape with controlled variations and export
+  transforms (pose, scale, NURBS conversion, face splits)</td><td>does similarity follow true geometric / topological / design difference?</td></tr>
+<tr><td>families (440)</td><td>22 parametric templates × 20 variants in random poses (<code>simbench/families/generate.py</code>);
+  8 families held out for testing</td><td>retrieve the same family; rank by design distance within a family</td></tr>
+<tr><td>ABC bank (166)</td><td>real parts from the ABC data set, plus altered copies: re-serialised, or with entity classes removed</td>
+  <td>robustness to how the file is written</td></tr>
+<tr><td>NIST (32)</td><td>NIST PMI test parts, each exported by several CAD systems and schemas</td><td>retrieve the same part across exports</td></tr>
+</table>
+<p class="small">Headline numbers (match, best matching): families held-out family mAP 0.962 (UV-Net 0.851, BRepNet 0.870); within-family rank
+correlation 0.462 (UV-Net 0.270); NIST same geometry mAP 0.969; ABC re-serialised copies found first in 94.7–96.4% of cases.
+Details and caveats: <code>experimental_results/README.md</code>.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 class="pb">Next to the main path</h2>
+<div class="stage">
+<h3>STEP content (<code>canon/content.py</code>, cadquery env)</h3>
+<p>Everything the file says <i>besides</i> the shape: header, product structure, units, the file's own validation
+properties (volume, area), colours, layers, PMI (dimensions, tolerances, datums and their drawn graphics) and saved views.
+Items are tied to canonical faces through the provenance of stage 2. This is not used in the similarity yet; it is
+there for domain experts to judge which of it matters (<code>experimental_results/2026-12-23_step_content/</code>).</p>
+</div>
+<div class="stage">
+<h3>The viewer (<code>viewer/</code>)</h3>
+<ul>
+  <li><code>viewer/build.py</code> precomputes everything for the benchmark collections into <code>viewer/data/</code>:
+    models, meshes, patterns, proofs, content and the distance matrices. A full build takes about 45 minutes;
+    <code>--update --collections C</code> rebuilds one collection.</li>
+  <li><code>viewer/serve.py</code> serves it, computes the match of any pair on demand (<code>/api/pair</code>) and accepts uploads.
+    Run it with <code>python -m viewer.serve</code>.</li>
+  <li><b class="k">index.html</b> compares two parts. <b class="k">part.html</b> shows one part in full and can read an uploaded STEP file,
+    which goes through stages 1–3 on the spot.</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<h2>Stored results, and what "re-extracting" means</h2>
+<p>Stage 2 is the slow, heavy stage: it needs OpenCascade and takes seconds to minutes per file. It is therefore run
+<b class="k">once per file</b>, and its output is stored next to the benchmark. Everything after it (patterns, similarity,
+evaluation, viewer) reads those stored files:</p>
+<table>
+<tr><th>collection</th><th>stored canonical files</th><th class="num">files</th><th>written</th><th>current version?</th></tr>
+<tr><td>synthetic</td><td><code>simbench/synthetic/canon/</code></td><td class="num">56</td><td>21 Dec</td><td>yes</td></tr>
+<tr><td>NIST</td><td><code>data/nist_pmi/canon/</code></td><td class="num">32</td><td>23 Dec</td><td>yes (re-extracted after the solids-only fix)</td></tr>
+<tr><td>families</td><td><code>simbench/families/canon/</code></td><td class="num">440</td><td>21 Dec</td><td><b>no</b>: before provenance tracking</td></tr>
+<tr><td>ABC bank</td><td><code>simbench/bank/canon/</code></td><td class="num">166 + copies</td><td>21 Dec</td><td><b>no</b>: before provenance tracking</td></tr>
+</table>
+<div class="card warn">
+<h3>So "re-extract the families and ABC canonical files" means</h3>
+<p>Run stage 2 (<code>canon/extract.py --tree ...</code>) again on those two collections, so their stored files are written by the
+current extractor. Nothing about the method changes.</p>
+<p>Why it matters:</p>
+<ul style="margin-bottom:2mm">
+  <li>Their files predate the provenance numbers that tie a face to its STEP entities (<code>prov</code> holds a different numbering
+    there), and they have no pipeline log.</li>
+  <li>As a result, the viewer cannot show their pipeline, and the STEP-content view cannot tie colours and other items to faces.
+    It now says so rather than highlighting the wrong faces.</li>
+  <li>The geometry in those files should be the same: families are generated clean, and the ABC bank has no geometry outside
+    solids. Re-running their benchmarks afterwards would confirm that the reported numbers stand.</li>
+</ul>
+<p style="margin-bottom:0">Cost: a few hours of computing (about 600 files, several in parallel), then the patterns, the benchmark runs and a viewer
+rebuild for those two collections.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>Environments and commands</h2>
+<table>
+<tr><th style="width:17%">env</th><th style="width:30%">runs</th><th>example</th></tr>
+<tr><td>cadquery</td><td>OpenCascade: stages 1–2, STEP content, benchmark generation</td>
+  <td><code>python -m canon.extract FILE.step -o OUT</code><br><code>python -m canon.content FILE.step --canon OUT -o OUT.content.json</code></td></tr>
+<tr><td>(SWI-Prolog)</td><td>parser, patterns, proofs</td><td><code>swipl relational/patterns.pl -- OUT.pl</code></td></tr>
+<tr><td>deeplog</td><td>the match: training and scores</td><td><code>python -m relational.deeplog_sim train --rule match ...</code></td></tr>
+<tr><td>smartem</td><td>kernels, evaluation, viewer build and server</td>
+  <td><code>python -m simbench.nist.evaluate --label geometry</code><br><code>python -m viewer.serve --port 8811</code></td></tr>
+</table>
+
+</body>
+</html>
