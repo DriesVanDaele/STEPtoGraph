@@ -1,0 +1,4 @@
+simbench/synthetic/canon: 56/56 identical, 4317 instances, time old 6.4s new 5.8s, no output: 0
+data/nist_pmi/canon: 32/32 identical, 30039 instances, time old 4.7s new 4.7s, no output: 0
+simbench/families/canon: 440/440 identical, 33719 instances, time old 7.2s new 8.0s, no output: 0
+simbench/bank/canon: 997/997 identical, 119403 instances, time old 68.7s new 73.2s, no output: 0

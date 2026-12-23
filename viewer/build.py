@@ -370,6 +370,17 @@ def build_collection(coll, args, profiles, vocab_of):
     return entry
 
 
+def write_logic(coll):
+    """logic/C/G/M.json per model: the proofs and why-nots of relational/explain.py,
+    for a change in the patterns or the background knowledge that leaves the
+    instances as they are (otherwise rebuild)."""
+    from relational import explain
+    keys = {f"{coll.canon / Path(m['file']).with_suffix('')}.pl": f"{coll.name}/{g['name']}/{m['name']}"
+            for g in coll.groups for m in g["models"]}
+    for f, proofs in explain.proofs(list(keys)).items():
+        write_json(OUT / "logic" / f"{keys[f]}.json", proofs)
+
+
 def write_content(coll):
     """content/C/G/M.json per model with an extracted M.content.json; returns the
     collection's overview."""
@@ -444,6 +455,8 @@ def main():
     ap.add_argument("--neighbours", type=int, default=10, help='"all": explained neighbours per model')
     ap.add_argument("--no-meshes", action="store_true", help="keep existing mesh files")
     ap.add_argument("--content-only", action="store_true", help="refresh content/ only")
+    ap.add_argument("--logic-only", action="store_true",
+                    help="refresh logic/ only (the rules changed, their instances did not)")
     ap.add_argument("--update", action="store_true",
                     help="rebuild only --collections, keeping the others (and the feature vocabulary) of the existing build")
     ap.add_argument("--match", default=MATCH, help="deeplog match method to explain ('' for none)")
@@ -455,6 +468,12 @@ def main():
         for c in args.collections.split(","):
             shutil.rmtree(OUT / "content" / c, ignore_errors=True)
             write_content(COLLECTIONS[c]())
+        return
+    if args.logic_only:
+        from relational import explain
+        write_json(OUT / "logic" / "sources.json", explain.sources())
+        for c in args.collections.split(","):
+            write_logic(COLLECTIONS[c]())
         return
     cached_similarity()
     profiles = args.features.split(",")

@@ -75,17 +75,24 @@ export async function renderLogic() {
     logicPattern = order.find(differs) ?? order[0];
   const src = logic.sources.patterns[logicPattern];
   el.innerHTML = `
-    <p class="hint">The rules of <code>relational/patterns.pl</code> as written, with the proof of every instance and, where a
+    <p class="hint">The rules of <code>relational/patterns.pl</code> as written, over the background knowledge of
+      <code>relational/primitives.pl</code>, with the proof of every instance and, where a
       model has none of a pattern, why not: the deepest failure of the rule (<code>relational/explain.pl</code>, a
       meta-interpreter). Numbers in goals are in mm and radians, rounded to 4 digits. <b>Hover</b> a face or edge id
       (<span class="node">f7</span>) or an instance to see it on the model.</p>
     <div class="chips">${order.map((p) => `<button class="chip ${p === logicPattern ? "on" : ""} ${differs(p) ? "differs" : ""}" data-logic="${p}">${p} <span class="other">${ms.map((m) => count(m, p)).join("|")}</span></button>`).join("")}</div>
     <h3>Rule</h3>
     ${src.clauses.map((c) => `<pre class="prolog">${prolog(c)}</pre>`).join("")}
-    ${src.helpers.length ? `<details class="helpers"><summary>Helper predicates (${src.helpers.length}): ${esc(src.helpers.join(", "))}</summary>
-      ${src.helpers.map((h) => logic.sources.defs[h] ? `<pre class="prolog">${prolog(logic.sources.defs[h])}</pre>` : "").join("")}</details>` : ""}
+    ${defsBlock("Helper predicates", "relational/patterns.pl", src.helpers)}
+    ${defsBlock("Background knowledge", "relational/primitives.pl", src.background ?? [])}
     <div class="instances logic-sides${ms.length === 1 ? " one" : ""}">${ms.map((m, sd) => `<div>${tag(sd)} <b>${esc(m.name)}</b>: ${count(m, logicPattern)}
         ${sideLogic(sd, m, logicPattern)}</div>`).join("")}</div>`;
+}
+
+function defsBlock(title, file, names) {
+  if (!names.length) return "";
+  return `<details class="helpers"><summary>${title} (${names.length}, <code>${file}</code>): ${esc(names.join(", "))}</summary>
+      ${names.map((h) => logic.sources.defs[h] ? `<pre class="prolog">${prolog(logic.sources.defs[h])}</pre>` : "").join("")}</details>`;
 }
 
 export function showLogic(pattern) {

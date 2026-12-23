@@ -16,8 +16,10 @@ Per file, a line "# FILE", then
                                           before it failed (the clause's own)
 
 A meta-interpreter runs the pattern clauses. Predicates defined in
-patterns.pl are expanded (their clauses are interpreted), everything else
-(library predicates, the facts, and predicates that cut) is called as is. "Deepest failure": among all
+patterns.pl or in the background knowledge (primitives.pl) are expanded
+(their clauses are interpreted, in their own module), everything else
+(library predicates, the facts, predicates that cut and meta-predicates) is
+called as is. "Deepest failure": among all
 failed goals, the one reached after the most successful goals on its branch,
 the usual explanation of a failed query: e.g. for circular_pattern, the
 angular-gap check of a group of congruent holes that is on a circle but not
@@ -58,7 +60,7 @@ functor_spec(N, P) :-
 proofs :-
     retractall(seen(_)),
     forall(( clause(patterns:pattern(P, S0), Body),
-             solve_tree(Body, 1, Tree),
+             solve_tree(Body, patterns, 1, Tree),
              msort(S0, S),
              instance_text(P, T),
              \+ seen(T) ),
@@ -74,20 +76,21 @@ instance_text(P, T) :-
     maplist(patterns:arg_text, Args, Ts),
     atomic_list_concat([Name|Ts], '|', T).
 
-% solve_tree(+Goal, +Depth, -Trees): prove Goal, keeping the instantiated
-% goals (and, down to depth 2, the goals of the helper clauses they used)
-solve_tree(true, _, []) :- !.
-solve_tree((A, B), D, T) :- !, solve_tree(A, D, TA), solve_tree(B, D, TB), append(TA, TB, T).
-solve_tree((C -> X ; Y), D, T) :- !, ( call(patterns:C) -> solve_tree(X, D, T) ; solve_tree(Y, D, T) ).
-solve_tree((A ; B), D, T) :- !, ( solve_tree(A, D, T) ; solve_tree(B, D, T) ).
-solve_tree(G, D, [node(G, D, Sub)]) :-
-    D < 3, user_pred(G), !,
-    clause(patterns:G, Body),
+% solve_tree(+Goal, +Module, +Depth, -Trees): prove Goal in Module, keeping
+% the instantiated goals (and, down to depth 2, the goals of the clauses they
+% used)
+solve_tree(true, _, _, []) :- !.
+solve_tree((A, B), M, D, T) :- !, solve_tree(A, M, D, TA), solve_tree(B, M, D, TB), append(TA, TB, T).
+solve_tree((C -> X ; Y), M, D, T) :- !, ( call(M:C) -> solve_tree(X, M, D, T) ; solve_tree(Y, M, D, T) ).
+solve_tree((A ; B), M, D, T) :- !, ( solve_tree(A, M, D, T) ; solve_tree(B, M, D, T) ).
+solve_tree(G, M, D, [node(G, D, Sub)]) :-
+    D < 3, user_pred(G, M, H), !,
+    clause(H:G, Body),
     D1 is D + 1,
-    solve_tree(Body, D1, Sub0),
+    solve_tree(Body, H, D1, Sub0),
     ( D1 =< 2 -> Sub = Sub0 ; Sub = [] ).
-solve_tree(G, D, [node(G, D, [])]) :-
-    call(patterns:G).
+solve_tree(G, M, D, [node(G, D, [])]) :-
+    call(M:G).
 
 print_tree(Ts) :- forall(member(T, Ts), print_node(T)).
 print_node(node(G, D, Sub)) :-
@@ -106,7 +109,7 @@ why_not(N) :-
     functor_spec(N, P),
     format("W\t~w~n", [N]),
     ( catch(call_with_time_limit(20, \+ ( clause(patterns:pattern(P, _), Body),
-                                          solve_f(Body, 0, _, [], [], _) )), _, true) -> true ; true ),
+                                          solve_f(Body, patterns, 0, _, [], [], _) )), _, true) -> true ; true ),
     (   best(_, Chain, Done)
     ->  reverse(Chain, Top),
         forall(nth1(K, Top, G), ( goal_text(G, Tx), format("F\t~w\t~w~n", [K, Tx]) )),
@@ -115,34 +118,35 @@ why_not(N) :-
     ;   true
     ).
 
-% solve_f(+Goal, +Progress0, -Progress, +Chain, +Done0, -Done):
-% Progress counts successful goals on the branch, Chain the enclosing goals,
-% Done the clause-level goals that succeeded so far (for the report)
-solve_f(true, P, P, _, D, D) :- !.
-solve_f((A, B), P0, P, Ch, D0, D) :- !,
-    solve_f(A, P0, P1, Ch, D0, D1), solve_f(B, P1, P, Ch, D1, D).
-solve_f((C -> X ; Y), P0, P, Ch, D0, D) :- !,
-    ( call(patterns:C) -> solve_f(X, P0, P, Ch, D0, D) ; solve_f(Y, P0, P, Ch, D0, D) ).
-solve_f((A ; B), P0, P, Ch, D0, D) :- !,
-    ( solve_f(A, P0, P, Ch, D0, D) ; solve_f(B, P0, P, Ch, D0, D) ).
-solve_f(\+ G, P0, P, _, D, D) :- !, \+ call(patterns:G), P is P0 + 1.
-solve_f(forall(C, A), P0, P, Ch, D0, D) :- !,
+% solve_f(+Goal, +Module, +Progress0, -Progress, +Chain, +Done0, -Done):
+% Goal runs in Module; Progress counts successful goals on the branch, Chain
+% the enclosing goals, Done the clause-level goals that succeeded so far (for
+% the report)
+solve_f(true, _, P, P, _, D, D) :- !.
+solve_f((A, B), M, P0, P, Ch, D0, D) :- !,
+    solve_f(A, M, P0, P1, Ch, D0, D1), solve_f(B, M, P1, P, Ch, D1, D).
+solve_f((C -> X ; Y), M, P0, P, Ch, D0, D) :- !,
+    ( call(M:C) -> solve_f(X, M, P0, P, Ch, D0, D) ; solve_f(Y, M, P0, P, Ch, D0, D) ).
+solve_f((A ; B), M, P0, P, Ch, D0, D) :- !,
+    ( solve_f(A, M, P0, P, Ch, D0, D) ; solve_f(B, M, P0, P, Ch, D0, D) ).
+solve_f(\+ G, M, P0, P, _, D, D) :- !, \+ call(M:G), P is P0 + 1.
+solve_f(forall(C, A), M, P0, P, Ch, D0, D) :- !,
     % fails exactly when some C has A failing: interpret A for that C
-    (   call(patterns:C), \+ call(patterns:A)
+    (   call(M:C), \+ call(M:A)
     ->  copy_term(forall(C, A), Shown),
-        ( solve_f(A, P0, _, [forall(C, A)|Ch], D0, _) -> true ; true ),
+        ( solve_f(A, M, P0, _, [forall(C, A)|Ch], D0, _) -> true ; true ),
         record(P0, [Shown|Ch], D0), fail
     ;   P is P0 + 1, D = [forall(C, A)|D0]
     ).
-solve_f(G, P0, P, Ch, D0, D) :-
-    user_pred(G), !,
-    (   clause(patterns:G, Body),
-        solve_f(Body, P0, P1, [G|Ch], D0, _)
+solve_f(G, M, P0, P, Ch, D0, D) :-
+    user_pred(G, M, H), !,
+    (   clause(H:G, Body),
+        solve_f(Body, H, P0, P1, [G|Ch], D0, _)
     *-> P is P1 + 1, done(Ch, G, D0, D)
     ;   record(P0, [G|Ch], D0), fail
     ).
-solve_f(G, P0, P, Ch, D0, D) :-
-    (   call(patterns:G)
+solve_f(G, M, P0, P, Ch, D0, D) :-
+    (   call(M:G)
     *-> P is P0 + 1, done(Ch, G, D0, D)
     ;   record(P0, [G|Ch], D0), fail
     ).
@@ -157,18 +161,22 @@ record(P, Chain, Done) :-
         assertz(best(P, C, D))
     ).
 
-user_pred(G) :-
+% user_pred(+G, +M, -H): G, called in module M, is defined in H, one of the
+% interpreted modules (the patterns and the background knowledge)
+user_pred(G, M, H) :-
     callable(G),
-    \+ predicate_property(patterns:G, imported_from(_)),
-    \+ predicate_property(patterns:G, dynamic),
-    \+ predicate_property(patterns:G, built_in),
-    predicate_property(patterns:G, number_of_clauses(_)),
-    \+ has_cut(G).
+    ( predicate_property(M:G, imported_from(H0)) -> H = H0 ; H = M ),
+    memberchk(H, [patterns, primitives]),
+    \+ predicate_property(H:G, dynamic),
+    \+ predicate_property(H:G, built_in),
+    \+ predicate_property(H:G, meta_predicate(_)),
+    predicate_property(H:G, number_of_clauses(_)),
+    \+ has_cut(H, G).
 
 % predicates whose clauses cut are called, not interpreted (no cut semantics here)
-has_cut(G) :-
+has_cut(M, G) :-
     functor(G, N, A), functor(H, N, A),
-    clause(patterns:H, B), sub_term(X, B), X == !, !.
+    clause(M:H, B), sub_term(X, B), X == !, !.
 
 % --------------------------------------------------------------------------
 %   Printing: floats to 4 significant digits, long lists shortened

@@ -6,8 +6,9 @@ proofs(fact_files)  per file: for every distinct pattern instance its first
                     proof (relational/explain.pl), and for every feature
                     pattern the part lacks, why not (the deepest failure)
 sources()           per pattern, its clauses in relational/patterns.pl as
-                    written (with their comments) and the helper predicates
-                    they use, transitively
+                    written (with their comments), the helper predicates of
+                    patterns.pl and the background knowledge
+                    (relational/primitives.pl) they use, transitively
 """
 
 import json
@@ -18,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PATTERNS = ROOT / "relational" / "patterns.pl"
+PRIMITIVES = ROOT / "relational" / "primitives.pl"
 EXPLAIN = ROOT / "relational" / "explain.pl"
 
 
@@ -58,7 +60,7 @@ def proofs(fact_files, chunk=20):
 
 HEAD = re.compile(r"^([a-z][A-Za-z0-9_]*)\s*(\(|:-|\.)")
 CALL = re.compile(r"\b([a-z][A-Za-z0-9_]*)\(")
-META = re.compile(r"\b(?:maplist|include|exclude|partition|foldl|forall|findall|setof|bagof|aggregate_all)\(\s*([a-z][A-Za-z0-9_]*)\b")
+META = re.compile(r"\b(?:maplist|include|exclude|partition|foldl|forall|findall|setof|bagof|aggregate_all|classes)\(\s*([a-z][A-Za-z0-9_]*)\b")
 
 
 def _code(line):
@@ -100,14 +102,19 @@ def _clauses(text):
     return out
 
 
-def sources(path=PATTERNS):
-    """{"patterns": {name: {"clauses": [text], "helpers": [predicate names]}},
-        "defs": {predicate name: text of its clauses}}"""
+def sources(path=PATTERNS, bk=PRIMITIVES):
+    """{"patterns": {name: {"clauses": [text], "helpers": [predicate names],
+                             "background": [predicate names]}},
+        "defs": {predicate name: text of its clauses}}
+    helpers are defined in patterns.pl, background in primitives.pl."""
     cl = _clauses(Path(path).read_text())
-    defs = {}
+    defs, in_bk = {}, set()
     for head, pat, text in cl:
         if head != "pattern":
             defs.setdefault(head, []).append(text)
+    for head, _, text in _clauses(Path(bk).read_text()):
+        defs.setdefault(head, []).append(text)
+        in_bk.add(head)
 
     def calls(text):
         body = text.split(":-", 1)[1] if ":-" in text else ""
@@ -128,7 +135,10 @@ def sources(path=PATTERNS):
                 continue
             p["helpers"].append(n)
             todo += [m for d in defs[n] for m in calls(d) if m not in p["helpers"]]
-    used = {h for p in pats.values() for h in p["helpers"]}
+    for p in pats.values():
+        p["background"] = [h for h in p["helpers"] if h in in_bk]
+        p["helpers"] = [h for h in p["helpers"] if h not in in_bk]
+    used = {h for p in pats.values() for h in p["helpers"] + p["background"]}
     return {"patterns": pats, "defs": {n: "\n\n".join(t) for n, t in defs.items() if n in used}}
 
 

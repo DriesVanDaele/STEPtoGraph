@@ -107,7 +107,7 @@ This traceability is the main thing that sets the approach apart from learned em
 
   <g class="main"><rect x="230" y="300" width="240" height="56" rx="6"/>
     <text class="t" x="350" y="317" text-anchor="middle">3  Relational patterns</text>
-    <text class="m" x="350" y="332" text-anchor="middle">relational/patterns.pl  [swipl]</text>
+    <text class="m" x="350" y="332" text-anchor="middle">relational/primitives.pl + patterns.pl  [swipl]</text>
     <text class="d" x="350" y="347" text-anchor="middle">hole(0.14)  family(hole, 2, 0.14) ...</text></g>
 
   <g class="main"><rect x="230" y="376" width="240" height="84" rx="6"/>
@@ -259,9 +259,14 @@ which faces were merged, which B-splines recognised, what was left outside the s
 <!-- ============================================================ -->
 <div class="stage">
 <h2>3  Relational patterns</h2>
-<div class="meta"><b>Module:</b> <code>relational/patterns.pl</code> (SWI-Prolog), called from <code>relational/kernel.py</code> (<code>derive</code>)</div>
-<p>A small, hand-written vocabulary of Prolog rules recognises structures an engineer would name. Each rule reads the
-canonical facts. Each <i>instance</i> it finds carries a few numbers, always relative to the scale <i>L</i>
+<div class="meta"><b>Modules:</b> <code>relational/primitives.pl</code> (background knowledge) and <code>relational/patterns.pl</code> (SWI-Prolog), called from <code>relational/kernel.py</code> (<code>derive</code>)</div>
+<p>The <b>background knowledge</b> (<code>primitives.pl</code>) reads the canonical facts and offers them as elementary
+predicates. Some are direct readings: <code>face</code>, <code>surface</code>, <code>radius</code>, <code>convexity</code>,
+<code>adjacent</code>, <code>axis_of</code>. Others are basic geometric relations over them: <code>coaxial</code>,
+<code>parallel</code>, <code>perpendicular</code>, <code>congruent</code>, <code>regular_polygon</code>, <code>on_line</code>,
+<code>equal_gaps</code>. None of them knows a design feature.
+A small, hand-written vocabulary of Prolog rules (<code>patterns.pl</code>) recognises structures an engineer would name.
+Each rule is a definition over the background knowledge only. Each <i>instance</i> it finds carries a few numbers, always relative to the scale <i>L</i>
 (or angles, or area shares), and the list of faces and edges it was derived from (its <i>support</i>):</p>
 <table>
 <tr><th style="width:36%">pattern</th><th>holds for</th></tr>
@@ -284,7 +289,8 @@ adjacency|cylinder-concave|plane-none|convex|@e12+f3+f9</pre>
 <p>Each instance is produced exactly once, however many ways it can be proved. <code>relational/explain.pl</code> records
 one proof per instance and, for patterns a part lacks, how far the rule got before failing; the viewer's <i>Logic</i> tab shows both.
 The patterns belong to the similarity layer, not to the representation: they can be changed, or later learned (planned), without
-re-extracting anything.</p>
+re-extracting anything. The hand-written set is frozen in <code>relational/patterns_handwritten.pl</code>, as the reference for
+learned patterns; on 23 December 2026 it gave the same output as <code>patterns.pl</code> on all 1525 benchmark files.</p>
 </div>
 
 <!-- ============================================================ -->

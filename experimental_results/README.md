@@ -19,3 +19,7 @@ output.
   canonical representation split into stages (identical output on all 1525 files, same speed); old families/ABC files give the same patterns
 - [2026-12-23_nist_case_label](2026-12-23_nist_case_label/README.md):
   the match's NIST case-label "drop" was a 1e-12 tie; chamfer's lead is sampling noise; d2 on NIST geometry is 0.984 over seeds (above the match); tie rule unified in mAP
+- [2026-12-23_primitives](2026-12-23_primitives/README.md):
+  background knowledge made explicit (relational/primitives.pl, 72 predicates); hand-written patterns frozen; new patterns.pl identical on all 1525 files
+- [2026-12-23_claudien](2026-12-23_claudien/README.md):
+  Claudien prototype over ground models of the background knowledge; 2417 clauses on the families benchmark, generator design rules recovered (cam eccentric, washer concentric, ...); redundancy and numbers are the next steps
