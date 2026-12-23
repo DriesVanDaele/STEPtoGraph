@@ -1,7 +1,8 @@
 """Serve the viewer and compare any two parts on demand (smartem env).
 
     python -m viewer.serve [--port 8000]
-    # then open http://127.0.0.1:8000
+    # then open http://127.0.0.1:8000            (compare two parts: index.html)
+    #        or http://127.0.0.1:8000/part.html  (one part in full; upload your own)
 
 Static files as python -m http.server --directory viewer, plus
 
@@ -13,6 +14,17 @@ noise of the point-cloud methods) and the DeepLog match explanation, in the
 format of a group of two in data/groups/: {"dist": {method: [[..]]}, "noise":
 {method: [mean, spread]}, "match": {"sim": [[..]], "pairs": {"0,1": ...}}}.
 
+    POST /api/upload?name=FILE.stp     (body: the file) read a STEP file of your
+                                       own for the part viewer (part.html)
+    GET  /api/uploads                  the uploaded parts [{key, name}]
+    GET  /api/model?key=uploads/...    an uploaded part, as a model of the viewer data
+
+An upload runs what the build runs for a model (canonical extraction and STEP
+content in the cadquery env, $CADQUERY_PYTHON; patterns and proofs), each step
+in its own process with a time limit. Everything stays in viewer/.cache/uploads
+(files/, canon/, data/ with the viewer files, served as data/<kind>/uploads/...),
+keyed by the file's hash, so a file is read once. Serve on localhost only.
+
 A distance of one pair does not depend on the other parts it was computed
 with (cosine distance of the two parts' vectors, point clouds seeded by the
 part's name), so it equals the precomputed one where both exist. Answers are
@@ -23,6 +35,9 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import subprocess
+import sys
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -35,6 +50,10 @@ from viewer import build
 
 HERE = Path(__file__).resolve().parent
 CACHE = HERE / ".cache"
+UPLOADS = CACHE / "uploads"
+MAX_UPLOAD = 64 << 20
+CADQUERY = os.environ.get("CADQUERY_PYTHON", str(Path.home() / "anaconda3/envs/cadquery/bin/python"))
+UPLOAD_KEY = re.compile(r"^uploads/[0-9a-f]{12}/[\w.-]{1,80}$")
 LOCK = threading.Lock()          # one computation at a time: memory is the limit
 
 
@@ -105,9 +124,100 @@ def compare(cat, ka, kb, methods, profiles, points, match):
     return out
 
 
+def run_step(args, what, timeout=900):
+    p = subprocess.run(args, capture_output=True, text=True, cwd=build.ROOT, timeout=timeout)
+    if p.returncode:
+        tail = (p.stderr or p.stdout).strip().splitlines()[-3:]
+        raise RuntimeError(f"{what} failed (exit {p.returncode}): {' / '.join(tail) or 'no output (the reader crashed)'}")
+
+
+def upload(name, data):
+    """Read an uploaded STEP file as the build reads a model; returns (key, cached)."""
+    ext = Path(name).suffix.lower()
+    if ext not in (".stp", ".step"):
+        raise ValueError("not a STEP file (.stp, .step)")
+    if not data.lstrip()[:20].upper().startswith(b"ISO-10303-21"):
+        raise ValueError("not a STEP file: it does not start with ISO-10303-21")
+    h = hashlib.sha1(data).hexdigest()[:12]
+    stem_name = re.sub(r"[^\w.-]", "_", Path(name).stem)[:80] or "part"
+    key = f"uploads/{h}/{stem_name}"
+    rec_path = UPLOADS / "data" / "models" / f"{key}.json"
+    if rec_path.exists():
+        return key, True
+    src = UPLOADS / "files" / h / f"{stem_name}{ext}"
+    src.parent.mkdir(parents=True, exist_ok=True)
+    src.write_bytes(data)
+    stem = UPLOADS / "canon" / h / stem_name
+    stem.parent.mkdir(parents=True, exist_ok=True)
+    run_step([CADQUERY, "-m", "canon.extract", str(src), "-o", str(stem)], "canonical extraction")
+    try:
+        run_step([CADQUERY, "-m", "canon.content", str(src), "--canon", str(stem), "-o", f"{stem}.content.json"],
+                 "STEP content")
+    except (RuntimeError, subprocess.TimeoutExpired) as e:
+        print(f"{key}: {e}", flush=True)                 # the part is still shown, without content
+    from relational import explain
+    from relational.kernel import derive
+    from simbench.nist.data import canon_signature
+    pl = f"{stem}.pl"
+    insts = derive([pl], support=True)[pl]
+    proofs = explain.proofs([pl])[pl]
+    cj = json.loads(Path(f"{stem}.json").read_text())
+    if not any(n["type"] == "face" for n in cj["nodes"]):
+        raise ValueError("no geometry could be read from this file (no faces)")
+    m = {"name": Path(name).stem, "design": {}, "export": {"uploaded": name},
+         "signature": canon_signature(cj), "volume": cj["meta"].get("volume")}
+    out = UPLOADS / "data"
+    rec = build.model_record(key, m, src, stem, insts, proofs, lambda f: 0, out)
+    rec["features"] = {}                                  # the kernel vocabulary is the build's
+    if Path(f"{stem}.content.json").exists():
+        (out / "content" / key).parent.mkdir(parents=True, exist_ok=True)
+        (out / "content" / f"{key}.json").write_text(Path(f"{stem}.content.json").read_text())
+    rec_path.parent.mkdir(parents=True, exist_ok=True)
+    rec_path.write_text(json.dumps(rec, separators=(",", ":")))
+    return key, False
+
+
+def uploads():
+    root = UPLOADS / "data" / "models"
+    recs = sorted(root.rglob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True) if root.exists() else []
+    return [{"key": str(p.relative_to(root).with_suffix("")), "name": p.stem} for p in recs]
+
+
 class Handler(SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        # the uploads' viewer files: data/<kind>/uploads/... -> .cache/uploads/data/<kind>/uploads/...
+        p = urlparse(path).path
+        m = re.match(r"^/data/(step|meshes|logic|content)/(uploads/.*)$", p)
+        if m and ".." not in p:
+            return str(UPLOADS / "data" / m.group(1) / m.group(2))
+        return super().translate_path(path)
+
+    def do_POST(self):
+        url = urlparse(self.path)
+        if url.path != "/api/upload":
+            return self.reply(404, {"error": "unknown"})
+        n = int(self.headers.get("Content-Length") or 0)
+        if n <= 0 or n > MAX_UPLOAD:
+            return self.reply(413, {"error": f"file too large (at most {MAX_UPLOAD >> 20} MB)" if n else "empty upload"})
+        data = self.rfile.read(n)
+        name = parse_qs(url.query).get("name", ["part.stp"])[0]
+        try:
+            with LOCK:
+                key, cached = upload(name, data)
+        except Exception as e:                  # noqa: BLE001 -- report to the page
+            return self.reply(422, {"error": f"{type(e).__name__}: {e}"})
+        self.reply(200, {"key": key, "cached": cached})
+
     def do_GET(self):
         url = urlparse(self.path)
+        if url.path == "/api/uploads":
+            return self.reply(200, uploads())
+        if url.path == "/api/model":
+            key = parse_qs(url.query).get("key", [""])[0]
+            p = UPLOADS / "data" / "models" / f"{key}.json"
+            if not UPLOAD_KEY.match(key) or not p.exists():
+                return self.reply(404, {"error": f"unknown part: {key}"})
+            return self.reply(200, json.loads(p.read_text()))
         if url.path != "/api/pair":
             return super().do_GET()
         q = parse_qs(url.query)

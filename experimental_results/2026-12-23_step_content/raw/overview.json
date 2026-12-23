@@ -1,0 +1,267 @@
+{
+ "synthetic": {
+  "files": 56,
+  "read": 56,
+  "items": {
+   "named product": 0,
+   "assembly": 3,
+   "colours": 0,
+   "layers": 0,
+   "validation properties": 0,
+   "semantic PMI": 0,
+   "PMI graphics": 0,
+   "saved views": 0
+  },
+  "classes": {
+   "assembly": {
+    "files": 3,
+    "mean_entities": 6
+   },
+   "curve_geometry": {
+    "files": 55,
+    "mean_entities": 396
+   },
+   "positioning": {
+    "files": 56,
+    "mean_entities": 884
+   },
+   "product": {
+    "files": 56,
+    "mean_entities": 11
+   },
+   "representation": {
+    "files": 56,
+    "mean_entities": 199
+   },
+   "surface_geometry": {
+    "files": 56,
+    "mean_entities": 21
+   },
+   "topology": {
+    "files": 56,
+    "mean_entities": 266
+   },
+   "units": {
+    "files": 56,
+    "mean_entities": 4
+   }
+  },
+  "pmi_totals": {
+   "dimensions": 0,
+   "tolerances": 0,
+   "datums": 0
+  },
+  "schemas": {
+   "AUTOMOTIVE_DESIGN": 56
+  },
+  "systems": {
+   "Open CASCADE 7.9": 56
+  }
+ },
+ "families": {
+  "files": 440,
+  "read": 440,
+  "items": {
+   "named product": 0,
+   "assembly": 0,
+   "colours": 0,
+   "layers": 0,
+   "validation properties": 0,
+   "semantic PMI": 0,
+   "PMI graphics": 0,
+   "saved views": 0
+  },
+  "classes": {
+   "curve_geometry": {
+    "files": 440,
+    "mean_entities": 352
+   },
+   "positioning": {
+    "files": 440,
+    "mean_entities": 629
+   },
+   "product": {
+    "files": 440,
+    "mean_entities": 10
+   },
+   "representation": {
+    "files": 440,
+    "mean_entities": 180
+   },
+   "surface_geometry": {
+    "files": 440,
+    "mean_entities": 17
+   },
+   "topology": {
+    "files": 440,
+    "mean_entities": 226
+   },
+   "units": {
+    "files": 440,
+    "mean_entities": 4
+   }
+  },
+  "pmi_totals": {
+   "dimensions": 0,
+   "tolerances": 0,
+   "datums": 0
+  },
+  "schemas": {
+   "AUTOMOTIVE_DESIGN": 440
+  },
+  "systems": {
+   "Open CASCADE 7.9": 440
+  }
+ },
+ "abc bank": {
+  "files": 166,
+  "read": 165,
+  "items": {
+   "named product": 165,
+   "assembly": 0,
+   "colours": 165,
+   "layers": 0,
+   "validation properties": 0,
+   "semantic PMI": 0,
+   "PMI graphics": 0,
+   "saved views": 1
+  },
+  "classes": {
+   "curve_geometry": {
+    "files": 165,
+    "mean_entities": 86
+   },
+   "positioning": {
+    "files": 165,
+    "mean_entities": 764
+   },
+   "presentation": {
+    "files": 165,
+    "mean_entities": 279
+   },
+   "product": {
+    "files": 165,
+    "mean_entities": 13
+   },
+   "representation": {
+    "files": 165,
+    "mean_entities": 7
+   },
+   "surface_geometry": {
+    "files": 165,
+    "mean_entities": 34
+   },
+   "topology": {
+    "files": 165,
+    "mean_entities": 427
+   },
+   "units": {
+    "files": 165,
+    "mean_entities": 7
+   },
+   "views": {
+    "files": 1,
+    "mean_entities": 49
+   }
+  },
+  "pmi_totals": {
+   "dimensions": 0,
+   "tolerances": 0,
+   "datums": 0
+  },
+  "schemas": {
+   "AUTOMOTIVE_DESIGN": 164,
+   "AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF": 1
+  },
+  "systems": {
+   "not stated": 89,
+   "ColorSegmentExtractor": 75,
+   "ST-DEVELOPER v20": 1
+  }
+ },
+ "nist": {
+  "files": 32,
+  "read": 32,
+  "items": {
+   "named product": 26,
+   "assembly": 24,
+   "colours": 29,
+   "layers": 17,
+   "validation properties": 16,
+   "semantic PMI": 21,
+   "PMI graphics": 21,
+   "saved views": 15
+  },
+  "classes": {
+   "admin": {
+    "files": 25,
+    "mean_entities": 148
+   },
+   "curve_geometry": {
+    "files": 32,
+    "mean_entities": 833
+   },
+   "pmi": {
+    "files": 24,
+    "mean_entities": 623
+   },
+   "positioning": {
+    "files": 32,
+    "mean_entities": 6885
+   },
+   "presentation": {
+    "files": 32,
+    "mean_entities": 627
+   },
+   "product": {
+    "files": 32,
+    "mean_entities": 253
+   },
+   "properties": {
+    "files": 24,
+    "mean_entities": 328
+   },
+   "representation": {
+    "files": 32,
+    "mean_entities": 248
+   },
+   "surface_geometry": {
+    "files": 32,
+    "mean_entities": 268
+   },
+   "tessellation": {
+    "files": 15,
+    "mean_entities": 467
+   },
+   "topology": {
+    "files": 32,
+    "mean_entities": 3123
+   },
+   "unclassified": {
+    "files": 16,
+    "mean_entities": 294
+   },
+   "units": {
+    "files": 32,
+    "mean_entities": 126
+   },
+   "views": {
+    "files": 21,
+    "mean_entities": 37
+   }
+  },
+  "pmi_totals": {
+   "dimensions": 572,
+   "tolerances": 328,
+   "datums": 754
+  },
+  "schemas": {
+   "AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF": 16,
+   "AP203_CONFIGURATION_CONTROLLED_3D_DESIGN_OF_MECHANICAL_PARTS_AND_ASSEMBLIES_MIM_LF": 13,
+   "CONFIG_CONTROL_DESIGN": 3
+  },
+  "systems": {
+   "not stated": 32
+  }
+ }
+}

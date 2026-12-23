@@ -1,0 +1,12 @@
+nist_ctc_02_asme1_ap242-e2.stp solids 1 faces in solids 635 faces outside solids 2 vol all 45468680 vol solids 47106788
+nist_ctc_04_asme1_ap242-e1.stp solids 1 faces in solids 483 faces outside solids 1 vol all 17518472 vol solids 17519780
+nist_ftc_07_asme1_ap242-e2.stp solids 1 faces in solids 304 faces outside solids 2 vol all 1726618 vol solids 1726244
+nist_ftc_08_asme1_ap242-e1-tg.stp solids 1 faces in solids 272 faces outside solids 1 vol all -313111 vol solids -503281
+nist_ftc_09_asme1_ap242-e1.stp solids 1 faces in solids 158 faces outside solids 5 vol all 137066 vol solids 136445
+nist_ftc_10_asme1_ap242-e2.stp solids 1 faces in solids 264 faces outside solids 18 vol all 188171 vol solids 188318
+nist_stc_07_asme1_ap242-e3.stp solids 1 faces in solids 304 faces outside solids 2 vol all 1726620 vol solids 1726248
+nist_stc_08_asme1_ap242-e3.stp solids 1 faces in solids 270 faces outside solids 1 vol all 388155 vol solids 503592
+nist_ctc_02_asme1_rc.stp solids 1 faces in solids 663 faces outside solids 1 vol all 47847994 vol solids 47100535
+nist_ctc_04_asme1_rd.stp solids 1 faces in solids 517 faces outside solids 1 vol all 17518568 vol solids 17519088
+nist_ctc_05_asme1_rd.stp solids 1 faces in solids 208 faces outside solids 1 vol all 12828991 vol solids 12694922
+nist_ctc_04_asme1_ap203.stp solids 1 faces in solids 405 faces outside solids 1 vol all 17518083 vol solids 17518889

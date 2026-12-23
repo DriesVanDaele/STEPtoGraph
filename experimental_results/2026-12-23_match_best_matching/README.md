@@ -88,3 +88,8 @@ python -m simbench.synthetic.evaluate --methods "$(cat raw/methods.txt)"
 python -m simbench.nist.evaluate --methods "$(cat raw/methods_nist.txt)" --label geometry
 python -m simbench.nist.evaluate --methods "$(cat raw/methods_nist.txt)" --label case
 ```
+
+**Update (2026-12-23, later):** the NIST numbers above predate the canonical fix for
+geometry outside the solid. After the fix the geometry label is unchanged for the match
+(0.969), and the case label is 0.872 (was 0.890). See
+`../2026-12-23_step_content/README.md`.

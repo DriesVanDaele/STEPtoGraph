@@ -10,7 +10,9 @@ whose triangles carry their canonical face index, and a polyline per canonical
 edge, for viewers: inspection, not similarity). Implements the part of docs/canonical_representation.md
 that the relational experiment needs:
 
-  S1  STEP reader (OpenCascade; lengths in mm)
+  S1  STEP reader (OpenCascade; lengths in mm); when there are solids, only the
+      solids (faces and edges outside them, e.g. reference planes, are left out
+      and recorded in meta.outside_solids)
   S2  analytic recognition of B-spline faces; merging of adjacent faces on the
       same surface and of edges between the same faces on the same curve
       (graph-level merge with history); seam edges dropped
@@ -71,7 +73,8 @@ from OCP.TopAbs import (TopAbs_EDGE, TopAbs_FACE, TopAbs_IN, TopAbs_REVERSED, To
                         TopAbs_SOLID, TopAbs_VERTEX)
 from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopLoc import TopLoc_Location
-from OCP.TopoDS import TopoDS
+from OCP.BRep import BRep_Builder
+from OCP.TopoDS import TopoDS, TopoDS_Compound
 from OCP.TopTools import TopTools_IndexedDataMapOfShapeListOfShape, TopTools_IndexedMapOfShape
 from OCP.gp import gp_Pnt, gp_Pnt2d, gp_Vec
 
@@ -504,10 +507,45 @@ def cluster(items, same):
 #   Main extraction
 # --------------------------------------------------------------------------
 
+def solids_only(shape, label):
+    """(shape, outside): when the shape has solids, only its solids, and what lay
+    outside them (faces, edges not on a face, as STEP ids and counts: supplemental
+    or construction geometry such as reference planes, which would otherwise enter
+    the graph, the volume, the centre and L). Without solids (sheet models) the
+    shape as read and outside None."""
+    solids = list(_explore(shape, TopAbs_SOLID))
+    if not solids:
+        return shape, None
+    inside = TopTools_IndexedMapOfShape()
+    for so in solids:
+        TopExp.MapShapes_s(so, TopAbs_FACE, inside)
+        TopExp.MapShapes_s(so, TopAbs_EDGE, inside)
+    faces = [f for f in _explore(shape, TopAbs_FACE) if not inside.Contains(f)]
+    edges = [e for e in _explore(shape, TopAbs_EDGE) if not inside.Contains(e)]
+    if not faces and not edges:
+        return shape, None
+    comp, b = TopoDS_Compound(), BRep_Builder()
+    b.MakeCompound(comp)
+    for so in solids:
+        b.Add(comp, so)
+    ids = lambda xs: sorted({i for i in (label(x) for x in xs) if i})
+    return comp, {"faces": len(faces), "edges": len(edges), "face_prov": ids(faces), "edge_prov": ids(edges)}
+
+
+def _explore(shape, kind):
+    exp, seen = TopExp_Explorer(shape, kind), TopTools_IndexedMapOfShape()
+    while exp.More():
+        if not seen.Contains(exp.Current()):
+            seen.Add(exp.Current())
+            yield exp.Current()
+        exp.Next()
+
+
 def extract(path):
     shape, how, reader = read_step(path)
     parsed = stepfile.parse(path)
     label = step_labeller(reader, list(parsed["entities"]))
+    shape, outside = solids_only(shape, label)
     vp = GProp_GProps()
     BRepGProp.VolumeProperties_s(shape, vp)
     if vp.Mass() > 1e-9:
@@ -724,9 +762,13 @@ def extract(path):
                             dropped, centre, L, kind, {"directions": len(dreps), "axes": len(areps),
                                                        "planes": len(preps), "centres": len(creps)},
                             len(vertices), len(bodies))
+    if outside:                                         # reading: what was left out
+        pipeline[1]["outside_solids"] = {**outside, "note": "faces and edges outside the solids (supplemental "
+                                         "or construction geometry) are left out"}
     return {
         "meta": {"source": str(path), "scale_L": L, "epsilon_mm": EPS, "kind": kind, "reader": how,
                  "valid": analyzer.IsValid(),                       # healing level 0
+                 "outside_solids": outside,
                  "volume": vp.Mass(), "faces_before_merge": len(recs), "edges_before_merge": len(erecs),
                  # canonical face of each face in OpenCascade's order (TopExp::MapShapes,
                  # as BRepNet / Fusion 360 Gallery .seg labels), to carry per-face labels over

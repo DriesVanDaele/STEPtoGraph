@@ -66,6 +66,18 @@ def refs(text):
     return [int(x) for x in REF.findall(STRING.sub("''", text))]
 
 
+def unit_name(txt):
+    """Name of a named unit entity's text: 'inch', 'millimetre', ... (None if not one)."""
+    m = re.search(r"CONVERSION_BASED_UNIT\s*\(\s*'([^']*)'", txt)
+    if m:
+        return m.group(1).lower()
+    m = re.search(r"SI_UNIT\s*\(\s*([.\w$]+)\s*,\s*\.(\w+)\.", txt)
+    if m:
+        prefix = m.group(1).strip(".").lower()
+        return ("" if prefix in ("$", "") else prefix) + m.group(2).lower()
+    return None
+
+
 def _length_unit(p):
     ents, types = p["entities"], p["types"]
     for i, t in types.items():

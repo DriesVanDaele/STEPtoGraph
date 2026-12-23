@@ -1,191 +1,26 @@
 // Similarity viewer: two models side by side, every method's verdict, and why.
 // Data: viewer/data/ (index.json, per-group files, loaded when shown), written by `python -m viewer.build`.
+// The panels shared with the single-model page (part.html) are in core.js,
+// patterns.js, logic.js, provenance.js, content.js and graph.js.
 
-import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
-
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const fmt = (x, d = 3) => (x == null ? "–" : Math.abs(x) >= 1000 ? x.toFixed(0) : Number(x.toPrecision(d)).toString());
+import { THREE, $, esc, fmt, ctx, View, preview, unpreview, stick, sticky, clearSticky } from "./core.js";
+import { fmtInst, groupInstances, instItems, hoverInstances, pickInstances, renderPatterns, kernelBreakdown } from "./patterns.js";
+import { logic, renderLogic, showLogic } from "./logic.js";
+import { renderPipeline, inspect, inspectStep, inspectHint } from "./provenance.js";
+import { renderContent } from "./content.js";
+import { graphs, renderGraphs, renderLabels, renderDesign, markGraphDirty, graphShown } from "./graph.js";
 
 // group: what A and B are compared in, a and b index it. With B from another group
 // (state.other), group is a pair computed on demand and ia, ib index home and other.
 const state = { data: null, coll: null, group: null, a: 0, b: 1, home: null, other: null, ia: 0, ib: 1 };
+const sideModel = (side) => state.group.models[side === 0 ? state.a : state.b];
+ctx.n = 2;
+ctx.model = sideModel;
 
 // ---------------------------------------------------------------- 3D views
 
-const CREASE = (30 * Math.PI) / 180;
-const NONE = 0xffffffff;
-const meshCache = new Map();
-
-async function loadMesh(url) {
-  // see viewer/build.py for the binary layout
-  if (!meshCache.has(url)) {
-    meshCache.set(url, fetch("data/" + url).then((r) => r.arrayBuffer()).then((buf) => {
-      const [nv, nt, nep, ne] = new Uint32Array(buf, 0, 4);
-      let o = 16;
-      const take = (T, n) => { const a = new T(buf, o, n); o += n * 4; return a; };
-      const pos = take(Float32Array, nv * 3), idx = take(Uint32Array, nt * 3), tfid = take(Uint32Array, nt);
-      const epts = take(Float32Array, nep * 3), eoff = take(Uint32Array, ne + 1);
-      // face id per vertex: OpenCascade triangulates face by face, so vertices are not shared
-      const vfid = new Float32Array(nv);
-      for (let t = 0; t < nt; t++) for (let k = 0; k < 3; k++) vfid[idx[3 * t + k]] = tfid[t] === NONE ? -1 : tfid[t];
-      const g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-      g.setAttribute("fid", new THREE.BufferAttribute(vfid, 1));
-      g.setIndex(new THREE.BufferAttribute(idx, 1));
-      g.computeBoundingBox();
-      const shaded = toCreasedNormals(g, CREASE);          // non-indexed, keeps fid
-      let edges, eid;
-      if (ne > 0) {
-        edges = new THREE.BufferGeometry();
-        edges.setAttribute("position", new THREE.BufferAttribute(epts, 3));
-        eid = new Int32Array(nep);
-        for (let e = 0; e < ne; e++) eid.fill(e, eoff[e], eoff[e + 1]);
-      } else {
-        edges = new THREE.EdgesGeometry(g, 30);
-        eid = new Int32Array(edges.getAttribute("position").count).fill(-1);
-      }
-      return { shaded, edges, eid, box: g.boundingBox };
-    }));
-  }
-  return meshCache.get(url);
-}
-
-const BASE_EDGE = new THREE.Color(0x1d2330), HI = new THREE.Color(0xffc21a), HI_EDGE = new THREE.Color(0xd0201b);
-
-class View {
-  constructor(el, color, side) {
-    this.el = el;
-    this.side = side;
-    this.color = new THREE.Color(color);
-    this.dim = this.color.clone().lerp(new THREE.Color(0xffffff), 0.55);
-    this.renderer = new THREE.WebGLRenderer({ antialias: true });
-    this.renderer.setPixelRatio(window.devicePixelRatio);
-    this.renderer.setClearColor(0xffffff);
-    el.appendChild(this.renderer.domElement);
-    this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(35, 1, 0.01, 1e5);
-    this.camera.position.set(1, -1.4, 1).multiplyScalar(3);
-    this.camera.up.set(0, 0, 1);
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.addEventListener("change", () => { this.render(); this.onChange?.(this); });
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a0, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-    sun.position.set(2, -3, 4);
-    this.camera.add(sun);
-    this.scene.add(this.camera);
-    this.group = new THREE.Group();
-    this.scene.add(this.group);
-    this.radius = 1;
-    this.framed = 1;
-    this.raycaster = new THREE.Raycaster();
-    const canvas = this.renderer.domElement;
-    canvas.addEventListener("pointerdown", (e) => { this.down = [e.clientX, e.clientY]; });
-    canvas.addEventListener("pointerup", (e) => {
-      if (!this.down || Math.hypot(e.clientX - this.down[0], e.clientY - this.down[1]) > 4) return;
-      this.onPick?.(this, this.pick(e));
-    });
-    new ResizeObserver(() => this.resize()).observe(el);
-  }
-  resize() {
-    const { clientWidth: w, clientHeight: h } = this.el;
-    this.renderer.setSize(w, h);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    this.render();
-  }
-  async show(url) {
-    this.url = url;
-    const loading = document.createElement("div");
-    loading.className = "loading";
-    loading.textContent = "loading…";
-    this.el.appendChild(loading);
-    const m = await loadMesh(url);
-    loading.remove();
-    if (this.url !== url) return;
-    this.group.clear();
-    const center = m.box.getCenter(new THREE.Vector3());
-    this.radius = m.box.getSize(new THREE.Vector3()).length() / 2 || 1;
-    // own colour buffers, shared positions (the same model may be on both sides)
-    const geo = new THREE.BufferGeometry();
-    for (const k of ["position", "normal", "fid"]) geo.setAttribute(k, m.shaded.getAttribute(k));
-    geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(geo.getAttribute("position").count * 3), 3));
-    const lgeo = new THREE.BufferGeometry();
-    lgeo.setAttribute("position", m.edges.getAttribute("position"));
-    lgeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(lgeo.getAttribute("position").count * 3), 3));
-    this.fid = geo.getAttribute("fid").array;
-    this.eid = m.eid;
-    this.mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: 0.55, metalness: 0.05,
-      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
-    }));
-    this.lines = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ vertexColors: true }));
-    this.lines.visible = $("edges").checked;
-    for (const o of [this.mesh, this.lines]) { o.position.copy(center).negate(); this.group.add(o); }
-    this.highlight(this.current ?? null);
-  }
-  // nodes: null, a Set of canonical node ids ("f3", "e12") to highlight, or a
-  // Map from node id to a colour (THREE.Color) for multi-colour highlighting
-  highlight(nodes) {
-    this.current = nodes;
-    if (!this.mesh) return;
-    const faces = new Map(), edges = new Map();
-    if (nodes) for (const n of nodes instanceof Map ? nodes.keys() : nodes) {
-      const c = nodes instanceof Map ? nodes.get(n) : null;
-      if (n[0] === "f") faces.set(+n.slice(1) - 1, c ?? HI);
-      else if (n[0] === "e") edges.set(+n.slice(1) - 1, c ?? HI_EDGE);
-    }
-    const any = faces.size + edges.size > 0;
-    const col = this.mesh.geometry.getAttribute("color");
-    for (let i = 0; i < this.fid.length; i++) {
-      const c = faces.get(this.fid[i]) ?? (any ? this.dim : this.color);
-      col.setXYZ(i, c.r, c.g, c.b);
-    }
-    col.needsUpdate = true;
-    const lc = this.lines.geometry.getAttribute("color");
-    for (let i = 0; i < this.eid.length; i++) {
-      const c = edges.get(this.eid[i]) ?? BASE_EDGE;
-      lc.setXYZ(i, c.r, c.g, c.b);
-    }
-    lc.needsUpdate = true;
-    this.render();
-  }
-  pick(e) {
-    if (!this.mesh) return null;
-    const r = this.renderer.domElement.getBoundingClientRect();
-    const p = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    this.raycaster.setFromCamera(p, this.camera);
-    const hit = this.raycaster.intersectObject(this.mesh)[0];
-    if (!hit) return null;
-    const f = this.fid[hit.face.a];
-    return f >= 0 ? `f${f + 1}` : null;
-  }
-  frame(radius) {
-    const dir = this.camera.position.clone().sub(this.controls.target).normalize();
-    const dist = radius / Math.sin((this.camera.fov * Math.PI) / 360) * 1.05;
-    this.controls.target.set(0, 0, 0);
-    this.camera.position.copy(dir.multiplyScalar(dist));
-    this.camera.near = dist / 100;
-    this.camera.far = dist * 100;
-    this.camera.updateProjectionMatrix();
-    this.controls.update();
-    this.render();
-  }
-  copyFrom(other) {
-    // same direction and relative zoom; distances follow each view's framing radius
-    const k = this.framed / other.framed;
-    this.camera.position.copy(other.camera.position).multiplyScalar(k);
-    this.camera.quaternion.copy(other.camera.quaternion);
-    this.controls.target.copy(other.controls.target).multiplyScalar(k);
-    this.controls.update();
-    this.render();
-  }
-  render() { this.renderer.render(this.scene, this.camera); }
-}
-
 const views = [new View($("canvas-a"), 0x6f9be0, 0), new View($("canvas-b"), 0xe5a464, 1)];
+ctx.views = views;
 let syncing = false;
 for (const v of views) {
   v.onChange = (src) => {
@@ -205,19 +40,6 @@ async function updateViews() {
   for (const v of views) { v.framed = $("common-scale").checked ? common : v.radius; v.frame(v.framed); }
   syncing = false;
 }
-
-// ---------------------------------------------------------------- highlighting
-// A sticky selection (click) per side; hovering previews and restores it.
-
-const sticky = [null, null];
-const preview = (sets) => views.forEach((v, i) => v.highlight(sets[i] ?? sticky[i]));
-const unpreview = () => views.forEach((v, i) => v.highlight(sticky[i]));
-function stick(sets) {
-  for (const i of [0, 1]) sticky[i] = sets[i] ?? null;
-  unpreview();
-  graphHighlight?.(sticky.map((s) => s instanceof Set ? s : new Set()));
-}
-const sideModel = (side) => state.group.models[side === 0 ? state.a : state.b];
 
 // ---------------------------------------------------------------- helpers
 
@@ -285,181 +107,6 @@ function renderSimilarity() {
   }
   $("similarity").innerHTML = html;
 }
-
-// ---------------------------------------------------------------- relational patterns
-
-function fmtArg(x) {
-  const n = Number(x);
-  if (x === "" || Number.isNaN(n)) return x;
-  return Number.isInteger(n) && !x.includes(".") ? x : Number(n.toPrecision(3)).toString();
-}
-const fmtInst = (inst) => `${inst[0]}(${inst.slice(1).map(fmtArg).join(", ")})`;
-
-// Pattern kernel variants, as relational/kernel.py weigh(): the breakdown below
-// reproduces the selected variant's cosine similarity exactly.
-const KERNELS = {
-  "rel": { log: false, block: false },
-  "rel-log": { log: true, block: false },
-  "rel-block": { log: false, block: true },
-  "rel-log-block": { log: true, block: true },
-};
-
-function kernelBreakdown(A, B, kernel) {
-  const { log, block } = KERNELS[kernel];
-  const vocab = state.data.feature_vocab, w = state.data.pattern_weights ?? {};
-  const pname = (k) => vocab[k].slice(0, vocab[k].indexOf("("));
-  const tf = (f) => {
-    const out = new Map();
-    for (const [k, n] of Object.entries(f)) out.set(+k, log ? Math.log1p(n) : n);
-    return out;
-  };
-  const ta = tf(A.features), tb = tf(B.features);
-  const norms = (t) => {                      // per pattern and overall squared norms
-    const per = new Map();
-    let all = 0;
-    for (const [k, x] of t) { per.set(pname(k), (per.get(pname(k)) ?? 0) + x * x); all += x * x; }
-    return { per, all };
-  };
-  const na = norms(ta), nb = norms(tb);
-  const dots = new Map();
-  for (const [k, x] of ta) if (tb.has(k)) dots.set(pname(k), (dots.get(pname(k)) ?? 0) + x * tb.get(k));
-  const contrib = new Map();
-  if (!block) {
-    const d = Math.sqrt(na.all * nb.all) || 1;
-    for (const [p, s] of dots) contrib.set(p, s / d);
-  } else {
-    const W = (n) => [...n.per.keys()].reduce((s, p) => s + (w[p] ?? 1), 0);
-    const d = Math.sqrt(W(na) * W(nb)) || 1;
-    for (const [p, s] of dots) contrib.set(p, ((w[p] ?? 1) * s) / Math.sqrt(na.per.get(p) * nb.per.get(p)) / d);
-  }
-  return contrib;
-}
-
-// identical instances collapse into one entry; each entry lists its instance indices
-function groupInstances(m, idxs) {
-  const map = new Map();
-  for (const i of idxs) {
-    const t = fmtInst(m.patterns[i]);
-    (map.get(t) ?? map.set(t, []).get(t)).push(i);
-  }
-  return [...map].map(([text, is]) => ({ text, is }));
-}
-
-function supportText(m, i, omit) {
-  const s = m.support[i].filter((n) => n !== omit);
-  return s.length > 6 ? `${s.slice(0, 6).join(", ")}, … (${s.length} nodes)` : s.join(", ");
-}
-
-function instItems(side, m, groups, omit) {
-  return groups.map((g) => {
-    const data = `data-side="${side}" data-is="${g.is.join(",")}"`;
-    const label = `${esc(g.text)}${g.is.length > 1 ? ` <span class="count">×${g.is.length}</span>` : ""}${g.note ?? ""}`;
-    if (g.is.length === 1)
-      return `<li class="inst ${g.cls ?? ""}" ${data} title="support: ${esc(supportText(m, g.is[0]))}">${label}</li>`;
-    return `<li class="group"><details><summary class="inst ${g.cls ?? ""}" ${data}>${label}</summary><ul>${
-      g.is.map((i) => `<li class="inst sub" data-side="${side}" data-is="${i}">${esc(supportText(m, i, omit))}</li>`).join("")
-    }</ul></details></li>`;
-  }).join("") || "<li class='shared'>none</li>";
-}
-
-function renderPatterns() {
-  const { group: g, a, b } = state;
-  const A = g.models[a], B = g.models[b];
-  const kernel = $("rel-kernel")?.value ?? "rel-log";
-  const contrib = kernelBreakdown(A, B, kernel);
-  const byPattern = new Map();
-  const get = (p) => byPattern.get(p) ?? byPattern.set(p, { a: [], b: [] }).get(p);
-  A.patterns.forEach((inst, i) => get(inst[0]).a.push(i));
-  B.patterns.forEach((inst, i) => get(inst[0]).b.push(i));
-  const sim = [...contrib.values()].reduce((s, x) => s + x, 0);
-
-  // collapsed entries of one side, compared with the other side's counts
-  const entries = (m, mine, other, otherIdx) => {
-    const theirs = new Map(groupInstances(other, otherIdx).map((x) => [x.text, x.is.length]));
-    return groupInstances(m, mine).map((x) => {
-      const n = theirs.get(x.text) ?? 0;
-      return { ...x, cls: n === x.is.length ? "shared" : "only",
-               note: n !== x.is.length ? ` <span class="other">(other side: ${n})</span>` : "" };
-    });
-  };
-  const rows = [...byPattern.entries()]
-    .map(([p, x]) => [p, x, contrib.get(p) ?? 0])
-    .sort((x, y) => y[2] - x[2] || (y[1].a.length + y[1].b.length) - (x[1].a.length + x[1].b.length))
-    .map(([p, x, c]) => {
-      const ea = entries(A, x.a, B, x.b), eb = entries(B, x.b, A, x.a);
-      const same = ea.every((m) => m.cls === "shared") && eb.every((m) => m.cls === "shared");
-      return `<details data-pattern="${esc(p)}">
-        <summary><span><code>${esc(p)}</code>${same ? "" : " <span class='bad' title='instances differ'>≠</span>"}</span>
-          <span class="num">${x.a.length}</span><span class="num">${x.b.length}</span>
-          <span><span class="bar" style="display:inline-block;width:80px;vertical-align:middle;margin:0">
-            <div style="width:${sim ? (100 * c) / sim : 0}%"></div></span>
-            <span class="num"> ${fmt(c, 2)}</span></span>
-        </summary>
-        <div class="instances"><div><span class="tag a">A</span><ul>${instItems(0, A, ea)}</ul></div>
-          <div><span class="tag b">B</span><ul>${instItems(1, B, eb)}</ul></div></div></details>`;
-    }).join("");
-  $("tab-patterns").innerHTML = `
-    <p class="hint">Pattern instances derived by <code>relational/patterns.pl</code> from each model's canonical facts.
-      Kernel <select id="rel-kernel">${Object.keys(KERNELS).map((k) => `<option${k === kernel ? " selected" : ""}>${k}</option>`).join("")}</select>:
-      cosine similarity <b>${fmt(sim, 3)}</b> (distance ${fmt(1 - sim, 3)}), split into the contributions of the
-      patterns (<code>-log</code>: counts damped to log(1+n); <code>-block</code>: each pattern weighted by
-      <code>relational/pattern_weights.csv</code> rather than by its number of instances).
-      Bold entries differ in number between the sides (values rounded to 3 digits); identical instances are collapsed (×n).
-      Values are relative to each model's scale L (A: ${fmt(A.canon.meta.scale_L)}, B: ${fmt(B.canon.meta.scale_L)} mm).
-      <b>Hover</b> a pattern or an instance to see its faces on the models; <b>click</b> an instance to keep it highlighted.</p>
-    <div class="pattern-head"><span>pattern</span><span class="num">A</span><span class="num">B</span><span>contribution</span></div>
-    ${rows || "<p class='hint'>no patterns</p>"}`;
-}
-
-const instSupport = (side, is) => {
-  const m = sideModel(side), s = new Set();
-  for (const i of String(is).split(",")) m.support[+i].forEach((n) => s.add(n));
-  return s;
-};
-const patternSupport = (side, name) => {
-  const m = sideModel(side), s = new Set();
-  m.patterns.forEach((inst, i) => { if (inst[0] === name) m.support[i].forEach((n) => s.add(n)); });
-  return s;
-};
-
-function hoverInstances(e, root) {
-  const el = e.target.closest(".inst");
-  if (el) {
-    const side = +el.dataset.side, sets = [null, null];
-    sets[side] = instSupport(side, el.dataset.is);
-    sets[1 - side] = new Set();
-    preview(sets);
-    return true;
-  }
-  return false;
-}
-function pickInstances(e) {
-  const el = e.target.closest(".inst");
-  if (!el) return;
-  const side = +el.dataset.side, sets = [null, null];
-  const same = el.classList.contains("picked");
-  document.querySelectorAll(".inst.picked").forEach((x) => x.classList.remove("picked"));
-  if (!same) {
-    el.classList.add("picked");
-    sets[side] = instSupport(side, el.dataset.is);
-  }
-  stick(sets);
-}
-
-$("tab-patterns").addEventListener("mouseover", (e) => {
-  if (hoverInstances(e)) return;
-  const sum = e.target.closest("details[data-pattern] > summary");
-  if (sum) {
-    const name = sum.parentElement.dataset.pattern;
-    preview([patternSupport(0, name), patternSupport(1, name)]);
-  }
-});
-$("tab-patterns").addEventListener("mouseleave", unpreview);
-$("tab-patterns").addEventListener("mouseout", (e) => {
-  if (!e.relatedTarget?.closest?.(".inst, details[data-pattern] > summary")) unpreview();
-});
-$("tab-patterns").addEventListener("click", pickInstances);
-$("tab-patterns").addEventListener("change", (e) => { if (e.target.id === "rel-kernel") renderPatterns(); });
 
 // ---------------------------------------------------------------- DeepLog match
 // The match rule (relational/deeplog_sim.py): per pattern type, every instance
@@ -808,403 +455,8 @@ $("tab-match").addEventListener("click", (e) => {
   pickInstances(e);
 });
 
-// ---------------------------------------------------------------- logic: rules, proofs, why not
-// data/logic/ (relational/explain.py): sources.json has every pattern's clauses as written in
-// relational/patterns.pl, per model the proof of every distinct instance and,
-// for every feature pattern it lacks, the deepest failure of the rule.
 
-let logic = null, logicPattern = null;      // {sources, models: {key: proofs and why not}}
-const modelKey = (m) => m.key;
-async function loadLogic(ms) {
-  if (!logic) logic = { sources: await (await fetch("data/logic/sources.json")).json(), models: {} };
-  await Promise.all(ms.filter((m) => !(m.key in logic.models)).map(async (m) => {
-    const r = await fetch(`data/logic/${m.key}.json`);
-    logic.models[m.key] = r.ok ? await r.json() : {};
-  }));
-}
-const FEATURE_PATTERNS = ["hole", "boss", "hole_end", "fillet", "bevel", "coaxial", "family",
-                          "circular_pattern", "linear_pattern", "plane_gap", "shells"];
-
-// face and edge ids in goal text become hoverable
-const linkNodes = (side, text) => esc(text).replace(/\b([fe]\d+)\b/g, `<span class="node" data-side="${side}" data-node="$1">$1</span>`);
-
-function prolog(text) {
-  return text.split("\n").map((l) => {
-    const k = l.indexOf("%");
-    const code = k < 0 ? l : l.slice(0, k), cm = k < 0 ? "" : l.slice(k);
-    return esc(code).replace(/^([a-z][A-Za-z0-9_]*)(?=\()/, "<b>$1</b>") + (cm ? `<span class="cm">${esc(cm)}</span>` : "");
-  }).join("\n");
-}
-
-function proofList(side, steps) {
-  return `<ol class="proof">${steps.map(([d, g]) => `<li class="d${d}"><span class="ok">✓</span> ${linkNodes(side, g)}</li>`).join("")}</ol>`;
-}
-
-function whyNot(side, m, pat) {
-  const w = logic.models[modelKey(m)]?.why_not?.[pat];
-  if (!w) return `<p class="other">${FEATURE_PATTERNS.includes(pat) ? "No explanation exported." : "None (not a feature pattern: no explanation)."}</p>`;
-  if (!w.chain.length) return `<p class="other">No candidate even starts the rule (its first goal has no solution).</p>`;
-  return `<p><b>Why not:</b> the rule gets furthest on this branch:</p>
-    <ol class="proof">${w.passed.map((g) => `<li class="d1"><span class="ok">✓</span> ${linkNodes(side, g)}</li>`).join("")}
-    ${w.chain.map((g, k) => `<li class="d${Math.min(3, k + 1)} ${k === w.chain.length - 1 ? "fail" : ""}"><span class="${k === w.chain.length - 1 ? "no" : "in"}">${k === w.chain.length - 1 ? "✗" : "▸"}</span> ${linkNodes(side, g)}</li>`).join("")}</ol>
-    <p class="other">✓: goals of the rule that succeeded; ▸: entered, failed inside; ✗: the check that failed.</p>`;
-}
-
-function sideLogic(side, m, pat) {
-  const idxs = m.patterns.map((x, i) => [x, i]).filter(([x]) => x[0] === pat).map(([, i]) => i);
-  if (!idxs.length) return whyNot(side, m, pat);
-  const proofs = logic.models[modelKey(m)]?.proofs ?? {};
-  return groupInstances(m, idxs).map((g) => {
-    const key = m.patterns[g.is[0]].join("|"), pr = proofs[key];
-    return `<details class="proof-of"><summary class="inst" data-side="${side}" data-is="${g.is.join(",")}">${esc(g.text)}${
-      g.is.length > 1 ? ` <span class="count">×${g.is.length}</span>` : ""}</summary>${
-      pr ? proofList(side, pr.steps) : "<p class='other'>no proof exported</p>"}</details>`;
-  }).join("");
-}
-
-async function renderLogic() {
-  const el = $("tab-logic");
-  const A = sideModel(0), B = sideModel(1);
-  if (!logic || !(A.key in logic.models) || !(B.key in logic.models)) {
-    el.innerHTML = "<p class='hint'>loading…</p>";
-    try { await loadLogic([A, B]); }
-    catch (e) { el.innerHTML = `<p class="bad">Could not load data/logic: run <code>python -m viewer.build</code>.</p>`; return; }
-    if (sideModel(0) !== A || sideModel(1) !== B) return;     // the selection moved on meanwhile
-  }
-  const count = (m, p) => m.patterns.filter((x) => x[0] === p).length;
-  const names = Object.keys(logic.sources.patterns);
-  const order = [...FEATURE_PATTERNS, "body", "surface", "adjacency"].filter((p) => names.includes(p));
-  if (!logicPattern || !names.includes(logicPattern))
-    logicPattern = order.find((p) => count(A, p) !== count(B, p)) ?? order[0];
-  const src = logic.sources.patterns[logicPattern];
-  el.innerHTML = `
-    <p class="hint">The rules of <code>relational/patterns.pl</code> as written, with the proof of every instance and, where a
-      model has none of a pattern, why not: the deepest failure of the rule (<code>relational/explain.pl</code>, a
-      meta-interpreter). Numbers in goals are in mm and radians, rounded to 4 digits. <b>Hover</b> a face or edge id
-      (<span class="node">f7</span>) or an instance to see it on the model.</p>
-    <div class="chips">${order.map((p) => `<button class="chip ${p === logicPattern ? "on" : ""} ${count(A, p) !== count(B, p) ? "differs" : ""}" data-logic="${p}">${p} <span class="other">${count(A, p)}|${count(B, p)}</span></button>`).join("")}</div>
-    <h3>Rule</h3>
-    ${src.clauses.map((c) => `<pre class="prolog">${prolog(c)}</pre>`).join("")}
-    ${src.helpers.length ? `<details class="helpers"><summary>Helper predicates (${src.helpers.length}): ${esc(src.helpers.join(", "))}</summary>
-      ${src.helpers.map((h) => logic.sources.defs[h] ? `<pre class="prolog">${prolog(logic.sources.defs[h])}</pre>` : "").join("")}</details>` : ""}
-    <div class="instances logic-sides"><div><span class="tag a">A</span> <b>${esc(A.name)}</b>: ${count(A, logicPattern)}
-        ${sideLogic(0, A, logicPattern)}</div>
-      <div><span class="tag b">B</span> <b>${esc(B.name)}</b>: ${count(B, logicPattern)}
-        ${sideLogic(1, B, logicPattern)}</div></div>`;
-}
-
-function showLogic(pattern) {
-  logicPattern = pattern;
-  activateTab("logic");
-  renderLogic();
-}
-
-$("tab-logic").addEventListener("click", (e) => {
-  const chip = e.target.closest("[data-logic]");
-  if (chip) { showLogic(chip.dataset.logic); return; }
-  pickInstances(e);
-});
-$("tab-logic").addEventListener("mouseover", (e) => {
-  if (hoverInstances(e)) return;
-  const n = e.target.closest("span.node[data-side]");
-  if (!n) return;
-  const sets = [new Set(), new Set()];
-  sets[+n.dataset.side] = new Set([n.dataset.node]);
-  preview(sets);
-});
-$("tab-logic").addEventListener("mouseout", (e) => {
-  if (!e.relatedTarget?.closest?.("#tab-logic .inst, #tab-logic span.node[data-side]")) unpreview();
-});
-document.addEventListener("click", (e) => {
-  const a = e.target.closest("a.logic-link");
-  if (!a) return;
-  e.preventDefault();
-  e.stopPropagation();
-  showLogic(a.dataset.logic);
-}, true);
-
-// ---------------------------------------------------------------- pipeline and STEP provenance
-// What each stage of canon/extract.py did to A and B (canon.meta.pipeline),
-// from the STEP file as declared to the similarity score. Faces, edges and
-// STEP ids are links: hover to see them on the model, click to inspect.
-
-const stepCache = new Map();
-async function stepFile(m) {
-  if (!stepCache.has(m.file)) {
-    stepCache.set(m.file, fetch(`data/step/${m.file}`).then((r) => r.text()).then((text) => {
-      const data = text.slice(text.indexOf("DATA;")), ents = new Map();
-      for (const x of data.matchAll(/#(\d+)\s*=\s*([\s\S]*?);\s*(?=#\d+\s*=|ENDSEC)/g))
-        ents.set(+x[1], x[2].replace(/\s+/g, " "));
-      const header = text.slice(0, text.indexOf("DATA;")).replace(/^ISO-10303-21;\s*HEADER;\s*/, "").replace(/ENDSEC;\s*$/, "").trim();
-      return { ents, header, users: null };
-    }));
-  }
-  return stepCache.get(m.file);
-}
-const stepRefs = (text) => [...text.replace(/'(?:[^']|'')*'/g, "''").matchAll(/#(\d+)/g)].map((x) => +x[1]);
-function stepUsers(f) {
-  if (!f.users) {
-    f.users = new Map();
-    for (const [id, t] of f.ents) for (const r of new Set(stepRefs(t))) {
-      if (!f.users.has(r)) f.users.set(r, []);
-      f.users.get(r).push(id);
-    }
-  }
-  return f.users;
-}
-const stepType = (text) => text.startsWith("(") ? "(complex)" : text.split("(")[0].trim();
-
-const sid = (side, id) => `<a class="sid" href="#" data-side="${side}" data-sid="${id}">#${id}</a>`;
-const sids = (side, ids, max = 8) => !ids?.length ? "<i>no STEP id</i>" :
-  ids.slice(0, max).map((i) => sid(side, i)).join(" + ") + (ids.length > max ? ` + ${ids.length - max} more` : "");
-const nodeLink = (side, id) => `<span class="node" data-side="${side}" data-node="${id}">${id}</span>`;
-const nodeGroup = (side, ids, text) => ids.length === 1 ? nodeLink(side, ids[0]) :
-  `<span class="node" data-side="${side}" data-nodes="${ids.join(" ")}">${text ?? `${ids.length} elements`}</span>`;
-const nodesOfStep = (m, id) => Object.entries(m.canon.nodes).filter(([, n]) => n.attrs.prov?.includes(id)).map(([k]) => k);
-const plainList = (items, empty = "none") => items.length ? `<ul class="plist">${items.map((x) => `<li>${x}</li>`).join("")}</ul>` : `<p class="hint">${empty}</p>`;
-const ndash = "–";
-
-// One record per stage: title, a one-line summary per side (compared to mark
-// differing stages) and the details.
-const STAGES = [
-  { key: "file", title: "STEP file", what: "what the file declares, before any interpretation (canon/stepfile.py)",
-    line: (st) => `${st.length_unit ?? "unit?"}, ${st.entities} entities${st.pmi && Object.keys(st.pmi).length ? ", PMI" : ""}${st.styled_items ? ", styled" : ""}`,
-    detail: (st, side) => `<table class="kv">
-      <tr><td>schema</td><td>${esc(st.schema ?? ndash)}</td></tr>
-      <tr><td>originating system</td><td>${esc(st.originating_system ?? ndash)}</td></tr>
-      <tr><td>products</td><td>${esc((st.products ?? []).join(", ") || ndash)}</td></tr>
-      <tr><td>length unit</td><td>${esc(st.length_unit ?? ndash)}</td></tr>
-      <tr><td>uncertainty</td><td>${st.uncertainty != null ? `${fmt(st.uncertainty)} (declared modelling precision)` : "not declared"}</td></tr>
-      <tr><td>presentation</td><td>${st.styled_items} styled items, ${st.colours.length} colours, ${st.layers} layers</td></tr>
-      <tr><td>PMI</td><td>${Object.entries(st.pmi ?? {}).map(([k, n]) => `${esc(k)} ×${n}`).join(", ") || "none"}</td></tr>
-      <tr><td>entities</td><td>${st.entities}: ${Object.entries(st.top_types).map(([k, n]) => `<span class="mono">${esc(k.toLowerCase())}</span> ${n}`).join(", ")}, …</td></tr></table>
-      <p><a href="#" class="step-header" data-side="${side}">show the file header ›</a></p>` },
-  { key: "read", title: "Reading and checking", what: "OpenCascade's STEP reader; level-0 check (BRepCheck); healing",
-    line: (st) => `${st.faces} faces from ${st.step_faces} STEP faces, ${st.valid ? "valid" : `<b class="bad">${st.defects.length} defect${st.defects.length === 1 ? "" : "s"}</b>`}${st.reader_splits?.length ? `, <b>${st.reader_splits.length} split</b>` : ""}`,
-    detail: (st, side) => `
-      <p>Reader: transferred ${st.reader === "roots" ? "the file's root products" : "its shape representations directly (no product structure)"};
-        ${st.faces} faces and ${st.edges} edges.</p>
-      <h4>Faces the reader split</h4>${plainList((st.reader_splits ?? []).map((x) =>
-        `STEP face ${sids(side, x.prov)} (${esc(x.surface)}) became ${nodeGroup(side, x.nodes, `${x.pieces} faces`)}${x.prov.length ? "" : ` (STEP face not identified, ${x.candidates} candidates)`}`),
-        "none: every face read corresponds to one STEP face")}
-      <h4>Defects (level-0 check)</h4>${plainList(st.defects.map((d) =>
-        `${d.node ? nodeLink(side, d.node) : d.shape} ${sids(side, d.prov)}: <span class="mono">${esc(d.status.join(", "))}</span>`), "none: the shape is valid")}
-      <h4>Healing</h4><p class="hint">${esc(st.healing)}</p>` },
-  { key: "units", title: "Units", what: "lengths to mm, angles to radians",
-    line: (st) => `${st.file_unit ?? "?"} → mm`,
-    detail: (st) => `<p>Declared length unit: <b>${esc(st.file_unit ?? "none")}</b>. ${esc(st.note)}.</p>` },
-  { key: "recognise", title: "Analytic recognition", what: "B-spline faces and edges that equal a plane, cylinder, … within ε are replaced by it",
-    line: (st) => st.faces.length + st.edges.length ? `${st.faces.length} faces, ${st.edges.length} edges recognised` : "nothing to do",
-    detail: (st, side) => {
-      const grouped = (xs, what) => Object.entries(Object.groupBy(xs, (x) => `${x.from} → ${x.to}`)).map(([k, v]) =>
-        `${v.length} ${what}, ${esc(k)}: ${v.slice(0, 40).map((x) => `${nodeLink(side, x.node)} (${sids(side, x.prov, 2)})`).join(", ")}${v.length > 40 ? ", …" : ""}`);
-      return `<p class="hint">ε = ${fmt(st.eps_mm)} mm. Recognised elements keep their STEP ids, so the B-spline definition can be inspected.</p>
-        ${plainList([...grouped(st.faces, "faces"), ...grouped(st.edges, "edges")], "nothing to do: the file has analytic geometry")}`;
-    } },
-  { key: "merge", title: "Merging and cleanup", what: "adjacent faces on the same surface, and edges between the same faces on the same curve, become one; seams go",
-    line: (st) => `faces ${st.faces_before}→${st.faces_after}, edges ${st.edges_before}→${st.edges_after}`,
-    detail: (st, side) => `
-      <h4>Merged faces</h4>${plainList(st.faces.map((x) => `${nodeLink(side, x.node)} (${esc(x.surface)}) ← ${x.count} faces ${sids(side, x.from)}`), "none")}
-      <h4>Merged edges</h4>${plainList(st.edges.slice(0, 60).map((x) => `${nodeLink(side, x.node)} (${esc(x.curve)}) ← ${x.count} edges ${sids(side, x.from)}`).concat(st.edges.length > 60 ? [`… ${st.edges.length - 60} more`] : []), "none")}
-      <h4>Dropped edges and vertices</h4>${plainList(Object.entries(st.dropped_counts).filter(([, n]) => n).map(([k, n]) =>
-        `${n} ${k === "seam" ? "seams (where a closed surface's parametrisation meets itself)" : k === "degenerated" ? "degenerated edges (zero length, e.g. at a cone's apex)" : k === "split_vertices" ? "vertices that only marked where a merged edge was split (e.g. by a seam)" : "edges inside merged faces"}${k === "split_vertices" ? "" : `: ${sids(side, st.dropped[k], 12)}`}`), "none")}` },
-  { key: "normalise", title: "Pose and scale", what: "positions relative to the centroid, sizes relative to the radius of gyration L",
-    line: (st) => `L = ${fmt(st.scale_L_mm, 4)} mm`,
-    detail: (st) => `<p>Centroid (${st.centroid_mm.map((x) => fmt(x, 4)).join(", ")}) mm; L = ${fmt(st.scale_L_mm, 5)} mm. ${esc(st.note)}.</p>` },
-  { key: "reference", title: "Canonical graph", what: "L1 faces and edges with shared L2 reference nodes",
-    line: (st) => `${st.faces} faces, ${st.edges} edges, ${st.axes} axes, ${st.planes} planes`,
-    detail: (st) => `<p>${st.bodies} bodies, ${st.faces} faces, ${st.edges} edges, ${st.vertices} vertices; reference nodes:
-      ${st.directions} directions, ${st.axes} axes, ${st.planes} planes, ${st.centres} centres. ${esc(st.note)}.</p>
-      <p><a href="#" data-goto="labels">node labels ›</a></p>` },
-  { key: "patterns", title: "Relational patterns", what: "relational/patterns.pl derives instances from the graph",
-    line: (_, m) => `${m.patterns.length} instances, ${new Set(m.patterns.map((p) => p[0])).size} kinds`,
-    detail: (_, side, m) => `<p>${Object.entries(Object.groupBy(m.patterns, (p) => p[0])).map(([k, v]) => `${esc(k)} ×${v.length}`).join(", ")}.</p>
-      <p><a href="#" data-goto="patterns">instances ›</a> &nbsp; <a href="#" data-goto="logic">rules, proofs, why not ›</a></p>` },
-];
-
-function renderPipeline() {
-  const A = sideModel(0), B = sideModel(1), mp = matchPair();
-  const stage = (m, key) => key === "patterns" ? {} : m.canon.meta.pipeline?.find((s) => s.step === key);
-  if (!A.canon.meta.pipeline || !B.canon.meta.pipeline) {
-    $("tab-pipeline").innerHTML = `<p class="hint">No pipeline log: re-run <code>canon.extract</code> and <code>viewer.build</code>.</p>`;
-    return;
-  }
-  const rows = STAGES.map((S, k) => {
-    const sa = stage(A, S.key), sb = stage(B, S.key);
-    const la = S.line(sa, A), lb = S.line(sb, B);
-    return `<details class="stage${la !== lb ? " differs" : ""}" data-stage="${S.key}">
-      <summary><span class="num">${k + 1}</span><span class="title">${S.title}</span>
-        <span class="a">${la}</span><span class="b">${lb}</span></summary>
-      <p class="hint what">${esc(S.what)}</p>
-      <div class="cols"><div>${S.detail(sa, 0, A)}</div><div>${S.detail(sb, 1, B)}</div></div></details>`;
-  }).join("");
-  $("tab-pipeline").innerHTML = `
-    <p class="hint">From the STEP file to the similarity score: what each stage of <code>canon/extract.py</code>
-      did to A and B. Stages whose outcome differs are marked. Expand a stage for the elements it changed;
-      <b>hover</b> a face, edge or STEP id (<span class="mono">#17</span>) to see it on the model, <b>click</b>
-      to inspect it, with its history and its lines in the file.</p>
-    <div class="stage-head"><span></span><span>stage</span><span><span class="tag a">A</span> ${esc(A.name)}</span><span><span class="tag b">B</span> ${esc(B.name)}</span></div>
-    ${rows}
-    <details class="stage" data-stage="similarity"><summary><span class="num">${STAGES.length + 1}</span><span class="title">Similarity</span>
-      <span class="ab">${mp ? `match ${fmt(mp.sim, 3)}: ${esc(verdict(mp.sim))}` : "–"}</span></summary>
-      <p class="hint what">the DeepLog match rule over the pattern instances, and every other method</p>
-      <p><a href="#" data-goto="match">correspondence and summary ›</a> &nbsp; <a href="#" data-goto="matrix">distance matrix ›</a></p></details>`;
-}
-
-// the STEP entity tree: each entity a <details>, its references expanded on demand
-function entityHtml(side, f, id, open = false) {
-  const t = f.ents.get(id);
-  if (t == null) return `<div class="ent missing">#${id} (not in the file)</div>`;
-  const shown = t.length > 260 ? t.slice(0, 260) + " …" : t;
-  const body = esc(shown).replace(/#(\d+)/g, (_, r) => `<a class="sref" href="#" data-side="${side}" data-sid="${r}">#${r}</a>`)
-    .replace(/^([A-Z_0-9]+)/, "<b>$1</b>");
-  const leaf = stepRefs(t).length === 0;
-  return `<details class="ent${leaf ? " leaf" : ""}" data-side="${side}" data-id="${id}"${open ? " open" : ""}>
-    <summary><span class="eid">#${id}</span> = ${body}</summary></details>`;
-}
-function fillEntity(d) {
-  if (d.dataset.filled || !d.open) return;
-  d.dataset.filled = 1;
-  const f = stepCache.get(sideModel(+d.dataset.side).file);
-  f.then((f) => {
-    const kids = [...new Set(stepRefs(f.ents.get(+d.dataset.id) ?? ""))];
-    d.insertAdjacentHTML("beforeend", `<div class="kids">${kids.map((k) => entityHtml(d.dataset.side, f, k)).join("")}</div>`);
-  });
-}
-document.addEventListener("toggle", (e) => { if (e.target.matches?.("details.ent")) fillEntity(e.target); }, true);
-
-async function stepSection(side, m, ids) {
-  if (!ids?.length) return `<p class="hint">No STEP id recorded for this element.</p>`;
-  const f = await stepFile(m);
-  const users = stepUsers(f);
-  return ids.map((id) => {
-    const by = (users.get(id) ?? []).map((u) => `${sid(side, u)} <span class="mono">${esc(stepType(f.ents.get(u)).toLowerCase())}</span>`);
-    return `<div class="step-ent">${entityHtml(side, f, id, true)}
-      <p class="hint">referenced by ${by.join(", ") || "nothing"}</p></div>`;
-  }).join("");
-}
-
-// the stages that touched a canonical element
-function history(m, node) {
-  const P = Object.fromEntries((m.canon.meta.pipeline ?? []).map((s) => [s.step, s])), out = [];
-  for (const x of P.read?.reader_splits ?? []) if (x.nodes.includes(node))
-    out.push(`Reading: the reader split STEP face #${x.prov.join(", #")} (${x.surface}) into ${x.pieces} faces; this is one of them`);
-  for (const d of P.read?.defects ?? []) if (d.node === node) out.push(`Check: defect ${d.status.join(", ")}`);
-  for (const x of [...(P.recognise?.faces ?? []), ...(P.recognise?.edges ?? [])]) if (x.node === node)
-    out.push(`Recognition: ${x.from} in the file, recognised as ${x.to}`);
-  for (const x of [...(P.merge?.faces ?? []), ...(P.merge?.edges ?? [])]) if (x.node === node)
-    out.push(`Merging: ${x.count} ${node[0] === "f" ? "faces" : "edges"} (STEP #${x.from.join(", #")}) merged into this one`);
-  return out.length ? out : ["taken over unchanged: one STEP element, analytic, no repairs"];
-}
-
-async function inspectStep(side, id) {
-  const m = sideModel(side), nodes = nodesOfStep(m, id);
-  const sets = [null, null];
-  sets[side] = new Set(nodes);
-  stick(sets);
-  $("tab-inspect").innerHTML = `<p><span class="tag ${side ? "b" : "a"}">${side ? "B" : "A"}</span> <b>${esc(m.name)}</b>,
-      STEP entity <code>#${id}</code> in <span class="mono">${esc(m.file)}</span></p>
-    <p>Canonical elements built from it: ${nodes.map((n) => nodeLink(side, n)).join(", ") || "none (not a face or an edge, or dropped)"}</p>
-    <div id="step-here">loading…</div>`;
-  activateTab("inspect");
-  $("step-here").innerHTML = await stepSection(side, m, [id]);
-}
-
-async function showHeader(side) {
-  const m = sideModel(side), f = await stepFile(m);
-  $("tab-inspect").innerHTML = `<p><span class="tag ${side ? "b" : "a"}">${side ? "B" : "A"}</span> <b>${esc(m.name)}</b>,
-    header of <span class="mono">${esc(m.file)}</span></p><pre class="step-header">${esc(f.header)}</pre>`;
-  activateTab("inspect");
-}
-
-function previewLink(el) {
-  const side = +el.dataset.side, sets = [new Set(), new Set()];
-  if (el.dataset.sid) sets[side] = new Set(nodesOfStep(sideModel(side), +el.dataset.sid));
-  else sets[side] = new Set(el.dataset.nodes ? el.dataset.nodes.split(" ") : [el.dataset.node]);
-  preview(sets);
-}
-const LINKS = "span.node[data-side], a.sid, a.sref";
-for (const id of ["tab-pipeline", "tab-inspect"]) {
-  $(id).addEventListener("mouseover", (e) => { const el = e.target.closest(LINKS); if (el) previewLink(el); });
-  $(id).addEventListener("mouseout", (e) => { if (e.target.closest(LINKS) && !e.relatedTarget?.closest?.(LINKS)) unpreview(); });
-  $(id).addEventListener("click", (e) => {
-    const el = e.target.closest(`${LINKS}, a[data-goto], a.step-header`);
-    if (!el) return;
-    e.preventDefault();
-    if (el.dataset.goto) { activateTab(el.dataset.goto); if (el.dataset.goto === "logic") renderLogic(); return; }
-    if (el.classList.contains("step-header")) { showHeader(+el.dataset.side); return; }
-    if (el.dataset.sid) { inspectStep(+el.dataset.side, +el.dataset.sid); return; }
-    if (el.dataset.node) inspect(+el.dataset.side, el.dataset.node);
-  }, true);
-}
-
-// ---------------------------------------------------------------- inspect a face
-
-function inspect(side, node) {
-  document.querySelectorAll(".inst.picked").forEach((x) => x.classList.remove("picked"));
-  if (!node) { stick([null, null]); $("tab-inspect").innerHTML = inspectHint; return; }
-  const m = sideModel(side), info = m.canon.nodes[node];
-  const sets = [null, null];
-  sets[side] = new Set([node]);
-  stick(sets);
-  const v = (x) => Array.isArray(x) ? `(${x.map((y) => fmt(y, 4)).join(", ")})` : typeof x === "number" ? fmt(x, 5) : String(x);
-  const idxs = m.patterns.map((_, i) => i).filter((i) => m.support[i].includes(node));
-  // edges bounding this face, with their attributes
-  const edges = Object.entries(m.canon.nodes).filter(([id]) => id[0] === "e" &&
-    m.support.some((s, i) => m.patterns[i][0] === "adjacency" && s.includes(id) && s.includes(node)));
-  $("tab-inspect").innerHTML = `
-    <p><span class="tag ${side ? "b" : "a"}">${side ? "B" : "A"}</span> <b>${esc(m.name)}</b>,
-      ${node[0] === "e" ? "edge" : "face"} <code>${esc(node)}</code> <span class="mono">${esc(info?.label ?? "")}</span></p>
-    <table>${Object.entries(info?.attrs ?? {}).filter(([k]) => k !== "prov").map(([k, x]) =>
-      `<tr><td class="mono">${esc(k)}</td><td class="mono">${esc(v(x))}</td></tr>`).join("")}</table>
-    <h3>Pipeline history</h3><ul>${history(m, node).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-    <h3>In the STEP file (${(info?.attrs?.prov ?? []).map((i) => sid(side, i)).join(", ") || "no id"})</h3>
-    <div id="step-here" class="hint">loading…</div>
-    <h3>Pattern instances using this face (${idxs.length})</h3>
-    <ul class="mono">${instItems(side, m, groupInstances(m, idxs), node)}</ul>
-    <h3>Bounding edges (${edges.length})</h3>
-    <ul class="mono">${edges.map(([id, n]) =>
-      `<li class="node" data-side="${side}" data-node="${id}">${esc(id)} ${esc(n.label)}${n.attrs.dihedral != null ? `, dihedral ${fmt(n.attrs.dihedral, 3)}` : ""}${n.attrs.length != null ? `, length ${fmt(n.attrs.length, 3)} mm` : ""}</li>`).join("") || "<li>none</li>"}</ul>
-    <p class="hint">Identical instances are collapsed (×n); expand one to see each instance's support
-      (its other faces and edges). Hover an entry to see it on the model. Click empty space in a view to clear.</p>`;
-  activateTab("inspect");
-  stepSection(side, m, info?.attrs?.prov).then((h) => { const el = $("step-here"); if (el) { el.className = ""; el.innerHTML = h; } });
-}
-const inspectHint = `<p class="hint">Click a face in either view (or a face, edge or STEP id elsewhere) to see
-  its canonical attributes, the pipeline stages that touched it, its lines in the STEP file, its bounding
-  edges and every pattern instance derived from it.</p>`;
-
-$("tab-inspect").addEventListener("mouseover", (e) => {
-  if (hoverInstances(e)) return;
-  const li = e.target.closest("li.node");
-  if (!li) return;
-  const side = +li.dataset.side, sets = [null, null];
-  sets[side] = new Set([li.dataset.node]);
-  preview(sets);
-});
-$("tab-inspect").addEventListener("mouseout", (e) => {
-  if (!e.relatedTarget?.closest?.("#tab-inspect .inst, #tab-inspect li.node")) unpreview();
-});
-$("tab-inspect").addEventListener("click", (e) => {
-  const li = e.target.closest("li.node[data-node]");
-  if (li && !e.target.closest(".inst")) { inspect(+li.dataset.side, li.dataset.node); return; }
-  pickInstances(e);
-});
-
-// ---------------------------------------------------------------- canonical graph drawing
-// Faces as nodes (size ~ sqrt(area), colour = surface type), edges as links
-// (colour = convexity), optional reference nodes (axes, planes, centres).
-// "correspondence" colours faces and edges by the match explanation: the
-// surface pattern pairs faces, the adjacency pattern pairs edges; B is laid out
-// from its partners' positions in A.
-
-const SURF_COLOUR = { plane: "#8da0b6", cylinder: "#e39b4a", cone: "#6bb36b", sphere: "#9b6bc4",
-                      torus: "#d677a8", bspline: "#d0453c", other: "#555" };
-const CONV_COLOUR = { convex: "#2b3a55", concave: "#d0453c", smooth: "#7cbf7c" };
-const REF_SHAPE = { axis: "diamond", plane: "round-rectangle", centre: "triangle" };
-const graphs = [null, null];
-let graphDirty = true;
-
+// ---------------------------------------------------------------- match correspondence (graph drawing)
 const pairColour = (k) => k < PALETTE.length ? `#${PALETTE[k].getHexString()}` : `hsl(${Math.round((k * 137.5) % 360)}, 65%, 50%)`;
 
 // k-th matched pair of each type -> {colour, p}, per side, for faces (surface) and edges
@@ -1227,223 +479,17 @@ function correspondence() {
   return out;
 }
 
-function graphElements(side, m, opts, corr) {
-  const n = m.canon.nodes, els = [];
-  const faces = Object.keys(n).filter((id) => id[0] === "f");
-  const areas = faces.map((f) => n[f].attrs.area ?? 0), amax = Math.max(...areas, 1e-9);
-  const alpha = (p) => 0.15 + 0.85 * p;                // marginal -> fill opacity
-  faces.forEach((f, k) => {
-    const c = corr?.[side].get(f);
-    els.push({ group: "nodes", data: { id: f, kind: "face",
-      colour: corr ? c?.colour ?? "#2b2b2b" : SURF_COLOUR[n[f].attrs.surface] ?? SURF_COLOUR.other,
-      alpha: c ? alpha(c.p) : 1, label: c ? `${f} ${c.p.toFixed(2)}` : f,
-      size: 12 + 28 * Math.sqrt(areas[k] / amax) } });
-  });
-  for (const [e, ...fs] of m.canon.graph.bounds) {
-    const a = fs[0], b = fs[1] ?? fs[0];
-    els.push({ group: "edges", data: { id: e, source: a, target: b, kind: "edge",
-      colour: corr ? (corr[side].has(e) ? "#9aa3ae" : "#d0453c") : CONV_COLOUR[n[e]?.attrs.convexity] ?? "#999",
-      style: n[e]?.attrs.convexity === "smooth" ? "dashed" : "solid", width: corr && !corr[side].has(e) ? 3 : 2,
-      alpha: corr?.[side].has(e) ? alpha(corr[side].get(e).p) : 1 } });
-  }
-  if (opts.refs) for (const [r, type, members] of m.canon.graph.refs) {
-    if (members.length < 2) continue;                 // shared references only
-    els.push({ group: "nodes", data: { id: r, kind: "ref", shape: REF_SHAPE[type], label: r, colour: "#fff", size: 10 } });
-    for (const x of members) if (x[0] === "f") els.push({ group: "edges", data: { id: `${r}-${x}`, source: r, target: x, kind: "ref" } });
-      else {                                          // an edge member: link to its faces
-        const b = m.canon.graph.bounds.find(([e]) => e === x);
-        if (b) els.push({ group: "edges", data: { id: `${r}-${x}`, source: r, target: b[1], kind: "ref" } });
-      }
-  }
-  return els;
-}
 
-const GRAPH_STYLE = [
-  { selector: "node[kind = 'face']", style: { "background-color": "data(colour)", "background-opacity": "data(alpha)", width: "data(size)", height: "data(size)",
-      label: "data(label)", "font-size": 8, color: "#333", "text-valign": "center", "text-halign": "center",
-      "text-outline-color": "#fff", "text-outline-width": 1.5, "border-width": 1, "border-color": "#fff" } },
-  { selector: "node[kind = 'ref']", style: { shape: "data(shape)", width: 10, height: 10, "background-color": "#fff",
-      "border-width": 1.5, "border-color": "#777", label: "data(label)", "font-size": 7, color: "#777", "text-valign": "top" } },
-  { selector: "edge[kind = 'edge']", style: { "line-color": "data(colour)", "line-opacity": "data(alpha)", width: "data(width)", "line-style": "data(style)",
-      "curve-style": "bezier", "control-point-step-size": 8, "loop-direction": "0deg", "loop-sweep": "40deg" } },
-  { selector: "edge[kind = 'ref']", style: { "line-color": "#c9c9c9", width: 0.8, "line-style": "dotted", "curve-style": "straight" } },
-  { selector: "node.hi", style: { "border-color": "#ffc21a", "border-width": 4, "z-index": 9 } },
-  { selector: "edge.hi", style: { "line-color": "#ffc21a", width: 5, "z-index": 9 } },
-  { selector: ".dim", style: { opacity: 0.25 } },
-  { selector: "edge.hub", style: { opacity: 0.12 } },
-  { selector: "node.small", style: { "font-size": 6 } },
-];
+// ---------------------------------------------------------------- the similarity stage of the pipeline
 
-let cytoscape = null;
-async function renderGraphs() {
-  if ($("tab-labels").classList.contains("hidden")) { graphDirty = true; return; }
-  graphDirty = false;
-  cytoscape ??= (await import("https://cdn.jsdelivr.net/npm/cytoscape@3.30.2/dist/cytoscape.esm.min.mjs")).default;
-  const opts = { refs: $("graph-refs").checked }, mode = $("graph-mode").value;
-  const corr = mode === "match" ? correspondence() : null;
-  $("graph-legend").innerHTML = corr ? `faces in the same colour are paired, one to one and jointly with the edges between them: the
-      pairing maximises what the face pairs and the preserved edge pairs contribute to the match, so neighbours pair
-      with neighbours (identical copies, like a gear's teeth, pair as whole blocks). The number and the fill strength
-      give the pair's probability under the per-type match distribution (faded = another pairing is nearly as
-      likely). Dark faces are unmatched; grey edges are paired along with their faces (<code>adjacency</code>),
-      red ones unpaired. B is laid out with each matched face at its partner's place in A. Hover to see an element's partner.`
-    : !matchPair() && mode === "match" ? "no match explanation for this pair"
-    : Object.entries(SURF_COLOUR).map(([k, c]) => `<span class="swatch" style="background:${c}"></span>${k}`).join(" ") +
-      " &nbsp; edges: " + Object.entries(CONV_COLOUR).map(([k, c]) => `<span class="eswatch" style="border-color:${c}${k === "smooth" ? ";border-top-style:dashed" : ""}"></span>${k}`).join(" ");
-  const posA = new Map();
-  for (const side of [0, 1]) {
-    const m = sideModel(side);
-    graphs[side]?.destroy();
-    const nf = Object.keys(m.canon.nodes).filter((id) => id[0] === "f").length;
-    $(`graph-${side}-title`).innerHTML = `<span class="tag ${side ? "b" : "a"}">${side ? "B" : "A"}</span> ${esc(m.name)}: ${nf} faces, ${m.canon.graph.bounds.length} edges`;
-    const cy = graphs[side] = cytoscape({ container: $(`graph-${side}`), elements: graphElements(side, m, opts, corr || null),
-      style: GRAPH_STYLE, minZoom: 0.1, maxZoom: 6 });
-    // B starts from its partners' positions in A (correspondence mode), so matched parts line up
-    let layout = { name: "cose", animate: false, randomize: true, nodeRepulsion: () => 6000, idealEdgeLength: () => 30, numIter: 1500, padding: 12 };
-    if (side === 1 && corr) {
-      const byColour = new Map([...corr[0]].map(([id, c]) => [c, id]));
-      const pinned = cy.collection();
-      cy.nodes().forEach((v) => { const p = posA.get(byColour.get(corr[1].get(v.id()))); if (p) { v.position({ ...p }); pinned.merge(v); } });
-      if (pinned.length) {
-        // the unmatched faces start near the centre of their pinned neighbours; only they move
-        cy.nodes().difference(pinned).forEach((v) => {
-          const nb = v.neighborhood("node").intersection(pinned);
-          if (nb.length) v.position({ x: nb.reduce((s, x) => s + x.position().x, 0) / nb.length + 20 * Math.random(),
-                                      y: nb.reduce((s, x) => s + x.position().y, 0) / nb.length + 20 * Math.random() });
-        });
-        pinned.lock();
-        const ringA = graphs[0]?.scratch("ring"), startColour = ringA && corr[0].get(ringA[0]);
-        const start = startColour && [...corr[1]].find(([, c]) => c === startColour)?.[0];
-        layout = { ...layout, randomize: false, numIter: 600, initialTemp: 40, start };
-      }
-      runLayout(cy, layout);
-      pinned.unlock();
-      cy.fit(undefined, 12);
-    } else runLayout(cy, layout);
-    if (side === 0) cy.nodes().forEach((v) => posA.set(v.id(), { ...v.position() }));
-    cy.on("mouseover", "node[kind = 'face'], edge[kind = 'edge']", (e) => {
-      const sets = [new Set(), new Set()];
-      sets[side] = new Set([e.target.id()]);
-      if (corr) {                                     // also the partner on the other side
-        const c = corr[side].get(e.target.id());
-        if (c) sets[1 - side] = new Set([...corr[1 - side]].filter(([, x]) => x === c).map(([id]) => id));
-        graphHighlight(sets);
-      }
-      preview(sets);
-    });
-    cy.on("mouseout", "node, edge", () => { unpreview(); if (corr) graphHighlight(sticky.map((s) => s instanceof Set ? s : new Set())); });
-    cy.on("tap", "node[kind = 'face'], edge[kind = 'edge']", (e) => inspect(side, e.target.id()));
-  }
-  graphHighlight(sticky.map((s) => s instanceof Set ? s : new Set()));
-}
-
-// Faces adjacent to a large share of all faces (a gear's top and bottom) pull
-// everything into a disc: the layout ignores their edges, which are drawn
-// faintly, and puts them in the middle; the rest (e.g. the ring of teeth) shows.
-function runLayout(cy, layout) {
-  const faces = cy.nodes("[kind = 'face']"), nf = faces.length;
-  if (nf > 60) faces.addClass("small");
-  const hubs = nf < 24 ? cy.collection() : faces.filter((v) => v.connectedEdges("[kind = 'edge']").connectedNodes().length > Math.max(12, 0.25 * nf));
-  if (!hubs.length) { cy.layout(layout).run(); return; }
-  const hubEdges = hubs.connectedEdges().addClass("hub");
-  const rest = cy.elements().difference(hubs).difference(hubEdges);
-  const comps = rest.components().sort((a, b) => b.nodes().length - a.nodes().length), big = comps[0];
-  const deg = big ? 2 * big.edges().length / big.nodes().length : 99;
-  if (big && big.nodes().length > 20 && deg <= 2.5) {
-    // a ring (the teeth): place it on a circle in traversal order, from `start` if given
-    const order = [], seen = new Set();
-    let v = (layout.start && big.getElementById(layout.start).nonempty() ? big.getElementById(layout.start) : big.nodes()[0]);
-    const stack = [v];
-    while (stack.length) {
-      v = stack.pop();
-      if (seen.has(v.id())) continue;
-      seen.add(v.id()); order.push(v);
-      v.neighborhood("node").intersection(big.nodes()).filter((u) => !seen.has(u.id())).sort((a, b) => b.degree() - a.degree()).forEach((u) => stack.push(u));
-    }
-    const n = order.length, r = Math.max(80, n * 14 / (2 * Math.PI));
-    cy.nodes().unlock();
-    order.forEach((u, k) => u.position({ x: r * Math.cos(2 * Math.PI * k / n - Math.PI / 2), y: r * Math.sin(2 * Math.PI * k / n - Math.PI / 2) }));
-    cy.scratch("ring", order.map((u) => u.id()));
-    comps.slice(1).forEach((c, k) => c.nodes().forEach((u, j) => u.position({
-      x: 0.45 * r * Math.cos(2 * Math.PI * (k + 0.5) / Math.max(comps.length - 1, 1)) + 12 * j,
-      y: 0.45 * r * Math.sin(2 * Math.PI * (k + 0.5) / Math.max(comps.length - 1, 1)) })));
-    hubs.forEach((u, k) => u.position({ x: 30 * (k - (hubs.length - 1) / 2), y: 0 }));
-  } else {
-    rest.layout({ ...layout, fit: false }).run();
-    const bb = rest.boundingBox(), cx = (bb.x1 + bb.x2) / 2, cy0 = (bb.y1 + bb.y2) / 2;
-    hubs.forEach((u, k) => { if (!u.locked()) u.position({ x: cx + 30 * (k - (hubs.length - 1) / 2), y: cy0 }); });
-  }
-  cy.fit(undefined, 12);
-}
-
-function graphHighlight(sets) {
-  graphs.forEach((cy, side) => {
-    if (!cy) return;
-    cy.elements().removeClass("hi");
-    for (const id of sets[side] ?? []) cy.getElementById(id).addClass("hi");
-  });
-}
-
-$("graph-mode").onchange = renderGraphs;
-$("graph-refs").onchange = renderGraphs;
-$("graph-fit").onclick = () => graphs.forEach((cy) => cy?.fit(undefined, 12));
-
-// ---------------------------------------------------------------- canonical graph labels
-
-function renderLabels() {
-  const { group: g, a, b } = state;
-  const A = g.models[a].canon, B = g.models[b].canon;
-  const keys = [...new Set([...Object.keys(A.labels), ...Object.keys(B.labels)])].sort();
-  const metaKeys = [...new Set([...Object.keys(A.meta), ...Object.keys(B.meta)])].filter((k) => k !== "source");
-  const v = (x) => (typeof x === "number" ? fmt(x, 4) : x === undefined ? "–" : String(x));
-  const tr = (k, x, y, label) => `<tr class="${v(x) !== v(y) ? "diff" : ""}"${label ? ` data-label="${esc(k)}"` : ""}><td class="mono">${esc(k)}</td>
-      <td class="num ${k === "valid" && x === false ? "bad" : ""}">${esc(v(x))}</td>
-      <td class="num ${k === "valid" && y === false ? "bad" : ""}">${esc(v(y))}</td></tr>`;
-  $("labels-table").innerHTML = `
-    <p class="hint">Node labels of the canonical graph (<code>canon/extract.py</code>), the vocabulary of
-      <code>types-canon</code> and the first round of <code>wl3-canon</code>. Differing rows are highlighted.
-      Hover a face or edge label to see those nodes on the models.</p>
-    <table><tr><th>node label</th><th class="num">A</th><th class="num">B</th></tr>
-      ${keys.map((k) => tr(k, A.labels[k] ?? 0, B.labels[k] ?? 0, true)).join("")}
-      <tr class="section"><td colspan="3">extraction metadata</td></tr>
-      ${metaKeys.map((k) => tr(k, A.meta[k], B.meta[k])).join("")}</table>`;
-}
-
-const labelNodes = (side, label) =>
-  new Set(Object.entries(sideModel(side).canon.nodes).filter(([, n]) => n.label === label).map(([id]) => id));
-$("labels-table").addEventListener("mouseover", (e) => {
-  const tr = e.target.closest("tr[data-label]");
-  if (tr) preview([labelNodes(0, tr.dataset.label), labelNodes(1, tr.dataset.label)]);
-});
-$("labels-table").addEventListener("mouseout", (e) => {
-  if (!e.relatedTarget?.closest?.("tr[data-label]")) unpreview();
-});
-
-// ---------------------------------------------------------------- design and export
-
-function renderDesign() {
-  const { group: g, a, b } = state;
-  const A = g.models[a], B = g.models[b];
-  const v = (x) => (x === undefined ? "–" : typeof x === "object" ? JSON.stringify(x) : typeof x === "number" ? fmt(x, 4) : String(x));
-  const block = (title, x, y) => {
-    const keys = [...new Set([...Object.keys(x), ...Object.keys(y)])];
-    if (!keys.length) return `<tr class="section"><td colspan="3">${title}: none</td></tr>`;
-    return `<tr class="section"><td colspan="3">${title}</td></tr>` + keys.map((k) =>
-      `<tr class="${v(x[k]) !== v(y[k]) ? "diff" : ""}"><td class="mono">${esc(k)}</td>
-        <td class="num">${esc(v(x[k]))}</td><td class="num">${esc(v(y[k]))}</td></tr>`).join("");
-  };
-  const { surface_types: sa, ...sigA } = A.signature;
-  const { surface_types: sb, ...sigB } = B.signature;
-  $("tab-design").innerHTML = `
-    <p class="hint">${state.coll.design_note} Differing rows are highlighted.</p>
-    <table><tr><th></th><th class="num">A: ${esc(A.name)}</th><th class="num">B: ${esc(B.name)}</th></tr>
-      ${block("design parameters", A.design, B.design)}
-      ${block("export variant", A.export, B.export)}
-      ${block("B-rep signature", sigA, sigB)}
-      ${block("faces per surface type", sa, sb)}
-      ${block("other", { volume: A.volume, file: A.file, triangles: A.triangles },
-                       { volume: B.volume, file: B.file, triangles: B.triangles })}</table>`;
-}
+ctx.pipelineTail = (k) => {
+  const mp = matchPair();
+  return `<details class="stage" data-stage="similarity"><summary><span class="num">${k}</span><span class="title">Similarity</span>
+      <span class="ab">${mp ? `match ${fmt(mp.sim, 3)}: ${esc(verdict(mp.sim))}` : "–"}</span></summary>
+      <p class="hint what">the DeepLog match rule over the pattern instances, and every other method</p>
+      <p><a href="#" data-goto="match">correspondence and summary ›</a> &nbsp; <a href="#" data-goto="matrix">distance matrix ›</a></p></details>`;
+};
+ctx.correspondence = correspondence;
 
 // ---------------------------------------------------------------- distance matrix
 
@@ -1517,7 +563,7 @@ $("matrix").addEventListener("click", (e) => {
 
 function info(m) {
   const s = m.signature, meta = m.canon.meta;
-  return `${s.faces} faces · ${s.edges} edges · ${s.solids} solid${s.solids === 1 ? "" : "s"}` +
+  return `<a href="part.html#part=${encodeURIComponent(m.key)}" target="_blank" title="this part alone, in full: STEP content, pipeline, patterns, graph">part ›</a> · ${s.faces} faces · ${s.edges} edges · ${s.solids} solid${s.solids === 1 ? "" : "s"}` +
     (Object.entries(m.export).some(([, v]) => typeof v !== "object") ? ` · export: ${esc(Object.entries(m.export)
       .filter(([, v]) => typeof v !== "object").map(([k, v]) => `${k}=${v}`).join(", "))}` : "") +
     (meta.valid === false ? ` · <span class="bad" title="OpenCascade's reading of this file is not a valid shape">invalid after reading</span>` : "");
@@ -1529,21 +575,22 @@ function renderAll() {
   $("model-b").value = state.other ? state.ib : state.b;
   $("info-a").innerHTML = info(g.models[state.a]);
   $("info-b").innerHTML = info(g.models[state.b]);
-  sticky[0] = sticky[1] = null;
-  views.forEach((v) => { v.current = null; });
+  clearSticky();
   $("tab-inspect").innerHTML = inspectHint;
   renderSimilarity();
   renderMatch();
-  if (logic) renderLogic();
+  if (logic || activeTab() === "logic") renderLogic();
   renderPatterns();
   renderLabels();
-  graphDirty = true;
+  markGraphDirty();
   renderGraphs();
   renderPipeline();
   renderDesign();
   renderMatrix();
+  views.forEach((v) => v.overlay("kept", null));
+  renderContent();
   location.hash = new URLSearchParams({ group: `${state.coll.name}/${state.home.name}`, a: g.models[state.a].name, b: g.models[state.b].name,
-    ...(state.other ? { bgroup: $("group-b").value } : {}) });
+    ...(state.other ? { bgroup: $("group-b").value } : {}), ...(activeTab() !== "match" ? { tab: activeTab() } : {}) });
   updateViews();
 }
 
@@ -1636,6 +683,7 @@ async function setGroup(value, aName, bName) {
   $("group-note").textContent = "loading…";
   const g = name === "all" ? await loadAll(coll) : await loadGroup(coll, name);
   state.coll = coll;
+  ctx.designNote = coll.design_note;
   state.group = state.home = g;
   state.other = null;
   $("group-b").value = "";
@@ -1720,15 +768,24 @@ async function swapGroups() {
   await setOther(from, A);
 }
 
+const activeTab = () => document.querySelector(".tabs button.active")?.dataset.tab ?? "match";
 function activateTab(name) {
+  if (!document.querySelector(`.tabs button[data-tab="${name}"]`)) return;
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (name === "match") h.delete("tab"); else h.set("tab", name);
+  window.history.replaceState(null, "", `#${h}`);
   document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === name));
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("hidden", t.id !== "tab-" + name));
-  if (name === "labels" && graphDirty) renderGraphs();
+  if (!state.group) return;                      // a tab from the link, before the first group
+  if (name === "labels") graphShown();
+  if (name === "logic") renderLogic();
 }
 
 async function main() {
   const data = await (await fetch("data/index.json")).json();
   state.data = data;
+  ctx.data = data;
+  ctx.activateTab = activateTab;
   $("group").innerHTML = data.collections.map((c) => `<optgroup label="${esc(c.title)}">${
     c.groups.map((g) => `<option value="${esc(c.name)}/${esc(g.name)}">${esc(g.name)}${c.groups.length > 1 ? "" : ` (${g.n} models)`}</option>`).join("")}${
     c.all ? `<option value="${esc(c.name)}/all">all ${esc(c.name)} (${c.all.n} models)</option>` : ""}</optgroup>`).join("");
@@ -1748,6 +805,7 @@ async function main() {
   document.querySelectorAll(".tabs button").forEach((btn) => btn.onclick = () => activateTab(btn.dataset.tab));
 
   const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("tab")) activateTab(h.get("tab"));
   await setGroup(h.get("group") ?? "synthetic/representation", h.get("a"), h.get("b"));
   if (h.get("bgroup")) await setOther(h.get("bgroup"), h.get("b"));
 }
@@ -1758,4 +816,4 @@ main().catch((e) => {
 });
 
 // for the browser console and tests
-window.viewer = { graphs, renderGraphs, state, kernelBreakdown, inspect, inspectStep, matchPair, renderSummary, showLogic, activateTab };
+window.viewer = { graphs, renderGraphs, renderContent, views, state, ctx, kernelBreakdown, inspect, inspectStep, matchPair, renderSummary, showLogic, activateTab };

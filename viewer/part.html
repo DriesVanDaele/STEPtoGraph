@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>STEPtoGraph part viewer</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body class="part">
+<header>
+  <h1>Part viewer</h1>
+  <label>Group <select id="group"></select></label>
+  <label>Part <select id="model"></select></label>
+  <label id="upload-label" title="read a STEP file of your own (needs python -m viewer.serve; the file stays on this machine)">
+    Upload STEP… <input type="file" id="upload" accept=".stp,.step,.STP,.STEP"></label>
+  <span id="part-status"></span>
+  <span class="spacer"></span>
+  <a id="compare-link" href="index.html">compare ›</a>
+  <label><input type="checkbox" id="edges" checked> Edges</label>
+</header>
+
+<section id="part-layout">
+  <div class="viewer">
+    <div class="caption"><b id="part-name"></b> <span class="info" id="info-a"></span></div>
+    <div class="canvas" id="canvas-a"></div>
+  </div>
+
+  <div class="panel" id="explain-panel">
+    <nav class="tabs">
+      <button data-tab="content" class="active">STEP content</button>
+      <button data-tab="pipeline">Pipeline</button>
+      <button data-tab="patterns">Relational patterns</button>
+      <button data-tab="logic">Logic</button>
+      <button data-tab="labels">Canonical graph</button>
+      <button data-tab="design">Design &amp; export</button>
+      <button data-tab="inspect">Inspect</button>
+    </nav>
+    <div class="tab" id="tab-content"></div>
+    <div class="tab hidden" id="tab-pipeline"></div>
+    <div class="tab hidden" id="tab-patterns"></div>
+    <div class="tab hidden" id="tab-logic"></div>
+    <div class="tab hidden" id="tab-labels">
+      <div class="graph-bar">
+        <label>colour <select id="graph-mode"><option value="type">surface type and convexity</option></select></label>
+        <label><input type="checkbox" id="graph-refs"> shared axes, planes, centres</label>
+        <button id="graph-fit">fit</button>
+      </div>
+      <p class="hint" id="graph-legend"></p>
+      <div class="graph-title" id="graph-0-title"></div><div class="graph" id="graph-0" style="height:460px"></div>
+      <p class="hint">Faces are nodes (size: area), edges are links. Hover to see an element on the model, click to
+        inspect it; drag to pan, scroll to zoom, drag a node to move it.</p>
+      <div id="labels-table"></div>
+    </div>
+    <div class="tab hidden" id="tab-design"></div>
+    <div class="tab hidden" id="tab-inspect"></div>
+  </div>
+</section>
+
+<script type="module" src="part.js"></script>
+</body>
+</html>

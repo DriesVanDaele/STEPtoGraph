@@ -54,6 +54,17 @@ def similarity(name, facts):
         return np.load(out)
 
 
+def similarity_pairs(name, facts, pairs):
+    """Similarity of the given (a, b) index pairs of the fact files (match rule), as a vector."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out, src = Path(tmp) / "sim.npy", Path(tmp) / "pairs.json"
+        src.write_text(json.dumps([[int(a), int(b)] for a, b in pairs]))
+        cmd = [python(), "-m", "relational.deeplog_sim", "similarity", *_options(*parse(name)),
+               "--pairs", str(src), "--out", str(out)]
+        subprocess.run(cmd + [str(f) for f in facts], check=True, cwd=REPO, stdout=subprocess.DEVNULL)
+        return np.load(out)
+
+
 def explain(name, groups):
     """Per group of fact files: similarity matrix and per-pair explanations (match rule).
     A group {"files": [...], "pairs": [[a, b], ...]} explains only those pairs."""

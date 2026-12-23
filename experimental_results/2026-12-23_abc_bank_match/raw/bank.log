@@ -1,0 +1,33 @@
+bank: 169 originals; queries: 169 reser, 165 drop-positioning, 166 drop-presentation, 166 drop-product, 166 drop-units, 2 drop-views; 149 family queries in 13 families; filter: --drop=presentation,views,product,units
+
+top1 per variant task (MRR in the second table)
+method             reser  -positioning  -presentation  -product  -units  -views  fam mAP  fam P@1    tied    time
+wl3                73.4%         17.0%          74.1%     74.1%   74.1%  100.0%    0.434    0.685      60   10.8s
+wl3-canon          72.2%          0.0%          73.5%     73.5%   70.5%  100.0%    0.401    0.551      58    5.9s
+rel-log            94.1%          0.0%          95.8%     95.8%   95.2%  100.0%    0.425    0.634      16  124.6s
+rel-lo…l3-canon    94.1%          0.0%          95.8%     95.8%   95.2%  100.0%    0.435    0.679      16  138.5s
+deeplo…joint_s0    94.7%          0.0%          96.4%     96.4%   94.9%  100.0%    0.417    0.671      14  463.7s
+deeplo…joint_s1    94.7%          0.0%          96.4%     96.4%   94.9%  100.0%    0.417    0.664      14  491.0s
+deeplo…joint_s2    94.7%          0.0%          96.4%     96.4%   94.9%  100.0%    0.417    0.671      14  364.9s
+deeplo…_best_s0    94.7%          0.0%          96.4%     96.4%   96.1%  100.0%    0.436    0.638      14  303.5s
+deeplo…_best_s1    94.7%          0.0%          96.4%     96.4%   95.5%  100.0%    0.436    0.651      14  312.7s
+deeplo…_best_s2    94.7%          0.0%          96.4%     96.4%   96.1%  100.0%    0.436    0.644      14  414.1s
+
+MRR per variant task
+method             reser  -positioning  -presentation  -product  -units  -views
+wl3                0.816         0.253          0.825     0.825   0.825   1.000
+wl3-canon          0.789         0.028          0.802     0.802   0.776   1.000
+rel-log            0.961         0.028          0.978     0.978   0.974   1.000
+rel-lo…l3-canon    0.961         0.028          0.978     0.978   0.974   1.000
+deeplo…joint_s0    0.964         0.028          0.981     0.981   0.972   1.000
+deeplo…joint_s1    0.964         0.028          0.981     0.981   0.972   1.000
+deeplo…joint_s2    0.964         0.028          0.981     0.981   0.972   1.000
+deeplo…_best_s0    0.964         0.028          0.981     0.981   0.978   1.000
+deeplo…_best_s1    0.964         0.028          0.981     0.981   0.975   1.000
+deeplo…_best_s2    0.964         0.028          0.981     0.981   0.978   1.000
+
+results: /tmp/claude-1001/s/826142381151/scratchpad/bank/bank.csv
+
+real	44m0,613s
+user	90m42,757s
+sys	0m38,284s

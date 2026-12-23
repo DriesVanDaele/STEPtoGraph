@@ -187,3 +187,31 @@ pre.step-header { font-size: 12px; white-space: pre-wrap; background: #f6f7f9; p
 .eswatch { display: inline-block; width: 16px; height: 0; border-top: 3px solid; vertical-align: middle; margin: 0 3px 0 6px; }
 #matrix.canvas { display: block; }
 #matrix canvas { image-rendering: pixelated; max-width: 100%; cursor: crosshair; }
+
+/* STEP content tab */
+.ctable { border-collapse: collapse; margin: 4px 0 10px; }
+.ctable td, .ctable th { padding: 2px 8px; border-bottom: 1px solid #eceef2; text-align: left; vertical-align: top; }
+.ctable th { font-weight: 600; font-size: 12px; color: #555; }
+.citem { cursor: pointer; }
+.citem:hover, .citem.picked { background: #fff4cc; }
+.swatch { display: inline-block; width: 12px; height: 12px; border: 1px solid #888; vertical-align: middle; }
+.small { font-size: 11px; }
+details.overview { margin-top: 16px; }
+#tab-content h4 { margin: 10px 0 2px; }
+.nowrap { white-space: nowrap; }
+
+/* one model (part.html, and the shared panels when ctx.n = 1) */
+.instances.one, .logic-sides.one, details.stage .cols.one { grid-template-columns: 1fr; }
+.stage-head.one, details.stage.one > summary { grid-template-columns: 22px 170px 1fr; }
+details[data-pattern] > summary:has(+ .instances.one), .pattern-head.one { grid-template-columns: 1fr 70px 120px; }
+body.part { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+#part-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(360px, 44%) 1fr; gap: 10px; padding: 10px 16px; }
+#part-layout .viewer { min-height: 0; }
+#part-layout .canvas { height: auto; flex: 1; min-height: 0; }
+#part-layout .panel { overflow: auto; min-height: 0; }
+#part-layout .tabs { position: sticky; top: -10px; background: var(--panel); z-index: 2; flex-wrap: wrap; }
+#upload-label { border: 1px solid var(--line); border-radius: 4px; padding: 3px 8px; cursor: pointer; background: var(--bg); }
+#upload-label.off { opacity: 0.5; cursor: not-allowed; }
+#upload { display: none; }
+#part-status { color: var(--muted); font-size: 12.5px; }
+@media (max-width: 900px) { #part-layout { grid-template-columns: 1fr; grid-template-rows: 45vh auto; } body.part { overflow: auto; height: auto; } }

@@ -10,3 +10,8 @@ output.
   why the DeepLog match ranks two exports of NIST ctc_01 far apart (diagnosis; fixed by the best matching, next entry)
 - [2026-12-23_match_best_matching](2026-12-23_match_best_matching/README.md):
   best matching instead of the sum over matchings: fixes the NIST miss, better or equal everywhere; new NIST benchmark
+- [2026-12-23_step_content](2026-12-23_step_content/README.md):
+  what the STEP files carry beyond the B-rep (only NIST has PMI etc.); viewer tab; validation
+  properties exposed geometry outside the solid in NIST canonical representations (fixed)
+- [2026-12-23_abc_bank_match](2026-12-23_abc_bank_match/README.md):
+  ABC bank with the match models: best on robustness tasks (narrowly); family task does not separate methods

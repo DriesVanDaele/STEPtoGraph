@@ -604,6 +604,21 @@ def match_sim(model, parts, idx):
     return (S - (d[:, None] + d[None, :]) / 2) / mean
 
 
+def match_sim_pairs(model, parts, pairs, chunk=2000):
+    """match_sim for a list of (a, b) part indices only, in chunks (memory): for sets too
+    large for every pair, e.g. queries against a gallery."""
+    self_s = torch.cat([match_logz(model, parts, [(p, p) for p in range(k, min(k + chunk, parts.n))])
+                        for k in range(0, parts.n, chunk)])
+    out = []
+    for k in range(0, len(pairs), chunk):
+        pc = pairs[k:k + chunk]
+        s = match_logz(model, parts, pc)
+        a, b = torch.tensor([x for x, _ in pc]), torch.tensor([y for _, y in pc])
+        mean = ((parts.count[a] + parts.count[b]).double() / 2).clamp(min=1)
+        out.append((s - (self_s[a] + self_s[b]) / 2) / mean)
+    return torch.cat(out) if out else torch.zeros(0)
+
+
 def face_marginals(model, parts, a, b):
     """joint: {(face row of a, face row of b): P(pair)} over the surface types."""
     fm = {}
@@ -846,7 +861,12 @@ def similarity(args):
     parts = Parts(args.facts, pats, vocab=model.patterns if model else None, **parts_options(args, meta))
     m = fit_model(model, parts)
     with torch.no_grad():
-        S = RULES[args.rule](m, parts, range(parts.n)).numpy()
+        if args.pairs:
+            assert args.rule == "match", "--pairs: match rule only"
+            pairs = [tuple(p) for p in json.loads(Path(args.pairs).read_text())]
+            S = match_sim_pairs(m, parts, pairs).numpy()
+        else:
+            S = RULES[args.rule](m, parts, range(parts.n)).numpy()
     np.save(args.out, S)
 
 
@@ -935,6 +955,7 @@ def main():
     s.add_argument("--patterns", default=None, choices=["struct", "all"],
                    help="default: the model's, else struct")
     s.add_argument("--out", required=True)
+    s.add_argument("--pairs", default=None, help="JSON [[a, b], ...]: only these pairs, as a vector")
     s.add_argument("facts", nargs="+")
     s.add_argument("--orbits", action="store_true", help="match identical instances as one orbit")
     s.add_argument("--count-step", action="store_true", help="orbits: any count difference costs alike")

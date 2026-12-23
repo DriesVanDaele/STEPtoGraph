@@ -27,7 +27,9 @@ the canonical graph and rel[-log][-block] (relational pattern kernel) on the
 canonical facts, both read from --canon (canon/extract.py --tree output of
 the bank; files OpenCascade cannot read get a zero vector, so they tie with
 everything); soft:MODEL.json is the learned soft pattern kernel
-(relational/soft_kernel.py); A+B averages the similarities of its parts.
+(relational/soft_kernel.py); deeplog:RULE[:MODEL] the DeepLog match similarity
+(relational/deeplog_client.py), computed against the originals only; A+B
+averages the similarities of its parts.
 
 --drop / --keep apply the parser's class filter to every graph (queries and
 gallery alike) before the methods see them, so a method can be evaluated
@@ -108,11 +110,34 @@ def soft_similarity(path, rows, canon):
     return out
 
 
-def similarity(name, rows, graphs, canon):
-    """Cosine similarity matrix of a method; A+B averages its parts'."""
+def deeplog_similarity(name, rows, canon, gallery):
+    """DeepLog similarity (relational/deeplog_sim.py) of every file against the gallery
+    only (all pairs would be too many); other cells and files without a canonical
+    extraction get the lowest similarity (match similarities are <= 0, 0 = identical)."""
+    from relational import deeplog_client
+    stems = [canon / Path(r["file"]).with_suffix("") for r in rows]
+    ok = [i for i, st in enumerate(stems) if Path(f"{st}.pl").exists()]
+    pos = {i: k for k, i in enumerate(ok)}
+    gal = [g for g in gallery if g in pos]
+    pairs = sorted({(min(pos[i], pos[g]), max(pos[i], pos[g])) for i in ok for g in gal})
+    s = deeplog_client.similarity_pairs(name, [f"{stems[i]}.pl" for i in ok], pairs)
+    out = np.full((len(rows), len(rows)), -np.inf)
+    out[:, [g for g in gallery if g not in pos]] = -1e9
+    out[[i for i in range(len(rows)) if i not in pos], :] = -1e9
+    for (a, b), x in zip(pairs, s):
+        out[ok[a], ok[b]] = out[ok[b], ok[a]] = x
+    return out
+
+
+def similarity(name, rows, graphs, canon, gallery=None):
+    """Cosine similarity matrix of a method; A+B averages its parts'. deeplog:... only
+    against the gallery (the cells the tasks read)."""
     parts = name.split("+")
     sim = 0
     for part in parts:
+        if part.startswith("deeplog:"):
+            sim = sim + deeplog_similarity(part, rows, canon, gallery) / len(parts)
+            continue
         if part.startswith("soft:"):
             sim = sim + soft_similarity(part[5:], rows, canon) / len(parts)
             continue
@@ -200,7 +225,7 @@ def main():
     results, mrr_lines = [], []
     for name in args.methods.split(","):
         t0 = time.time()
-        sim = similarity(name, rows, graphs, canon)
+        sim = similarity(name, rows, graphs, canon, gallery)
         cells, mrrs, tied_reser = [], [], 0
         for k in variant_kinds:
             q = np.where(kind == k)[0]

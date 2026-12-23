@@ -1,0 +1,20 @@
+nist: no canonical representation of nist_ftc_08_asme1_ap242-e1-tg.stp, left out
+32 files, 16 case labels, 27 queries
+
+method                                mAP    P@1   ctc_01/03 top-1 confusions
+types-canon                         0.740  0.685   0/6
+wl3-canon                           0.781  0.685   0/6
+rel                                 0.835  0.759   0/6
+rel-log                             0.854  0.796   0/6
+rel-block                           0.821  0.759   0/6
+rel-log-block                       0.853  0.796   0/6
+deeplog:match:match_joint_s0        0.765  0.722   2/6
+deeplog:match:match_joint_s1        0.764  0.722   2/6
+deeplog:match:match_joint_s2        0.765  0.722   2/6
+deeplog:match:match_best_s0         0.872  0.796   0/6
+deeplog:match:match_best_s1         0.872  0.796   0/6
+deeplog:match:match_best_s2         0.872  0.796   0/6
+chamfer-norm                        0.963  0.926   0/6
+d2                                  0.889  0.778   0/6
+
+results: /tmp/claude-1001/s/826142381151/scratchpad/canonfix/nist_case.csv

@@ -1,0 +1,20 @@
+nist: no canonical representation of nist_ftc_08_asme1_ap242-e1-tg.stp, left out
+32 files, 12 geometry labels, 31 queries
+
+method                                mAP    P@1   ctc_01/03 top-1 confusions
+types-canon                         0.884  0.903   0/6
+wl3-canon                           0.938  0.935   0/6
+rel                                 0.953  0.935   0/6
+rel-log                             0.969  0.968   0/6
+rel-block                           0.941  0.935   0/6
+rel-log-block                       0.969  0.968   0/6
+deeplog:match:match_joint_s0        0.851  0.871   2/6
+deeplog:match:match_joint_s1        0.850  0.871   2/6
+deeplog:match:match_joint_s2        0.851  0.871   2/6
+deeplog:match:match_best_s0         0.969  0.968   0/6
+deeplog:match:match_best_s1         0.969  0.968   0/6
+deeplog:match:match_best_s2         0.969  0.968   0/6
+chamfer-norm                        0.924  0.935   0/6
+d2                                  0.968  0.935   0/6
+
+results: /tmp/claude-1001/s/826142381151/scratchpad/canonfix/nist_geometry.csv

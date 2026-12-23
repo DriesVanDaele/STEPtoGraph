@@ -50,6 +50,15 @@ parts instead of the number of pairs in one file. Writes viewer/data/:
                       Without a canonical mesh: the generator's, no face
                       indices (0xffffffff) and no edges.
   step/C/G/M.<ext>    the original STEP file, for the provenance views
+  content/C/G/M.json  what the STEP file says beyond the B-rep (canon/content.py:
+                      header, entity census, product, units, colours, layers,
+                      validation properties, PMI with its faces and graphics,
+                      saved views), where M.content.json was extracted
+  content/overview.json  per collection what its files carry (content.overview)
+
+--update --collections C rebuilds collection C only and keeps the others.
+--content-only refreshes content/ alone, from the extracted files
+(python -m canon.content --tree ...), without recomputing anything else.
 
 Distances come from simbench.synthetic.evaluate (method_distances), so the
 viewer shows what the benchmarks score.
@@ -148,6 +157,39 @@ def write_mesh(canon_mesh, fallback, dst):
         for a, t in ((v, "<f4"), (f, "<u4"), (fid, "<u4"), (ep, "<f4"), (eo, "<u4")):
             fh.write(np.ascontiguousarray(a, t).tobytes())
     return len(v), len(f)
+
+
+def model_record(key, m, src, stem, insts, proofs, vocab_of, out, fallback_mesh=None, keep_mesh=False):
+    """One model as the viewer reads it (the "models" entries of groups/C/G.json),
+    writing its STEP copy, mesh and logic under out. key: C/G/M; m: name, design,
+    export, signature, volume; src: the STEP file; stem: its canonical files;
+    insts: derive(..., support=True) of stem.pl; proofs: explain.proofs of it.
+    Also used by viewer/serve.py for uploaded files."""
+    cj = json.loads(Path(f"{stem}.json").read_text())
+    feats = Counter(vocab_of(f) for inst, _ in insts for f in features(inst))
+    step_rel = f"{key}{Path(src).suffix}"
+    (out / "step" / step_rel).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, out / "step" / step_rel)
+    mesh_rel = f"meshes/{key}.bin"
+    if keep_mesh and (out / mesh_rel).exists():
+        with open(out / mesh_rel, "rb") as fh:
+            nv, nf = struct.unpack("<II", fh.read(8))
+    else:
+        nv, nf = write_mesh(Path(f"{stem}.mesh.npz"), fallback_mesh, out / mesh_rel)
+    write_json(out / "logic" / f"{key}.json", proofs)
+    return {
+        "name": m["name"], "key": key, "file": step_rel, "design": m["design"],
+        "export": m["export"], "signature": m["signature"], "volume": m["volume"],
+        "canon": {"meta": cj["meta"],
+                  "labels": dict(Counter(n["label"] for n in cj["nodes"])),
+                  "nodes": {n["id"]: {"label": n["label"], "attrs": n.get("attrs", {})}
+                            for n in cj["nodes"] if n["type"] in ("face", "edge")},
+                  "graph": graph_of(cj)},
+        "patterns": [list(i) for i, _ in insts],
+        "support": [sup for _, sup in insts],
+        "features": {str(k): v for k, v in feats.items()},
+        "mesh": mesh_rel, "vertices": nv, "triangles": nf,
+    }
 
 
 def matrix(a):
@@ -303,34 +345,8 @@ def build_collection(coll, args, profiles, vocab_of):
         G, models = g["name"], []
         for m in g["models"]:
             s = stem[(G, m["name"])]
-            cj = json.loads(Path(f"{s}.json").read_text())
-            insts = derived[f"{s}.pl"]
-            feats = Counter(vocab_of(f) for inst, _ in insts for f in features(inst))
-            src = root / m["file"]
-            step_rel = f"{C}/{G}/{m['name']}{src.suffix}"
-            (OUT / "step" / step_rel).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, OUT / "step" / step_rel)
-            mesh_rel = f"meshes/{C}/{G}/{m['name']}.bin"
-            if args.no_meshes and (OUT / mesh_rel).exists():
-                with open(OUT / mesh_rel, "rb") as fh:
-                    nv, nf = struct.unpack("<II", fh.read(8))
-            else:
-                nv, nf = write_mesh(Path(f"{s}.mesh.npz"), root / m["mesh"], OUT / mesh_rel)
-            key = f"{C}/{G}/{m['name']}"
-            write_json(OUT / "logic" / f"{key}.json", proofs[f"{s}.pl"])
-            models.append({
-                "name": m["name"], "key": key, "file": step_rel, "design": m["design"],
-                "export": m["export"], "signature": m["signature"], "volume": m["volume"],
-                "canon": {"meta": cj["meta"],
-                          "labels": dict(Counter(n["label"] for n in cj["nodes"])),
-                          "nodes": {n["id"]: {"label": n["label"], "attrs": n.get("attrs", {})}
-                                    for n in cj["nodes"] if n["type"] in ("face", "edge")},
-                          "graph": graph_of(cj)},
-                "patterns": [list(i) for i, _ in insts],
-                "support": [sup for _, sup in insts],
-                "features": {str(k): v for k, v in feats.items()},
-                "mesh": mesh_rel, "vertices": nv, "triangles": nf,
-            })
+            models.append(model_record(f"{C}/{G}/{m['name']}", m, root / m["file"], s, derived[f"{s}.pl"],
+                                       proofs[f"{s}.pl"], vocab_of, OUT, root / m["mesh"], args.no_meshes))
         tr = coll.truth(g)
         write_json(OUT / "groups" / C / f"{G}.json", {
             "name": G, "collection": C, "note": g["note"], "sweep": g["sweep"], "models": models,
@@ -345,12 +361,35 @@ def build_collection(coll, args, profiles, vocab_of):
     print(f"{C}: {len(groups)} groups, {sum(len(g['models']) for g in groups)} models, {len(names)} methods",
           flush=True)
 
+    write_content(coll)
     entry = {"name": C, "title": coll.title, "notions": coll.notions, "notion_notes": coll.notion_notes,
              "design_note": coll.design_note, "methods": names, "groups": listing, "all": None,
              "match_model": match["model"] if match else None}
     if len(groups) > 1:
         entry["all"] = build_all(coll, args, names, profiles, graph_sets, stem)
     return entry
+
+
+def write_content(coll):
+    """content/C/G/M.json per model with an extracted M.content.json; returns the
+    collection's overview."""
+    found = []
+    for g in coll.groups:
+        for m in g["models"]:
+            src = Path(f"{coll.canon / Path(m['file']).with_suffix('')}.content.json")
+            if src.exists():
+                dst = OUT / "content" / coll.name / g["name"] / f"{m['name']}.json"
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dst)
+                found.append(json.loads(src.read_text()))
+    from canon.content import overview
+    ov = overview(found)
+    path = OUT / "content" / "overview.json"
+    allov = json.loads(path.read_text()) if path.exists() else {}
+    allov[coll.name] = {"title": coll.title, **ov}
+    write_json(path, allov)
+    print(f"{coll.name}: STEP content of {len(found)} models", flush=True)
+    return ov
 
 
 def build_all(coll, args, names, profiles, graph_sets, stem):
@@ -404,14 +443,26 @@ def main():
     ap.add_argument("--points", type=int, default=2048)
     ap.add_argument("--neighbours", type=int, default=10, help='"all": explained neighbours per model')
     ap.add_argument("--no-meshes", action="store_true", help="keep existing mesh files")
+    ap.add_argument("--content-only", action="store_true", help="refresh content/ only")
+    ap.add_argument("--update", action="store_true",
+                    help="rebuild only --collections, keeping the others (and the feature vocabulary) of the existing build")
     ap.add_argument("--match", default=MATCH, help="deeplog match method to explain ('' for none)")
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent / "data"), help="output folder (the viewer reads viewer/data)")
     args = ap.parse_args()
     OUT = Path(args.out).resolve()
 
+    if args.content_only:
+        for c in args.collections.split(","):
+            shutil.rmtree(OUT / "content" / c, ignore_errors=True)
+            write_content(COLLECTIONS[c]())
+        return
     cached_similarity()
     profiles = args.features.split(",")
     vocab, index = [], {}
+    old = json.loads((OUT / "index.json").read_text()) if args.update and (OUT / "index.json").exists() else None
+    if old:                                     # the other collections' feature indices stay valid
+        vocab = list(old["feature_vocab"])
+        index = {k: i for i, k in enumerate(vocab)}
 
     def vocab_of(k):
         if k not in index:
@@ -420,14 +471,21 @@ def main():
         return index[k]
 
     # what an earlier build left (meshes stay with --no-meshes)
-    for sub in ("groups", "all", "logic", "step") + (() if args.no_meshes else ("meshes",)):
-        shutil.rmtree(OUT / sub, ignore_errors=True)
-    for old in ("all.json", "logic.json"):
-        (OUT / old).unlink(missing_ok=True)
+    for sub in ("groups", "all", "logic", "step", "content") + (() if args.no_meshes else ("meshes",)):
+        if old:
+            for c in args.collections.split(","):
+                shutil.rmtree(OUT / sub / c, ignore_errors=True)
+        else:
+            shutil.rmtree(OUT / sub, ignore_errors=True)
+    for stale in ("all.json", "logic.json"):
+        (OUT / stale).unlink(missing_ok=True)
 
     from relational import explain
     write_json(OUT / "logic" / "sources.json", explain.sources())
     entries = [build_collection(COLLECTIONS[c](), args, profiles, vocab_of) for c in args.collections.split(",")]
+    if old:                                     # in the earlier order, rebuilt ones replaced
+        new = {e["name"]: e for e in entries}
+        entries = [new.pop(e["name"], e) for e in old["collections"]] + list(new.values())
     names = list(dict.fromkeys(nm for e in entries for nm in e["methods"]))
     write_json(OUT / "index.json", {
         "collections": entries,
