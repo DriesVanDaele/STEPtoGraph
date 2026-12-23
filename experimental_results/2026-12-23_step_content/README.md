@@ -118,9 +118,11 @@ stage of the pipeline log, which the viewer shows.
 | case | chamfer-norm | 0.907 | 0.963 |
 
 The graph-label methods gain the most: they counted the stray elements. Patterns and the
-match are unchanged on geometry: edges without faces formed no patterns. On the case label
-(which separates stc and ftc cases that share a geometry), best matching dropped slightly.
-Chamfer, sampled from the canonical mesh, no longer samples stray faces.
+match are unchanged on geometry: edges without faces formed no patterns. On the case label (which separates stc and ftc cases that share a geometry), the changes
+are noise, not effects of the fix: see
+[2026-12-23_nist_case_label](../2026-12-23_nist_case_label/README.md). The match's 0.890 was
+a tie decided at 1e-12 (0.872 before and after, with ties counted), and chamfer's 0.963 is
+its luckiest sampling seed (0.870–0.963 over 5 seeds).
 
 ## Observations / questions for domain experts
 

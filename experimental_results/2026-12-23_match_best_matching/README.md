@@ -93,3 +93,5 @@ python -m simbench.nist.evaluate --methods "$(cat raw/methods_nist.txt)" --label
 geometry outside the solid. After the fix the geometry label is unchanged for the match
 (0.969), and the case label is 0.872 (was 0.890). See
 `../2026-12-23_step_content/README.md`.
+
+**Update 2 (2026-12-23):** the case-label 0.890 above was a tie decided at 1e-12; with ties counted it is 0.872, before and after the canonical fix. d2's NIST numbers are single-seed: over 5 seeds d2 scores 0.984 (0.968–1.000) on the geometry label, above the match. See `../2026-12-23_nist_case_label/README.md`.

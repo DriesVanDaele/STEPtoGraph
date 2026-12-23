@@ -161,15 +161,23 @@ def target_ranks(sim, queries, targets, gallery):
     return np.array(top1), np.array(rr), np.array(tied)
 
 
+TIE = 1e-9         # similarities this close count as tied, in mAP and P@1 alike
+
+
 def retrieval(sim, labels, queries):
-    """Leave-one-out: mAP and P@1 with relevant = same label."""
+    """Leave-one-out: mAP and P@1 with relevant = same label. Similarities are
+    rounded to TIE first, so that float noise between equivalent parts (e.g.
+    two exports of one geometry) ties instead of deciding the order: a tie at
+    the top gives P@1 the share of relevant parts among the tied, and AP counts
+    tied parts as retrieved together (scikit-learn's precision-recall steps;
+    one relevant and one other part tied at the top: AP 0.5)."""
     aps, p1 = [], []
     for q in queries:
         others = np.array([i for i in range(len(labels)) if i != q])
         rel = labels[others] == labels[q]
-        s = sim[q, others]
+        s = np.round(np.asarray(sim[q, others], np.float64) / TIE)
         aps.append(average_precision_score(rel, s))
-        top = np.abs(s - s.max()) <= 1e-9
+        top = s == s.max()
         p1.append(rel[top].mean())
     return np.mean(aps), np.mean(p1)
 
