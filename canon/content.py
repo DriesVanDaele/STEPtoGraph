@@ -365,7 +365,7 @@ def content(step_path, canon_stem):
         out["errors"].append("XDE could not read the file")
         out["pmi"]["graphical"] = [{"name": nm, "polylines": ls} for nm, ls in annotation_graphics(parsed).items()]
         return out
-    from canon.extract import step_labeller
+    from canon.read import step_labeller
     label = step_labeller(r.Reader(), list(parsed["entities"]))
     main = doc.Main()
     st = XCAFDoc_DocumentTool.ShapeTool_s(main)

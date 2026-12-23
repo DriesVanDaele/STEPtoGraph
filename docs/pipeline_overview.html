@@ -97,7 +97,7 @@ This traceability is the main thing that sets the approach apart from learned em
 
   <g class="main"><rect x="230" y="160" width="240" height="70" rx="6"/>
     <text class="t" x="350" y="177" text-anchor="middle">2  Canonical representation</text>
-    <text class="m" x="350" y="192" text-anchor="middle">canon/extract.py   [cadquery env]</text>
+    <text class="m" x="350" y="192" text-anchor="middle">canon/{read,normalise,merge,reference}</text>
     <text class="d" x="350" y="207" text-anchor="middle">solids only · merge split faces · scale L</text>
     <text class="d" x="350" y="221" text-anchor="middle">faces, edges, shared axes / planes</text></g>
 
@@ -201,7 +201,7 @@ compare files directly.</p>
 <!-- ============================================================ -->
 <div class="stage">
 <h2>1  Reading the file</h2>
-<div class="meta"><b>Modules:</b> <code>canon/stepfile.py</code> (any env) · OpenCascade via <code>canon/extract.py</code> (cadquery env)</div>
+<div class="meta"><b>Modules:</b> <code>canon/stepfile.py</code> (any env) · OpenCascade via <code>canon/read.py</code> (cadquery env)</div>
 <p>The file is read twice, for two purposes:</p>
 <ul>
   <li><b class="k">As plain text</b> (<code>canon/stepfile.py</code>): header, every entity as text, counts per entity type, declared
@@ -217,23 +217,29 @@ they were counted as part of the shape. The fix came from the files' own validat
 <!-- ============================================================ -->
 <div class="stage">
 <h2>2  The canonical representation</h2>
-<div class="meta"><b>Module:</b> <code>canon/extract.py</code> (cadquery env) · <b>spec:</b> <code>docs/canonical_representation.md</code>
+<div class="meta"><b>Modules:</b> <code>canon/read.py</code> → <code>normalise.py</code> → <code>merge.py</code> →
+<code>reference.py</code> → <code>write.py</code>, chained by <code>canon/extract.py</code> · <b>spec:</b> <code>docs/canonical_representation.md</code>
 · <b>output:</b> <code>STEM.pl</code>, <code>STEM.json</code>, <code>STEM.mesh.npz</code></div>
 <p>The goal is one representation per <i>shape</i>, independent of which CAD system wrote the file, of the
-part's position and of its size. The extractor does this in a few steps (S1–S5 in the code):</p>
+part's position and of its size. It is built by a chain of small programs, each with a defined input and output:
+a <i>document</i> that every stage passes on with its own section added (<code>canon/stage.py</code>). Only the first
+needs the CAD kernel; the others are plain Python and run in any environment.</p>
 <table>
-<tr><th style="width:22%">step</th><th>what it does</th><th style="width:28%">why</th></tr>
-<tr><td>S1 read</td><td>OpenCascade reading, solids only (stage 1)</td><td>one shape, in mm</td></tr>
-<tr><td>S2 clean up</td><td>recognise B-spline faces that are really planes, cylinders, etc.; merge adjacent faces that lie on the
-  same surface, and edges between the same faces on the same curve; drop seam edges</td><td>CAD systems split and approximate
-  faces differently</td></tr>
-<tr><td>S3 normalise</td><td>scale <i>L</i> = radius of gyration; positions relative to the centre of mass; lengths later divided by <i>L</i></td>
-  <td>pose and size do not matter</td></tr>
-<tr><td>S4 elements</td><td>bodies, shells, faces (surface type, side, area, centroid, radius ...), edges (curve type,
-  length, convex / concave, dihedral angle), vertices</td><td>the B-rep as a graph</td></tr>
-<tr><td>S5 shared references</td><td>nodes for directions, axes, planes and centres that several faces share (clustered
-  within a tolerance)</td><td>makes "coaxial", "parallel" and "on one circle" explicit</td></tr>
+<tr><th style="width:21%">stage (module)</th><th>what it does</th><th style="width:27%">why</th></tr>
+<tr><td><code>read</code><br><span class="small">OpenCascade</span></td><td>reads the file (solids only, stage 1) and measures everything later
+  stages need: faces (surface type, parameters, area, centroid, side), edges (curve type, length, convex / concave, dihedral angle,
+  end points), shells, mass properties, defects, a mesh; B-spline faces and edges that are really planes, cylinders, circles ...
+  are measured as such</td><td>after this, no CAD kernel is needed</td></tr>
+<tr><td><code>normalise</code></td><td>positions relative to the centre of mass; the scale <i>L</i> (radius of gyration) is recorded,
+  and the patterns divide by it</td><td>position and size do not matter</td></tr>
+<tr><td><code>merge</code></td><td>adjacent faces on the same surface become one, as do edges between the same faces on the same curve;
+  seams and split points go; vertices and bodies</td><td>CAD systems split faces differently</td></tr>
+<tr><td><code>reference</code></td><td>nodes for directions, axes, planes and centres that several faces share (within a tolerance)</td>
+  <td>makes "coaxial", "parallel" and "on one circle" explicit</td></tr>
+<tr><td><code>write</code></td><td>the output files below, and the pipeline log</td><td>one graph, two formats</td></tr>
 </table>
+<p class="small"><code>python -m canon.extract FILE --stages</code> also saves every stage's document, and each stage runs on its own from
+the previous one's (<code>python -m canon.merge X.normalise.json -o X.merge.json</code>).</p>
 <p>The result is written three ways: as <b class="k">Prolog facts</b> (<code>.pl</code>, read by the patterns), as
 <b class="k">JSON</b> (the same graph, for Python and the viewer) and as a <b class="k">mesh</b> (<code>.mesh.npz</code>, a
 triangulation whose triangles know their face, for display and for the point-cloud baselines only). A small bracket with two holes
@@ -244,9 +250,10 @@ prov(f1, [17]).                              % face f1 came from STEP entity #17
 node(e1, edge).   attr(e1, curve, line).   attr(e1, convexity, convex).
 edge(bounds, e1, f1).   edge(bounds, e1, f2).   % edge e1 lies between faces f1 and f2
 edge(on, a1, d1).                            % axis a1 has direction d1</pre>
-<p><b class="k">Provenance and the pipeline log.</b> Every face and edge records the STEP entities it came from
-(<code>prov</code>), and the JSON holds a log of what each step changed, element by element: which faces were
-merged, which B-splines recognised, what was left outside the solids. The viewer's <i>Pipeline</i> tab shows this log.</p>
+<p><b class="k">Provenance and the pipeline log.</b> Provenance is kept in the data itself: every face and edge records
+the STEP entities it came from (<code>prov</code>), every merged face and edge lists the raw ones it was made of, and every
+vertex its edges. From these records <code>write</code> assembles a readable log of what each stage changed, element by element:
+which faces were merged, which B-splines recognised, what was left outside the solids. The viewer's <i>Pipeline</i> tab shows it.</p>
 </div>
 
 <!-- ============================================================ -->
@@ -384,15 +391,17 @@ there for domain experts to judge which of it matters (<code>experimental_result
 <b class="k">once per file</b>, and its output is stored next to the benchmark. Everything after it (patterns, similarity,
 evaluation, viewer) reads those stored files:</p>
 <table>
-<tr><th>collection</th><th>stored canonical files</th><th class="num">files</th><th>written</th><th>current version?</th></tr>
-<tr><td>synthetic</td><td><code>simbench/synthetic/canon/</code></td><td class="num">56</td><td>21 Dec</td><td>yes</td></tr>
-<tr><td>NIST</td><td><code>data/nist_pmi/canon/</code></td><td class="num">32</td><td>23 Dec</td><td>yes (re-extracted after the solids-only fix)</td></tr>
-<tr><td>families</td><td><code>simbench/families/canon/</code></td><td class="num">440</td><td>21 Dec</td><td><b>no</b>: before provenance tracking</td></tr>
-<tr><td>ABC bank</td><td><code>simbench/bank/canon/</code></td><td class="num">166 + copies</td><td>21 Dec</td><td><b>no</b>: before provenance tracking</td></tr>
+<tr><th>collection</th><th>stored canonical files</th><th class="num">files</th><th>extractor version</th></tr>
+<tr><td>synthetic</td><td><code>simbench/synthetic/canon/</code></td><td class="num">56</td><td>1 (current)</td></tr>
+<tr><td>NIST</td><td><code>data/nist_pmi/canon/</code></td><td class="num">32</td><td>1 (current)</td></tr>
+<tr><td>families</td><td><code>simbench/families/canon/</code></td><td class="num">440</td><td><b>0</b>: before provenance tracking</td></tr>
+<tr><td>ABC bank</td><td><code>simbench/bank/canon/</code></td><td class="num">166 + 831 altered copies</td><td><b>0</b>: before provenance tracking</td></tr>
 </table>
+<p>Every canonical file records the version of the extractor that wrote it (<code>meta extractor_version</code>;
+the version and its history are in <code>canon/__init__.py</code>). <code>python -m canon.version DIR</code> lists outdated files.</p>
 <div class="card warn">
 <h3>So "re-extract the families and ABC canonical files" means</h3>
-<p>Run stage 2 (<code>canon/extract.py --tree ...</code>) again on those two collections, so their stored files are written by the
+<p>Run stage 2 (<code>python -m canon.extract --tree ...</code>) again on those two collections, so their stored files are written by the
 current extractor. Nothing about the method changes.</p>
 <p>Why it matters:</p>
 <ul style="margin-bottom:2mm">
@@ -400,11 +409,13 @@ current extractor. Nothing about the method changes.</p>
     there), and they have no pipeline log.</li>
   <li>As a result, the viewer cannot show their pipeline, and the STEP-content view cannot tie colours and other items to faces.
     It now says so rather than highlighting the wrong faces.</li>
-  <li>The geometry in those files should be the same: families are generated clean, and the ABC bank has no geometry outside
-    solids. Re-running their benchmarks afterwards would confirm that the reported numbers stand.</li>
+  <li>Checked on a sample of 40 files (23 Dec): the faces, edges, scale and <b>patterns are identical</b>. The only difference is
+    that the current extractor drops vertices that merely marked where an edge had been split (8 of 40 files, 1–9 vertices each).
+    So the match and <code>rel-log</code> are unaffected; only <code>types-canon</code> and <code>wl3-canon</code>, which count vertices,
+    could shift slightly.</li>
 </ul>
-<p style="margin-bottom:0">Cost: a few hours of computing (about 600 files, several in parallel), then the patterns, the benchmark runs and a viewer
-rebuild for those two collections.</p>
+<p style="margin-bottom:0">Cost: about 5 minutes of extraction for all of them, then a benchmark run and a viewer rebuild for those
+two collections. It is planned for the next change that requires re-extracting anyway.</p>
 </div>
 
 <!-- ============================================================ -->

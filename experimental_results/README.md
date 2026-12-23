@@ -15,3 +15,5 @@ output.
   properties exposed geometry outside the solid in NIST canonical representations (fixed)
 - [2026-12-23_abc_bank_match](2026-12-23_abc_bank_match/README.md):
   ABC bank with the match models: best on robustness tasks (narrowly); family task does not separate methods
+- [2026-12-23_canon_stages](2026-12-23_canon_stages/README.md):
+  canonical representation split into stages (identical output on all 1525 files, same speed); old families/ABC files give the same patterns

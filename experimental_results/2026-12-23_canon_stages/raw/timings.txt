@@ -1,0 +1,9 @@
+new syn: 33 s, done, 56 files, 0 failures
+new nist: 43 s, done, 33 files, 1 failures
+new fam: 273 s, done, 440 files, 0 failures
+old fam: 302 s, 0 failures
+new abc: 137 s, done, 169 files, 3 failures
+old abc: 142 s, 3 failures
+new var: 622 s, done, 834 files, 3 failures
+old var: 624 s, 3 failures
+ALL DONE

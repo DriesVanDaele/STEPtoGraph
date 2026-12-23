@@ -60,7 +60,7 @@ const STAGES = [
       <tr><td>PMI</td><td>${Object.entries(st.pmi ?? {}).map(([k, n]) => `${esc(k)} ×${n}`).join(", ") || "none"}</td></tr>
       <tr><td>entities</td><td>${st.entities}: ${Object.entries(st.top_types).map(([k, n]) => `<span class="mono">${esc(k.toLowerCase())}</span> ${n}`).join(", ")}, …</td></tr></table>
       <p><a href="#" class="step-header" data-side="${side}">show the file header ›</a></p>` },
-  { key: "read", title: "Reading and checking", what: "OpenCascade's STEP reader; level-0 check (BRepCheck); healing",
+  { key: "read", title: "Reading and checking", what: "OpenCascade's STEP reader; level-0 check (BRepCheck); healing (canon/read.py)",
     line: (st) => `${st.faces} faces from ${st.step_faces} STEP faces, ${st.outside_solids ? `<b>${st.outside_solids.faces + st.outside_solids.edges} elements outside the solid left out</b>, ` : ""}${st.valid ? "valid" : `<b class="bad">${st.defects.length} defect${st.defects.length === 1 ? "" : "s"}</b>`}${st.reader_splits?.length ? `, <b>${st.reader_splits.length} split</b>` : ""}`,
     detail: (st, side) => `
       <p>Reader: transferred ${st.reader === "roots" ? "the file's root products" : "its shape representations directly (no product structure)"};
@@ -73,10 +73,10 @@ const STAGES = [
       ${st.outside_solids ? `<h4>Left out: outside the solids</h4><p>${st.outside_solids.faces} faces ${sids(side, st.outside_solids.face_prov)},
         ${st.outside_solids.edges} edges ${sids(side, st.outside_solids.edge_prov)}. <span class="hint">${esc(st.outside_solids.note)}.</span></p>` : ""}
       <h4>Healing</h4><p class="hint">${esc(st.healing)}</p>` },
-  { key: "units", title: "Units", what: "lengths to mm, angles to radians",
+  { key: "units", title: "Units", what: "lengths to mm, angles to radians (canon/read.py)",
     line: (st) => `${st.file_unit ?? "?"} → mm`,
     detail: (st) => `<p>Declared length unit: <b>${esc(st.file_unit ?? "none")}</b>. ${esc(st.note)}.</p>` },
-  { key: "recognise", title: "Analytic recognition", what: "B-spline faces and edges that equal a plane, cylinder, … within ε are replaced by it",
+  { key: "recognise", title: "Analytic recognition", what: "B-spline faces and edges that equal a plane, cylinder, … within ε are replaced by it (canon/read.py)",
     line: (st) => st.faces.length + st.edges.length ? `${st.faces.length} faces, ${st.edges.length} edges recognised` : "nothing to do",
     detail: (st, side) => {
       const grouped = (xs, what) => Object.entries(Object.groupBy(xs, (x) => `${x.from} → ${x.to}`)).map(([k, v]) =>
@@ -84,17 +84,17 @@ const STAGES = [
       return `<p class="hint">ε = ${fmt(st.eps_mm)} mm. Recognised elements keep their STEP ids, so the B-spline definition can be inspected.</p>
         ${plainList([...grouped(st.faces, "faces"), ...grouped(st.edges, "edges")], "nothing to do: the file has analytic geometry")}`;
     } },
-  { key: "merge", title: "Merging and cleanup", what: "adjacent faces on the same surface, and edges between the same faces on the same curve, become one; seams go",
+  { key: "normalise", title: "Pose and scale", what: "positions relative to the centroid, sizes relative to the radius of gyration L (canon/normalise.py)",
+    line: (st) => `L = ${fmt(st.scale_L_mm, 4)} mm`,
+    detail: (st) => `<p>Centroid (${st.centroid_mm.map((x) => fmt(x, 4)).join(", ")}) mm; L = ${fmt(st.scale_L_mm, 5)} mm. ${esc(st.note)}.</p>` },
+  { key: "merge", title: "Merging and cleanup", what: "adjacent faces on the same surface, and edges between the same faces on the same curve, become one; seams go (canon/merge.py)",
     line: (st) => `faces ${st.faces_before}→${st.faces_after}, edges ${st.edges_before}→${st.edges_after}`,
     detail: (st, side) => `
       <h4>Merged faces</h4>${plainList(st.faces.map((x) => `${nodeLink(side, x.node)} (${esc(x.surface)}) ← ${x.count} faces ${sids(side, x.from)}`), "none")}
       <h4>Merged edges</h4>${plainList(st.edges.slice(0, 60).map((x) => `${nodeLink(side, x.node)} (${esc(x.curve)}) ← ${x.count} edges ${sids(side, x.from)}`).concat(st.edges.length > 60 ? [`… ${st.edges.length - 60} more`] : []), "none")}
       <h4>Dropped edges and vertices</h4>${plainList(Object.entries(st.dropped_counts).filter(([, n]) => n).map(([k, n]) =>
         `${n} ${k === "seam" ? "seams (where a closed surface's parametrisation meets itself)" : k === "degenerated" ? "degenerated edges (zero length, e.g. at a cone's apex)" : k === "split_vertices" ? "vertices that only marked where a merged edge was split (e.g. by a seam)" : "edges inside merged faces"}${k === "split_vertices" ? "" : `: ${sids(side, st.dropped[k], 12)}`}`), "none")}` },
-  { key: "normalise", title: "Pose and scale", what: "positions relative to the centroid, sizes relative to the radius of gyration L",
-    line: (st) => `L = ${fmt(st.scale_L_mm, 4)} mm`,
-    detail: (st) => `<p>Centroid (${st.centroid_mm.map((x) => fmt(x, 4)).join(", ")}) mm; L = ${fmt(st.scale_L_mm, 5)} mm. ${esc(st.note)}.</p>` },
-  { key: "reference", title: "Canonical graph", what: "L1 faces and edges with shared L2 reference nodes",
+  { key: "reference", title: "Canonical graph", what: "L1 faces and edges with shared L2 reference nodes (canon/reference.py)",
     line: (st) => `${st.faces} faces, ${st.edges} edges, ${st.axes} axes, ${st.planes} planes`,
     detail: (st) => `<p>${st.bodies} bodies, ${st.faces} faces, ${st.edges} edges, ${st.vertices} vertices; reference nodes:
       ${st.directions} directions, ${st.axes} axes, ${st.planes} planes, ${st.centres} centres. ${esc(st.note)}.</p>
