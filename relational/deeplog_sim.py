@@ -83,6 +83,16 @@ face (surface) matching of the same two parts (taken as given, like the size
 marginals: exact values, constant in the gradient). Score and explanation use
 the same terms; the explanation shows the most likely joint pairing.
 
+Best matching (--best): per type, the score of the best partial one-to-one
+matching instead of the sum over all of them,
+    log Z_t = (n + m) log eps + max over matchings sum_(i~j) log(unify(i, j) / eps^2),
+exact at any size (a linear assignment), where the sum needs the relaxation
+above n <= 8, m <= 12 that drops distinctness (one instance then counts as
+matched by all its look-alikes). Without the sum over matchings, the number of
+equally good matchings no longer adds to the score. The "marginals" become the
+0/1 choice: under --size-cost a chosen pair pays its size factor, under --joint
+an edge pair needs its faces to be paired in the best face matching.
+
 Correspondence in explanations (joint): faces and edges pair under one
 objective, the score's own pair terms: choose a one-to-one face pairing that
 maximises
@@ -120,7 +130,7 @@ EXACT = (8, 12)               # match: exact while smaller group <= 8 and larger
 ORBIT_DIGITS = 3              # orbits: copies agree on ln(value) to this many decimals
 SIGN = {"convex": 1.0, "smooth": 0.0, "none": 0.0, "concave": -1.0}   # soft sides
 KIND = re.compile(r"([a-z_]+)-(convex|concave|none)")
-PARTS_OPTIONS = ("orbits", "count_step", "soft_sides", "size_cost", "joint")
+PARTS_OPTIONS = ("orbits", "count_step", "soft_sides", "size_cost", "joint", "best")
 REPO = Path(__file__).resolve().parent.parent
 
 
@@ -144,12 +154,13 @@ class Parts:
     or an orbit's copies)."""
 
     def __init__(self, fact_files, patterns=STRUCT, vocab=None, orbits=False, count_step=False, soft_sides=False,
-                 size_cost=False, joint=False):
+                 size_cost=False, joint=False, best=False):
         derived = derive([str(f) for f in fact_files], support=True)
         rows = []
         self.members = []
         self.size_cost = size_cost
         self.joint = joint
+        self.best = best
         self.links = []                        # per part: {adjacency row: (surface row, surface row)}
         assert orbits or not joint, "--joint needs --orbits"
         self.support = [[sup for _, sup in derived[str(f)]] for f in fact_files]
@@ -459,16 +470,41 @@ def logz_matchings(lv, n, m):
     return torch.log1p(v.sum(2)).sum(1)
 
 
+def best_matching(lv):
+    """The best partial one-to-one matching of a batch (B, n, m) of pair gains lv (an
+    unmatched row gains 0): (sum of the chosen gains (B,), 0/1 choice (B, n, m)).
+    Exact at any size (linear assignment); the gradient flows through the chosen pairs."""
+    from scipy.optimize import linear_sum_assignment
+    g = lv.detach().cpu().numpy()
+    pick = np.zeros(g.shape)
+    for k in range(len(g)):
+        rows, cols = linear_sum_assignment(np.maximum(g[k], 0.0), maximize=True)
+        keep = g[k][rows, cols] > 0
+        pick[k, rows[keep], cols[keep]] = 1.0
+    pick = torch.tensor(pick)
+    return (lv * pick).sum((1, 2)), pick
+
+
 def oriented(fm, flip):
     return {(y, x): v for (x, y), v in fm.items()} if flip else fm
 
 
-def type_logz(lv, size, n, m, log_eps, create_graph, want_marg=False):
+def type_logz(lv, size, n, m, log_eps, create_graph, want_marg=False, best=False):
     """log Z_t for a batch (B, n, m) of log structure weights lv (= log unify / eps^2),
     plus, with size, sum_ij P(i ~ j) log size(i, j). Returns (log Z, marginals).
     The marginals are exact but enter the gradient as constants (the compiled
     circuit has no second derivative), as in EM: training moves the size
-    tolerances given the pairing, and the structure weights through log Z."""
+    tolerances given the pairing, and the structure weights through log Z.
+    With best (--best), the score of the best matching instead of the sum over
+    matchings, and its 0/1 choice in place of the marginals."""
+    if best:
+        with torch.enable_grad():
+            s, marg = best_matching(lv)
+            lz = (n + m) * log_eps + s
+        if size is not None:
+            eps = torch.exp(log_eps)
+            lz = lz + (marg * torch.log(eps + (1 - eps) * size)).sum((1, 2))
+        return lz, marg
     with torch.enable_grad():
         lz = (n + m) * log_eps + logz_matchings(lv, n, m)
         marg = None
@@ -540,7 +576,7 @@ def match_logz(model, parts, pairs):
                                        for j in js])
             if not lv.requires_grad:
                 lv = lv.detach().requires_grad_()
-            lz, marg = type_logz(lv, size, n, m, log_eps, create_graph=grad, want_marg=phase == 0)
+            lz, marg = type_logz(lv, size, n, m, log_eps, create_graph=grad, want_marg=phase == 0, best=parts.best)
             if phase == 0:
                 for i, j in enumerate(js):
                     flip = j[1] != pairs[j[0]][0]
@@ -601,7 +637,7 @@ def group_logz(model, parts, a, b, t, grad=False, fm=None):
     if parts.joint and fm is not None:
         lv = lv + edge_factor(parts, t, pa, ra, pb, rb, oriented(fm, flip), log_eps)
     lv = lv.detach().requires_grad_()
-    lz, marg = type_logz(lv, size, n, m, log_eps, create_graph=False)
+    lz, marg = type_logz(lv, size, n, m, log_eps, create_graph=False, best=parts.best)
     lz, marg = lz[0].detach(), marg[0]
     if not grad:
         return lz, None, [], None
@@ -816,11 +852,14 @@ def similarity(args):
 
 def explain(args):
     """Per group (a list of fact files): match similarity matrix and, per pair a < b,
-    the per-type split and best matchings."""
+    the per-type split and best matchings. A group can also be {"files": [...],
+    "pairs": [[a, b], ...]}: then only those pairs are explained, without the
+    similarity matrix (for large sets, where all pairs would be too many)."""
     model, meta = load_model(args.model) if args.model else (None, {})
     pats = None if (args.patterns or meta.get("patterns_set", "struct")) == "all" else STRUCT
     groups = json.loads(Path(args.groups).read_text())
-    flat = [f for g in groups for f in g]
+    files_of = lambda g: g["files"] if isinstance(g, dict) else g    # noqa: E731
+    flat = [f for g in groups for f in files_of(g)]
     parts = Parts(flat, pats, vocab=model.patterns if model else None, **parts_options(args, meta))
     m = fit_model(model, parts)
     out, k = [], 0
@@ -830,8 +869,13 @@ def explain(args):
             fm = face_marginals(m, parts, p, p) if parts.joint else None
             self_terms.append({t: group_logz(m, parts, p, p, t, fm=fm)[0].item() for t in parts.groups[p]})
     for g in groups:
-        idx = list(range(k, k + len(g)))
-        k += len(g)
+        files = files_of(g)
+        idx = list(range(k, k + len(files)))
+        k += len(files)
+        if isinstance(g, dict):
+            out.append({"pairs": {f"{i},{j}": explain_pair(m, parts, idx[i], idx[j], self_terms)
+                                  for i, j in g["pairs"]}})
+            continue
         with torch.no_grad():
             S = match_sim(m, parts, idx).numpy()
         pairs = {f"{i},{j}": explain_pair(m, parts, idx[i], idx[j], self_terms)
@@ -897,6 +941,7 @@ def main():
     s.add_argument("--soft-sides", action="store_true", help="sides and convexity as numeric signs")
     s.add_argument("--size-cost", action="store_true", help="measurements cost on pairs, structure decides pairing")
     s.add_argument("--joint", action="store_true", help="edge pairs need their faces to pair (needs --orbits)")
+    s.add_argument("--best", action="store_true", help="score the best matching, not the sum over matchings")
     s.set_defaults(func=similarity)
     x = sub.add_parser("explain")
     x.add_argument("--rule", default="match", choices=["match"])
@@ -909,6 +954,7 @@ def main():
     x.add_argument("--soft-sides", action="store_true", help="sides and convexity as numeric signs")
     x.add_argument("--size-cost", action="store_true", help="measurements cost on pairs, structure decides pairing")
     x.add_argument("--joint", action="store_true", help="edge pairs need their faces to pair (needs --orbits)")
+    x.add_argument("--best", action="store_true", help="score the best matching, not the sum over matchings")
     x.set_defaults(func=explain)
     t = sub.add_parser("train")
     t.add_argument("--rule", default="match", choices=sorted(RULES))
@@ -924,6 +970,7 @@ def main():
     t.add_argument("--soft-sides", action="store_true", help="sides and convexity as numeric signs")
     t.add_argument("--size-cost", action="store_true", help="measurements cost on pairs, structure decides pairing")
     t.add_argument("--joint", action="store_true", help="edge pairs need their faces to pair (needs --orbits)")
+    t.add_argument("--best", action="store_true", help="score the best matching, not the sum over matchings")
     t.set_defaults(func=train)
     w = sub.add_parser("show")
     w.add_argument("model")

@@ -1,0 +1,37 @@
+160 parts in 8 families (test split)
+
+family task: mAP, P@1, per-family mAP
+method                                              mAP    P@1       bolt      cam     gear  hex_nut  housing l_bracke pillow_b z_bracke
+deeplog:match:match_joint_s0                      0.941  0.994      1.000    1.000    0.969    1.000    0.917    0.642    1.000    1.000
+deeplog:match:match_joint_s1                      0.934  0.994      1.000    1.000    0.964    1.000    0.856    0.647    1.000    1.000
+deeplog:match:match_joint_s2                      0.943  0.994      1.000    1.000    0.970    1.000    0.928    0.645    1.000    1.000
+deeplog:match:match_best_s0                       0.962  1.000      1.000    1.000    0.993    1.000    1.000    0.706    1.000    1.000
+deeplog:match:match_best_s1                       0.962  1.000      1.000    1.000    0.993    1.000    1.000    0.700    1.000    1.000
+deeplog:match:match_best_s2                       0.962  1.000      1.000    1.000    0.994    1.000    1.000    0.704    1.000    1.000
+rel-log                                           0.846  0.969      0.998    0.999    0.986    1.000    0.768    0.463    0.851    0.701
+wl3-canon                                         0.912  1.000      1.000    0.976    0.992    1.000    0.642    0.683    1.000    1.000
+d2                                                0.524  0.906      0.583    0.650    0.424    0.846    0.323    0.432    0.488    0.446
+emb:simbench/baselines/emb/uvnet_s0.npz           0.829  0.981      0.833    0.823    1.000    0.992    0.750    0.596    0.950    0.685
+emb:simbench/baselines/emb/uvnet_s1.npz           0.849  0.919      1.000    0.869    1.000    0.927    0.918    0.539    0.766    0.771
+emb:simbench/baselines/emb/uvnet_s2.npz           0.876  0.963      0.995    0.940    1.000    0.986    0.884    0.617    0.945    0.643
+emb:simbench/baselines/emb/brepnet-feat_s0.npz    0.882  1.000      1.000    1.000    1.000    0.850    0.544    0.664    1.000    1.000
+emb:simbench/baselines/emb/brepnet-feat_s1.npz    0.890  1.000      1.000    0.979    1.000    0.838    1.000    0.377    0.922    1.000
+emb:simbench/baselines/emb/brepnet-feat_s2.npz    0.839  1.000      1.000    0.830    0.993    0.781    0.805    0.380    1.000    0.924
+
+rank task: Spearman of similarity vs design closeness within the family (0 = no relation)
+method                                              rho              bolt      cam     gear  hex_nut  housing l_bracke pillow_b z_bracke
+deeplog:match:match_joint_s0                      0.465             0.443    0.498    0.640    0.345    0.434    0.512    0.359    0.493
+deeplog:match:match_joint_s1                      0.465             0.441    0.503    0.636    0.340    0.432    0.513    0.365    0.491
+deeplog:match:match_joint_s2                      0.466             0.443    0.501    0.644    0.341    0.441    0.516    0.354    0.490
+deeplog:match:match_best_s0                       0.462             0.441    0.489    0.618    0.340    0.410    0.538    0.366    0.492
+deeplog:match:match_best_s1                       0.465             0.442    0.498    0.615    0.336    0.421    0.518    0.383    0.504
+deeplog:match:match_best_s2                       0.460             0.439    0.488    0.610    0.340    0.414    0.524    0.368    0.495
+rel-log                                           0.297             0.196    0.403    0.228    0.205    0.359    0.430    0.249    0.303
+wl3-canon                                         0.236             0.423    0.395   -0.120    0.367    0.356    0.466    0.000    0.000
+d2                                                0.247             0.205    0.280    0.429    0.052    0.133    0.193    0.276    0.411
+emb:simbench/baselines/emb/uvnet_s0.npz           0.267             0.078    0.425    0.350    0.214    0.301    0.270    0.211    0.284
+emb:simbench/baselines/emb/uvnet_s1.npz           0.250            -0.038    0.406    0.215    0.202    0.367    0.332    0.130    0.389
+emb:simbench/baselines/emb/uvnet_s2.npz           0.293             0.174    0.453    0.129    0.227    0.376    0.292    0.309    0.382
+emb:simbench/baselines/emb/brepnet-feat_s0.npz    0.277             0.365    0.403    0.339    0.273    0.272    0.276    0.144    0.148
+emb:simbench/baselines/emb/brepnet-feat_s1.npz    0.345             0.332    0.306    0.365    0.344    0.370    0.352    0.274    0.414
+emb:simbench/baselines/emb/brepnet-feat_s2.npz    0.332             0.323    0.353    0.406    0.332    0.297    0.312    0.258    0.377

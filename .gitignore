@@ -14,6 +14,8 @@ simbench/synthetic/graphs*/
 data/nist_pmi/
 simbench/synthetic/canon/
 viewer/data/
+viewer/data_new/
+viewer/.cache/
 simbench/bank/canon/
 simbench/families/models/
 simbench/families/canon/

@@ -185,3 +185,5 @@ pre.step-header { font-size: 12px; white-space: pre-wrap; background: #f6f7f9; p
 .graph { height: 330px; border: 1px solid var(--line); border-radius: 4px; background: #fcfcfd; margin-bottom: 8px; }
 .graph-title { font-size: 13px; margin: 6px 0 3px; }
 .eswatch { display: inline-block; width: 16px; height: 0; border-top: 3px solid; vertical-align: middle; margin: 0 3px 0 6px; }
+#matrix.canvas { display: block; }
+#matrix canvas { image-rendering: pixelated; max-width: 100%; cursor: crosshair; }

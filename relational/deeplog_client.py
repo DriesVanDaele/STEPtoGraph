@@ -55,10 +55,12 @@ def similarity(name, facts):
 
 
 def explain(name, groups):
-    """Per group of fact files: similarity matrix and per-pair explanations (match rule)."""
+    """Per group of fact files: similarity matrix and per-pair explanations (match rule).
+    A group {"files": [...], "pairs": [[a, b], ...]} explains only those pairs."""
     with tempfile.TemporaryDirectory() as tmp:
         src, out = Path(tmp) / "groups.json", Path(tmp) / "explain.json"
-        src.write_text(json.dumps([[str(f) for f in g] for g in groups]))
+        src.write_text(json.dumps([{"files": [str(f) for f in g["files"]], "pairs": g["pairs"]}
+                                   if isinstance(g, dict) else [str(f) for f in g] for g in groups]))
         rule, pats, model = parse(name)
         cmd = [python(), "-m", "relational.deeplog_sim", "explain", *_options("match", pats, model),
                "--groups", str(src), "--out", str(out)]

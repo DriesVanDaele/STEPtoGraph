@@ -1,5 +1,5 @@
 // Similarity viewer: two models side by side, every method's verdict, and why.
-// Data: viewer/data/index.json and meshes, written by `python -m viewer.build`.
+// Data: viewer/data/ (index.json, per-group files, loaded when shown), written by `python -m viewer.build`.
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -9,7 +9,9 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = (x, d = 3) => (x == null ? "–" : Math.abs(x) >= 1000 ? x.toFixed(0) : Number(x.toPrecision(d)).toString());
 
-const state = { data: null, group: null, a: 0, b: 1 };
+// group: what A and B are compared in, a and b index it. With B from another group
+// (state.other), group is a pair computed on demand and ia, ib index home and other.
+const state = { data: null, coll: null, group: null, a: 0, b: 1, home: null, other: null, ia: 0, ib: 1 };
 
 // ---------------------------------------------------------------- 3D views
 
@@ -233,9 +235,12 @@ function rankOf(row, a, b) {
   return { rank: less + (equal + 1) / 2, n };
 }
 
+const maxCache = new WeakMap();
 function groupMax(m) {
+  if (maxCache.has(m)) return maxCache.get(m);
   let mx = 0;
   m.forEach((row, i) => row.forEach((x, j) => { if (i !== j && x != null) mx = Math.max(mx, x); }));
+  maxCache.set(m, mx || 1);
   return mx || 1;
 }
 
@@ -250,13 +255,13 @@ const methodNotes = () => Object.fromEntries(state.data.methods.map((m) => [m.na
 // ---------------------------------------------------------------- similarity table
 
 function renderSimilarity() {
-  const { data, group: g, a, b } = state;
-  const notions = data.notions;
+  const { coll, group: g, a, b } = state;
+  const notions = coll.notions;
   const meta = methodNotes();
   const head = `<tr><th>method</th><th class="num">distance</th><th></th><th class="num">rank</th>
     <th>group agreement (${notions.map((t) => t[0]).join(" / ")})</th></tr>`;
   const row = (label, title, m, extra, scale = 1, suffix = "") => {
-    const r = rankOf(m[a], a, b);
+    const r = g.name === "pair" ? null : rankOf(m[a], a, b);
     const mx = groupMax(m);
     const d = m[a][b];
     return `<tr><td class="method"><span title="${esc(title)}">${esc(label)}</span></td>
@@ -265,10 +270,11 @@ function renderSimilarity() {
       <td class="num">${r ? `${fmt(r.rank, 2)}/${r.n}` : "–"}</td><td>${extra}</td></tr>`;
   };
   let html = head + `<tr class="section"><td colspan="5">Ground truth</td></tr>`;
-  for (const t of notions) html += row(t, data.notion_notes[t], g.truth[t], "");
+  for (const t of notions) html += row(t, coll.notion_notes[t], g.truth[t], "");
   html += `<tr class="section"><td colspan="5">Methods</td></tr>`;
   for (const name of Object.keys(g.dist)) {
     const sc = g.score[name];
+    if (!meta[name]) continue;
     const cells = notions.map((t) => {
       const [s, c] = sc[t];
       return c ? `<span class="agree" style="background:${agreeColor(s / c)}" title="${t}: ${c} triplets">${Math.round((100 * s) / c)}%</span>`
@@ -473,7 +479,7 @@ function matchPair() {
   if (!rec) return null;
   const types = rec.map((t) => flip ? { ...t, a: t.b, b: t.a, pa: t.pb, pb: t.pa,
     orbits: t.orbits && [t.orbits[1], t.orbits[0]], matches: t.matches.map(([i, j, p, u, o]) => [j, i, p, u, o]) } : t);
-  return { sim: g.match.sim[a][b], types };
+  return { sim: g.match.sim ? g.match.sim[a][b] : -g.dist[state.data.match_method][a][b], types };
 }
 
 function typeLabel(t) {
@@ -709,7 +715,7 @@ function renderSummary(mp) {
   const shared = tagged.filter(({ t }) => isShared(t)).sort((x, y) => order(x.t) - order(y.t) || y.t.a - x.t.a);
   const sharedFeat = shared.filter(({ t }) => order(t) < 99), sharedLow = shared.filter(({ t }) => order(t) === 99);
   const say = (ti, html) => `<span class="say" data-type="${ti}">${html}</span>`;
-  const rankTxt = r ? (r.rank === 1 ? `B is A's nearest neighbour among the ${r.n} other models of this group`
+  const rankTxt = r && g.name !== "pair" ? (r.rank === 1 ? `B is A's nearest neighbour among the ${r.n} other models of this group`
                       : `B ranks ${fmt(r.rank, 2)} of ${r.n} among A's neighbours in this group`) : "";
   let html = `<p class="summary-head"><b>${esc(A.name)}</b> and <b>${esc(B.name)}</b> are <b>${verdict(mp.sim)}</b>
     (match similarity ${fmt(mp.sim, 3)}${rankTxt ? `; ${rankTxt}` : ""}).</p>`;
@@ -732,8 +738,14 @@ function renderSummary(mp) {
 
 function renderMatch() {
   const el = $("tab-match");
-  const mp = matchPair(), info = state.data.match_model;
-  if (!mp) { el.innerHTML = `<p class="hint">No match explanation for this pair (run <code>python -m viewer.build</code> with <code>--match</code>).</p>`; return; }
+  const mp = matchPair(), info = state.coll.match_model;
+  if (!mp) {
+    el.innerHTML = state.group.name === "all" && state.a !== state.b
+      ? `<p class="hint">This pair was not explained: in "all" the build explains ${esc(state.coll.all.explained)}; serve the viewer with
+          <code>python -m viewer.serve</code> to explain any pair on demand. Its similarity is ${fmt(-state.group.dist[state.data.match_method][state.a][state.b], 3)}.</p>`
+      : `<p class="hint">No match explanation for this pair (run <code>python -m viewer.build</code> with <code>--match</code>).</p>`;
+    return;
+  }
   const A = sideModel(0), B = sideModel(1);
   const worst = Math.max(1e-9, ...mp.types.map((t) => Math.abs(t.contrib)));
   const rows = mp.types.map((t, ti) => {
@@ -749,10 +761,10 @@ function renderMatch() {
   el.innerHTML = renderSummary(mp) + `
     <p class="hint">DeepLog match rule (<code>relational/deeplog_sim.py</code>, ${info.trained ? "trained" : "untrained"} model
       <code>${esc(String(info.model ?? "default").replace(/^.*?(relational\/)/, "$1"))}</code>): per pattern type, each instance of A is paired with a distinct
-      instance of B or left unmatched (cost ε = ${fmt(info.eps, 2)}), summed over all such matchings.
+      instance of B or left unmatched (cost ε = ${fmt(info.eps, 2)}), ${info.best ? "scored by the best such matching" : "summed over all such matchings"}.
       Similarity <b>${fmt(mp.sim, 3)}</b> (0 = as similar as each model to itself), split exactly over the types below:
       negative = this type makes A and B less alike.
-      Per instance: probability that it has a partner; <b>hover</b> a type to see its best matching
+      Per instance: ${info.best ? "whether it has a partner in the best matching" : "probability that it has a partner"}; <b>hover</b> a type to see its best matching
       on the models (same colour = paired, dark = unmatched), or an instance or pair to see just that.</p>
     <div class="pattern-head match-head"><span>pattern type</span><span class="num">A</span><span class="num">B</span><span>contribution</span><span></span></div>
     ${rows}`;
@@ -797,12 +809,19 @@ $("tab-match").addEventListener("click", (e) => {
 });
 
 // ---------------------------------------------------------------- logic: rules, proofs, why not
-// data/logic.json (relational/explain.py): every pattern's clauses as written in
+// data/logic/ (relational/explain.py): sources.json has every pattern's clauses as written in
 // relational/patterns.pl, per model the proof of every distinct instance and,
 // for every feature pattern it lacks, the deepest failure of the rule.
 
-let logic = null, logicPattern = null;
-const modelKey = (m) => (m.group ? m.name : `${state.group.name}/${m.name}`);
+let logic = null, logicPattern = null;      // {sources, models: {key: proofs and why not}}
+const modelKey = (m) => m.key;
+async function loadLogic(ms) {
+  if (!logic) logic = { sources: await (await fetch("data/logic/sources.json")).json(), models: {} };
+  await Promise.all(ms.filter((m) => !(m.key in logic.models)).map(async (m) => {
+    const r = await fetch(`data/logic/${m.key}.json`);
+    logic.models[m.key] = r.ok ? await r.json() : {};
+  }));
+}
 const FEATURE_PATTERNS = ["hole", "boss", "hole_end", "fillet", "bevel", "coaxial", "family",
                           "circular_pattern", "linear_pattern", "plane_gap", "shells"];
 
@@ -845,12 +864,13 @@ function sideLogic(side, m, pat) {
 
 async function renderLogic() {
   const el = $("tab-logic");
-  if (!logic) {
-    el.innerHTML = "<p class='hint'>loading…</p>";
-    try { logic = await (await fetch("data/logic.json")).json(); }
-    catch (e) { el.innerHTML = `<p class="bad">Could not load data/logic.json: run <code>python -m viewer.build</code>.</p>`; return; }
-  }
   const A = sideModel(0), B = sideModel(1);
+  if (!logic || !(A.key in logic.models) || !(B.key in logic.models)) {
+    el.innerHTML = "<p class='hint'>loading…</p>";
+    try { await loadLogic([A, B]); }
+    catch (e) { el.innerHTML = `<p class="bad">Could not load data/logic: run <code>python -m viewer.build</code>.</p>`; return; }
+    if (sideModel(0) !== A || sideModel(1) !== B) return;     // the selection moved on meanwhile
+  }
   const count = (m, p) => m.patterns.filter((x) => x[0] === p).length;
   const names = Object.keys(logic.sources.patterns);
   const order = [...FEATURE_PATTERNS, "body", "surface", "adjacency"].filter((p) => names.includes(p));
@@ -1415,8 +1435,7 @@ function renderDesign() {
   const { surface_types: sa, ...sigA } = A.signature;
   const { surface_types: sb, ...sigB } = B.signature;
   $("tab-design").innerHTML = `
-    <p class="hint">Generator parameters (<code>simbench/synthetic/generate.py</code>): the ground truth.
-      Differing rows are highlighted.</p>
+    <p class="hint">${state.coll.design_note} Differing rows are highlighted.</p>
     <table><tr><th></th><th class="num">A: ${esc(A.name)}</th><th class="num">B: ${esc(B.name)}</th></tr>
       ${block("design parameters", A.design, B.design)}
       ${block("export variant", A.export, B.export)}
@@ -1428,26 +1447,64 @@ function renderDesign() {
 
 // ---------------------------------------------------------------- distance matrix
 
+function cellColor(x, mx) {
+  const t = x == null ? 0 : x / mx;
+  return [x == null ? "#eee" : `rgb(${Math.round(255 - 190 * t)},${Math.round(255 - 140 * t)},${Math.round(255 - 40 * t)})`, t];
+}
+
 function renderMatrix() {
-  const { data, group: g, a, b } = state;
+  const { group: g, a, b } = state;
   const src = $("matrix-source").value;
   const m = src.startsWith("truth:") ? g.truth[src.slice(6)] : g.dist[src];
-  const n = g.models.length, mx = groupMax(m);
   const el = $("matrix");
+  if (!m) { el.innerHTML = `<p class="hint">${esc(src)} is not available here.</p>`; return; }
+  const n = g.models.length, mx = groupMax(m);
+  if (n > 60) return renderMatrixCanvas(el, g, m, mx, a, b);
   const big = n > 16;
   el.classList.toggle("big", big);
+  el.classList.remove("canvas");
   el.style.gridTemplateColumns = `minmax(60px,${big ? 190 : 140}px) repeat(${n}, minmax(${big ? 12 : 34}px,1fr))`;
   let html = "<div></div>" + g.models.map((x, j) => `<div class="collab ${j === b ? "b" : ""}" title="${esc(x.name)}">${esc(x.name)}</div>`).join("");
   m.forEach((row, i) => {
     html += `<div class="rowlab ${i === a ? "a" : ""}" title="${esc(g.models[i].name)}">${esc(g.models[i].name)}</div>`;
     row.forEach((x, j) => {
-      const t = x == null ? 0 : x / mx;
-      const bg = x == null ? "#eee" : `rgb(${Math.round(255 - 190 * t)},${Math.round(255 - 140 * t)},${Math.round(255 - 40 * t)})`;
+      const [bg, t] = cellColor(x, mx);
       html += `<div class="cell ${i === a && j === b ? "sel" : ""}" data-i="${i}" data-j="${j}"
         style="background:${bg};color:${t > 0.6 ? "#fff" : "#1d2330"}" title="${esc(g.models[i].name)} → ${esc(g.models[j].name)}: ${fmt(x, 4)}">${x == null || big ? "" : fmt(x, 2)}</div>`;
     });
   });
   el.innerHTML = html;
+}
+
+function renderMatrixCanvas(el, g, m, mx, a, b) {
+  // large groups: one pixel block per cell, group boundaries as lines, hover for names
+  const n = g.models.length, px = Math.max(2, Math.min(6, Math.floor(900 / n))), size = n * px;
+  el.classList.add("canvas");
+  el.style.gridTemplateColumns = "";
+  el.innerHTML = `<p class="hint">${n} models: hover a cell for the pair, click to select it.
+    ${g.models[0].group ? "Lines separate the groups." : ""} <span id="matrix-at"></span></p><canvas width="${size}" height="${size}"></canvas>`;
+  const cv = el.querySelector("canvas"), ctx = cv.getContext("2d");
+  m.forEach((row, i) => row.forEach((x, j) => { ctx.fillStyle = cellColor(x, mx)[0]; ctx.fillRect(j * px, i * px, px, px); }));
+  ctx.strokeStyle = "rgba(29,35,48,0.35)";
+  ctx.lineWidth = 1;
+  g.models.forEach((x, i) => {
+    if (i && x.group !== g.models[i - 1].group) {
+      ctx.beginPath(); ctx.moveTo(0, i * px + 0.5); ctx.lineTo(size, i * px + 0.5);
+      ctx.moveTo(i * px + 0.5, 0); ctx.lineTo(i * px + 0.5, size); ctx.stroke();
+    }
+  });
+  ctx.strokeStyle = "#1d2330"; ctx.lineWidth = 2;
+  ctx.strokeRect(b * px, a * px, px, px);
+  const at = (e) => {
+    const r = cv.getBoundingClientRect();
+    const j = Math.floor((e.clientX - r.left) / (r.width / n)), i = Math.floor((e.clientY - r.top) / (r.height / n));
+    return i >= 0 && j >= 0 && i < n && j < n ? [i, j] : null;
+  };
+  cv.onmousemove = (e) => {
+    const p = at(e);
+    $("matrix-at").textContent = p ? `${g.models[p[0]].name} → ${g.models[p[1]].name}: ${fmt(m[p[0]][p[1]], 4)}` : "";
+  };
+  cv.onclick = (e) => { const p = at(e); if (p && p[0] !== p[1]) select(p[0], p[1]); };
 }
 
 $("matrix").addEventListener("click", (e) => {
@@ -1461,14 +1518,15 @@ $("matrix").addEventListener("click", (e) => {
 function info(m) {
   const s = m.signature, meta = m.canon.meta;
   return `${s.faces} faces · ${s.edges} edges · ${s.solids} solid${s.solids === 1 ? "" : "s"}` +
-    (Object.keys(m.export).length ? ` · export: ${esc(Object.entries(m.export).map(([k, v]) => `${k}=${v}`).join(", "))}` : "") +
+    (Object.entries(m.export).some(([, v]) => typeof v !== "object") ? ` · export: ${esc(Object.entries(m.export)
+      .filter(([, v]) => typeof v !== "object").map(([k, v]) => `${k}=${v}`).join(", "))}` : "") +
     (meta.valid === false ? ` · <span class="bad" title="OpenCascade's reading of this file is not a valid shape">invalid after reading</span>` : "");
 }
 
 function renderAll() {
   const g = state.group;
-  $("model-a").value = state.a;
-  $("model-b").value = state.b;
+  $("model-a").value = state.other ? state.ia : state.a;
+  $("model-b").value = state.other ? state.ib : state.b;
   $("info-a").innerHTML = info(g.models[state.a]);
   $("info-b").innerHTML = info(g.models[state.b]);
   sticky[0] = sticky[1] = null;
@@ -1484,58 +1542,182 @@ function renderAll() {
   renderPipeline();
   renderDesign();
   renderMatrix();
-  location.hash = new URLSearchParams({ group: g.name, a: g.models[state.a].name, b: g.models[state.b].name });
+  location.hash = new URLSearchParams({ group: `${state.coll.name}/${state.home.name}`, a: g.models[state.a].name, b: g.models[state.b].name,
+    ...(state.other ? { bgroup: $("group-b").value } : {}) });
   updateViews();
 }
 
-function select(a, b) {
+let selecting = 0;
+async function select(a, b) {
+  if (state.other) return;                       // a pair from two groups: change it with the selects
   state.a = a;
   state.b = b;
-  renderAll();
+  const ticket = ++selecting;
+  await ensureMatch(state.group, a, b);
+  if (ticket === selecting) renderAll();
 }
 
-// The pseudo group "all": every model of every group (data/all.json, loaded on
-// demand, has the distances and match explanations over all of them). Ground
-// truth exists only within a group, so cross-group cells and agreement are empty.
-let allGroup = null;
-async function loadAll() {
-  if (allGroup) return allGroup;
-  const all = await (await fetch("data/all.json")).json();
-  const byName = new Map(state.data.groups.map((g) => [g.name, g]));
-  const models = all.models.map(([gn, mn]) => {
-    const m = byName.get(gn).models.find((x) => x.name === mn);
-    return { ...m, name: `${gn}/${mn}`, group: gn };
-  });
-  const n = models.length, truth = {};
-  for (const t of state.data.notions) {
-    truth[t] = Array.from({ length: n }, () => Array(n).fill(null));
-    models.forEach((x, i) => models.forEach((y, j) => {
-      if (x.group !== y.group) return;
-      const g = byName.get(x.group), gi = g.models.findIndex((m) => `${g.name}/${m.name}` === x.name),
-            gj = g.models.findIndex((m) => `${g.name}/${m.name}` === y.name);
-      truth[t][i][j] = g.truth[t][gi][gj];
-    }));
-  }
-  const score = Object.fromEntries(Object.keys(all.dist).map((nm) =>
-    [nm, Object.fromEntries(state.data.notions.map((t) => [t, [0, 0]]))]));
-  allGroup = { name: "all", note: `all ${n} models of every group; ground truth and agreement only exist within a group`,
-               models, truth, dist: all.dist, noise: all.noise, score, match: all.match, sweep: null };
-  return allGroup;
+// Groups are loaded when shown: data/groups/<collection>/<group>.json.
+const groupCache = new Map();
+function loadGroup(coll, name) {
+  const key = `${coll.name}/${name}`;
+  if (!groupCache.has(key)) groupCache.set(key, fetch(`data/groups/${key}.json`).then((r) => {
+    if (!r.ok) throw new Error(`data/groups/${key}.json: ${r.status}`);
+    return r.json();
+  }));
+  return groupCache.get(key);
 }
 
-async function setGroup(name, aName, bName) {
-  const g = name === "all" ? await loadAll() : state.data.groups.find((x) => x.name === name) ?? state.data.groups[0];
-  state.group = g;
-  $("group").value = g.name;
+// The pseudo group "all" of a collection: every model of its groups, with every
+// method's distances over all of them (data/all/<collection>/dist.bin, uint16
+// per method scaled by meta.json) and match explanations for the pairs the
+// build explained, fetched per model (data/all/<collection>/match/<i>.json).
+// Ground truth exists only within a group, so cross-group cells are empty.
+const allCache = new Map();
+function loadAll(coll) {
+  if (!allCache.has(coll.name)) allCache.set(coll.name, (async () => {
+    const base = `data/all/${coll.name}`;
+    const [meta, buf, groups] = await Promise.all([
+      fetch(`${base}/meta.json`).then((r) => r.json()),
+      fetch(`${base}/dist.bin`).then((r) => r.arrayBuffer()),
+      Promise.all(coll.groups.map((gr) => loadGroup(coll, gr.name)))]);
+    const byName = new Map(groups.map((g) => [g.name, g]));
+    const pos = [];
+    const models = meta.models.map(([gn, mn]) => {
+      const g = byName.get(gn), k = g.models.findIndex((x) => x.name === mn);
+      pos.push([g, k]);
+      return { ...g.models[k], name: `${gn}/${mn}`, group: gn };
+    });
+    const n = models.length, u16 = new Uint16Array(buf), dist = {};
+    meta.methods.forEach((nm, q) => {
+      const sc = meta.scale[nm] / 65535, off = q * n * n;
+      dist[nm] = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => u16[off + i * n + j] * sc));
+    });
+    const truth = {};
+    for (const t of coll.notions)
+      truth[t] = pos.map(([gi, ki]) => pos.map(([gj, kj]) => gi === gj ? gi.truth[t][ki][kj] : null));
+    const score = Object.fromEntries(meta.methods.map((nm) => [nm, Object.fromEntries(coll.notions.map((t) => [t, [0, 0]]))]));
+    return { name: "all", models, truth, dist, noise: meta.noise, score, sweep: null,
+             note: `all ${n} models of the ${coll.title}; distances stored at 16 bits; ground truth and agreement only within a group; match explanations for ${coll.all.explained}`,
+             match: { sim: null, lazy: `all/${coll.name}/match` } };
+  })());
+  return allCache.get(coll.name);
+}
+
+async function ensureMatch(g, a, b) {
+  // fetch the explanations of model min(a, b) of a lazily explained group
+  const lo = Math.min(a, b);
+  if (!g.match?.lazy) return;
+  g.match.pairs ??= {};
+  g.match.fetched ??= new Set();
+  if (g.match.fetched.has(lo)) return;
+  g.match.fetched.add(lo);
+  try {
+    const r = await fetch(`data/${g.match.lazy}/${lo}.json`);
+    if (r.ok) Object.assign(g.match.pairs, await r.json());
+  } catch (e) { /* no explanations for this model */ }
+  const key = `${lo},${Math.max(a, b)}`;
+  if (a === b || g.match.pairs[key] || g.match.asked?.has(key)) return;
+  // not explained by the build: ask viewer/serve.py, if it is serving
+  (g.match.asked ??= new Set()).add(key);
+  $("group-note").textContent = "explaining this pair on demand…";
+  try {
+    const r = await fetch(`api/pair?${new URLSearchParams({ a: g.models[lo].key, b: g.models[Math.max(a, b)].key })}`);
+    if (r.ok) g.match.pairs[key] = (await r.json()).match?.pairs?.["0,1"];
+  } catch (e) { /* static server: no on-demand explanations */ }
+  $("group-note").textContent = g.note;
+}
+
+async function setGroup(value, aName, bName) {
+  // value: "<collection>/<group>" or "<collection>/all"; a bare name is a synthetic group
+  const [cn, gn] = value.includes("/") ? value.split("/") : ["synthetic", value];
+  const coll = state.data.collections.find((c) => c.name === cn) ?? state.data.collections[0];
+  const name = gn === "all" && coll.all ? "all" : coll.groups.find((x) => x.name === gn)?.name ?? coll.groups[0].name;
+  $("group-note").textContent = "loading…";
+  const g = name === "all" ? await loadAll(coll) : await loadGroup(coll, name);
+  state.coll = coll;
+  state.group = state.home = g;
+  state.other = null;
+  $("group-b").value = "";
+  $("group").value = `${coll.name}/${g.name}`;
   $("group-note").textContent = g.note;
   const options = g.name !== "all" ? g.models.map((m, i) => `<option value="${i}">${esc(m.name)}</option>`).join("")
-    : state.data.groups.map((gr) => `<optgroup label="${esc(gr.name)}">${g.models.map((m, i) => [m, i])
+    : coll.groups.map((gr) => `<optgroup label="${esc(gr.name)}">${g.models.map((m, i) => [m, i])
         .filter(([m]) => m.group === gr.name).map(([m, i]) => `<option value="${i}">${esc(m.name.slice(gr.name.length + 1))}</option>`).join("")}</optgroup>`).join("");
   for (const id of ["model-a", "model-b"]) $(id).innerHTML = options;
+  state.options = options;
+  const keep = $("matrix-source").value;
+  $("matrix-source").innerHTML =
+    coll.notions.map((t) => `<option value="truth:${esc(t)}">truth: ${esc(t)}</option>`).join("") +
+    Object.keys(g.dist).map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+  const methods = Object.keys(g.dist);
+  $("matrix-source").value = [...$("matrix-source").options].some((o) => o.value === keep) ? keep
+    : methods.includes("rel") ? "rel" : methods[0];
   const ia = g.models.findIndex((m) => m.name === aName);
   const ib = g.models.findIndex((m) => m.name === bName);
   const a = ia >= 0 ? ia : 0;
-  select(a, ib >= 0 && ib !== a ? ib : a === 0 ? 1 : 0);
+  await select(a, ib >= 0 && ib !== a ? ib : a === 0 ? 1 : 0);
+}
+
+// B from another group: the pair alone, computed by viewer/serve.py (/api/pair).
+const pairCache = new Map();
+function groupOptions(g) {
+  return g.name !== "all" ? g.models.map((m, i) => `<option value="${i}">${esc(m.name)}</option>`).join("")
+    : [...new Set(g.models.map((m) => m.group))].map((gn) => `<optgroup label="${esc(gn)}">${g.models.map((m, i) => [m, i])
+        .filter(([m]) => m.group === gn).map(([m, i]) => `<option value="${i}">${esc(m.name.slice(gn.length + 1))}</option>`).join("")}</optgroup>`).join("");
+}
+
+async function setOther(value, bName) {
+  if (!value) {                                  // back to A's own group
+    state.other = null;
+    state.group = state.home;
+    $("model-b").innerHTML = state.options;
+    const ib = state.home.models.findIndex((m) => m.name === bName);
+    return select(state.ia, ib >= 0 ? ib : state.ia === 0 ? 1 : 0);
+  }
+  const [cn, gn] = value.split("/");
+  const coll = state.data.collections.find((c) => c.name === cn);
+  $("group-b").value = value;
+  state.other = gn === "all" ? await loadAll(coll) : await loadGroup(coll, gn);
+  $("model-b").innerHTML = groupOptions(state.other);
+  const ib = state.other.models.findIndex((m) => m.name === bName);
+  return comparePair(state.group === state.home ? state.a : state.ia, ib >= 0 ? ib : 0);
+}
+
+async function comparePair(ia, ib) {
+  state.ia = ia;
+  state.ib = ib;
+  const A = state.home.models[ia], B = state.other.models[ib];
+  const key = `${A.key}|${B.key}`, ticket = ++selecting;
+  $("group-note").textContent = `computing ${A.name} vs ${B.name}…`;
+  if (!pairCache.has(key)) pairCache.set(key, fetch(`api/pair?${new URLSearchParams({ a: A.key, b: B.key })}`)
+    .then(async (r) => { const j = await r.json().catch(() => null);
+      if (!r.ok || !j) throw new Error(j?.error ?? `${r.status}: on-demand comparison needs the viewer served by python -m viewer.serve`);
+      return j; }));
+  let res;
+  try { res = await pairCache.get(key); }
+  catch (e) { pairCache.delete(key); $("group-note").textContent = e.message; return; }
+  if (ticket !== selecting) return;
+  const blank = [[0, null], [null, 0]];
+  state.group = {
+    name: "pair", models: [A, B], sweep: null, dist: res.dist, noise: res.noise, match: res.match,
+    truth: Object.fromEntries(state.coll.notions.map((t) => [t, blank])),
+    score: Object.fromEntries(Object.keys(res.dist).map((nm) => [nm, Object.fromEntries(state.coll.notions.map((t) => [t, [0, 0]]))])),
+    note: `${A.key} vs ${B.key}, computed on demand: no ground truth or ranks across groups`,
+  };
+  $("group-note").textContent = state.group.note;
+  state.a = 0;
+  state.b = 1;
+  renderAll();
+}
+
+async function swapGroups() {
+  // B's group becomes A's: A's group select follows, B comes from the former home
+  const from = `${state.coll.name}/${state.home.name}`, to = $("group-b").value;
+  const A = state.home.models[state.ia].name, B = state.other.models[state.ib].name;
+  await setGroup(to, B);
+  $("group-b").value = from;
+  await setOther(from, A);
 }
 
 function activateTab(name) {
@@ -1547,17 +1729,18 @@ function activateTab(name) {
 async function main() {
   const data = await (await fetch("data/index.json")).json();
   state.data = data;
-  $("group").innerHTML = data.groups.map((g) => `<option>${esc(g.name)}</option>`).join("") +
-    `<option value="all">all (${data.groups.reduce((s, g) => s + g.models.length, 0)} models)</option>`;
-  $("matrix-source").innerHTML =
-    data.notions.map((t) => `<option value="truth:${t}">truth: ${t}</option>`).join("") +
-    data.methods.map((m) => `<option value="${esc(m.name)}">${esc(m.name)}</option>`).join("");
-  $("matrix-source").value = data.methods.find((m) => m.name === "rel")?.name ?? data.methods[0].name;
+  $("group").innerHTML = data.collections.map((c) => `<optgroup label="${esc(c.title)}">${
+    c.groups.map((g) => `<option value="${esc(c.name)}/${esc(g.name)}">${esc(g.name)}${c.groups.length > 1 ? "" : ` (${g.n} models)`}</option>`).join("")}${
+    c.all ? `<option value="${esc(c.name)}/all">all ${esc(c.name)} (${c.all.n} models)</option>` : ""}</optgroup>`).join("");
 
   $("group").onchange = (e) => setGroup(e.target.value);
-  $("model-a").onchange = (e) => select(+e.target.value, state.b);
-  $("model-b").onchange = (e) => select(state.a, +e.target.value);
-  $("swap").onclick = () => select(state.b, state.a);
+  $("group-b").innerHTML = `<option value="">from A's group</option>` + data.collections.map((c) => `<optgroup label="${esc(c.title)}">${
+    c.groups.map((g) => `<option value="${esc(c.name)}/${esc(g.name)}">${esc(g.name)}</option>`).join("")}${
+    c.all ? `<option value="${esc(c.name)}/all">all ${esc(c.name)}</option>` : ""}</optgroup>`).join("");
+  $("group-b").onchange = (e) => setOther(e.target.value, state.group.models[state.b]?.name);
+  $("model-a").onchange = (e) => state.other ? comparePair(+e.target.value, state.ib) : select(+e.target.value, state.b);
+  $("model-b").onchange = (e) => state.other ? comparePair(state.ia, +e.target.value) : select(state.a, +e.target.value);
+  $("swap").onclick = () => state.other ? swapGroups() : select(state.b, state.a);
   $("matrix-source").onchange = renderMatrix;
   $("common-scale").onchange = updateViews;
   $("sync").onchange = () => { if ($("sync").checked) views[1].copyFrom(views[0]); };
@@ -1565,7 +1748,8 @@ async function main() {
   document.querySelectorAll(".tabs button").forEach((btn) => btn.onclick = () => activateTab(btn.dataset.tab));
 
   const h = new URLSearchParams(location.hash.slice(1));
-  await setGroup(h.get("group") ?? "representation", h.get("a"), h.get("b"));
+  await setGroup(h.get("group") ?? "synthetic/representation", h.get("a"), h.get("b"));
+  if (h.get("bgroup")) await setOther(h.get("bgroup"), h.get("b"));
 }
 
 main().catch((e) => {

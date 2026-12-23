@@ -1,0 +1,6 @@
+step    1: family 0.155  rank 1.616  eps 0.097
+step   50: family 0.418  rank 1.563  eps 0.154
+step  100: family 0.359  rank 1.605  eps 0.171
+step  150: family 0.311  rank 1.653  eps 0.19
+step  200: family 0.321  rank 1.606  eps 0.204
+model: relational/deeplog_match_best_s0.json
