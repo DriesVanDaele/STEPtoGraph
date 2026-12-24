@@ -1,0 +1,72 @@
+[2] q(A1,A2) /\ q(A3,A2) -> false
+[2] q(A1,A2) /\ q(A1,A3) -> false
+[3] q(A1,A2) /\ gap_r(A1,A1,A3) /\ gap_c(A2,A2,A4) -> false
+[3] q(A1,A2) /\ gap_r(A1,A1,A3) /\ gap_r(A1,A1,A4) -> false
+[3] q(A1,A2) /\ gap_r(A1,A1,A3) /\ gap_rc(A1,A2,A3) -> false
+[3] q(A1,A2) /\ gap_c(A2,A2,A3) -> gap_r(A1,A1,A3)
+[3] q(A1,A2) /\ gap_c(A2,A2,A3) /\ gap_c(A2,A2,A4) -> false
+[3] q(A1,A2) /\ gap_c(A2,A2,A3) /\ gap_rc(A1,A2,A3) -> false
+[3] q(A1,A2) /\ gap_rc(A1,A2,A3) /\ gap_rc(A1,A2,A4) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_r(A3,A3,A6) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_c(A4,A4,A6) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) -> gap_r(A3,A3,A5)
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_r(A1,A3,A5) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_r(A3,A1,A5) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_c(A2,A4,A5) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_c(A4,A2,A5) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_rc(A3,A4,A5) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_c(A2,A2,A5) /\ gap_c(A4,A4,A6) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_c(A2,A2,A5) -> gap_r(A3,A3,A5)
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_c(A2,A2,A5) -> gap_c(A4,A4,A5)
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_c(A2,A2,A5) /\ gap_r(A1,A3,A5) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_c(A2,A2,A5) /\ gap_r(A3,A1,A5) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_c(A2,A2,A5) /\ gap_c(A2,A4,A5) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_c(A2,A2,A5) /\ gap_c(A4,A2,A5) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_c(A2,A2,A5) /\ gap_rc(A3,A4,A5) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_rc(A1,A2,A5) /\ gap_rc(A1,A4,A5) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A3,A5) /\ gap_r(A3,A1,A6) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A3,A5) -> gap_r(A3,A1,A5)
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A3,A5) /\ gap_r(A1,A3,A6) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A3,A5) /\ gap_c(A2,A4,A5) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A3,A5) /\ gap_c(A4,A2,A5) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_c(A2,A4,A5) /\ gap_c(A4,A2,A6) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_c(A2,A4,A5) -> gap_c(A4,A2,A5)
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_c(A2,A4,A5) /\ gap_c(A2,A4,A6) -> false
+[4] q(A1,A2) /\ q(A3,A4) /\ gap_rc(A1,A4,A5) /\ gap_rc(A1,A4,A6) -> false
+[4] q(A1,A2) /\ gap_r(A1,A1,A3) /\ gap_rc(A1,A2,A4) -> gap_c(A2,A2,A3)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_rc(A1,A2,A6) -> gap_c(A4,A4,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ q(A6,A7) /\ gap_r(A3,A6,A5) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ q(A6,A7) /\ gap_c(A4,A7,A5) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_c(A2,A4,A6) -> gap_c(A2,A2,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_c(A2,A4,A6) -> gap_c(A4,A4,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_c(A4,A2,A6) -> gap_c(A2,A2,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_c(A4,A2,A6) -> gap_c(A4,A4,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_rc(A1,A4,A6) /\ gap_rc(A3,A2,A7) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_rc(A1,A4,A6) -> gap_c(A2,A2,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_rc(A1,A4,A6) -> gap_c(A4,A4,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_rc(A3,A2,A6) -> gap_c(A2,A2,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_rc(A3,A2,A6) -> gap_c(A4,A4,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_rc(A3,A4,A6) -> gap_c(A2,A2,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_rc(A3,A4,A6) -> gap_c(A4,A4,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_rc(A1,A4,A5) -> gap_c(A2,A2,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_rc(A3,A2,A5) -> gap_c(A2,A2,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_rc(A1,A4,A5) -> gap_c(A4,A4,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_rc(A3,A2,A5) -> gap_c(A4,A4,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_r(A1,A1,A5) /\ gap_rc(A1,A4,A5) /\ gap_rc(A3,A2,A5) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_c(A2,A2,A5) /\ q(A6,A7) /\ gap_r(A3,A6,A5) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_c(A2,A2,A5) /\ q(A6,A7) /\ gap_c(A4,A7,A5) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_c(A2,A2,A5) /\ gap_rc(A1,A4,A6) /\ gap_rc(A3,A2,A7) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_c(A2,A2,A5) /\ gap_rc(A1,A4,A5) /\ gap_rc(A3,A2,A5) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_rc(A1,A2,A5) /\ gap_r(A1,A3,A6) /\ gap_rc(A3,A4,A7) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_rc(A1,A2,A5) /\ gap_c(A2,A4,A6) /\ gap_rc(A3,A4,A7) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_rc(A1,A2,A5) /\ gap_c(A2,A4,A6) /\ gap_rc(A3,A2,A5) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_rc(A1,A2,A5) /\ gap_c(A2,A4,A6) /\ gap_rc(A3,A2,A6) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_rc(A1,A2,A5) /\ gap_c(A4,A2,A6) /\ gap_rc(A3,A2,A5) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_rc(A1,A2,A5) /\ gap_c(A4,A2,A6) /\ gap_rc(A3,A2,A6) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_rc(A1,A2,A5) /\ gap_rc(A3,A2,A5) -> gap_c(A2,A4,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_rc(A1,A2,A5) /\ gap_rc(A3,A2,A5) -> gap_c(A4,A2,A5)
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_rc(A1,A2,A5) /\ gap_r(A1,A3,A5) /\ gap_rc(A3,A2,A5) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_rc(A1,A2,A5) /\ gap_r(A1,A3,A5) /\ gap_rc(A3,A4,A5) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ gap_rc(A1,A2,A5) /\ gap_r(A3,A1,A5) /\ gap_rc(A3,A2,A5) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ q(A5,A6) /\ gap_rc(A1,A4,A7) /\ gap_rc(A5,A4,A7) -> false
+[5] q(A1,A2) /\ q(A3,A4) /\ q(A5,A6) /\ q(A7,A8) /\ q(A9,A10) -> false

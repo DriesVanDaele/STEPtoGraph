@@ -1,0 +1,29 @@
+{
+ "problem": "family.pl",
+ "examples": 3,
+ "types": {
+  "p": "P"
+ },
+ "settings": {
+  "max_body": 3,
+  "max_vars": 1,
+  "conf": 1.0,
+  "vacuous": true,
+  "oi": true
+ },
+ "theirs": 4,
+ "ours": 3,
+ "ours range-restricted": 3,
+ "ours existential head": 0,
+ "theirs found": {
+  "same": 3,
+  "implied": 0,
+  "missing": 1
+ },
+ "ours not implied by theirs": 0
+}
+  [same   ] is_parent(A1) :- is_mother(A1).
+  [same   ] false :- is_mother(A1), is_father(A1).
+  [same   ] is_parent(A1) :- is_father(A1).
+  [missing] is_mother(A1) ; is_father(A1) :- is_parent(A1).
+ours, not implied by theirs:

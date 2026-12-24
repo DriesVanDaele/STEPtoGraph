@@ -1,0 +1,21 @@
+diff -ru '--exclude=.git' '--exclude=__pycache__' repo/ilp_learn/claudien.py py3/ilp_learn/claudien.py
+--- repo/ilp_learn/claudien.py	2026-12-24 03:04:13.685919093 +0100
++++ py3/ilp_learn/claudien.py	2026-12-24 03:11:47.634621903 +0100
+@@ -132,7 +132,7 @@
+                     get_logger('claudien').info('NEW CLAUSE %s', candidate)
+             elif not self._prune_contrib(candidate):
+                 refs = self.refine(candidate)
+-                cands = filter(self.prune_refine_verbose, refs)
++                cands = list(filter(self.prune_refine_verbose, refs))
+                 if get_logger('claudien').level < 10:
+                     for cand in cands:
+                         get_logger('claudien').log(9, '\tNEW CANDIDATE %s', cand)
+@@ -295,7 +295,7 @@
+         return list(self._group_by(group_key, terms))
+ 
+     def _alldifferent(self, lst):
+-        lst_n = filter(lambda x: x is not None, lst)
++        lst_n = list(filter(lambda x: x is not None, lst))
+         return len(set(lst_n)) == len(lst_n)
+ 
+ 

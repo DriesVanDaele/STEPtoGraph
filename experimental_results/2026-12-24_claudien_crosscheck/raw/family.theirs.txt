@@ -1,0 +1,5 @@
+====
+[2] is_mother(A1) -> is_parent(A1)
+[2] is_mother(A1) /\ is_father(A1) -> false
+[2] is_father(A1) -> is_parent(A1)
+[3] is_parent(A1) -> is_mother(A1) \/ is_father(A1)

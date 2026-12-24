@@ -1,0 +1,150 @@
+{
+ "problem": "nqueens.pl",
+ "examples": 2,
+ "types": {
+  "c": "C",
+  "g": "G",
+  "r": "R"
+ },
+ "settings": {
+  "max_body": 5,
+  "max_vars": 5,
+  "conf": 1.0,
+  "vacuous": true,
+  "oi": true
+ },
+ "theirs": 72,
+ "ours": 54,
+ "ours range-restricted": 50,
+ "ours existential head": 4,
+ "theirs found": {
+  "same": 4,
+  "implied": 10,
+  "missing": 58
+ },
+ "ours not implied by theirs": 46
+}
+  [same   ] false :- q(A1, A2), q(A3, A2).
+  [same   ] false :- q(A1, A2), q(A1, A3).
+  [missing] false :- q(A1, A2), gap_r(A1, A1, A3), gap_c(A2, A2, A4).
+  [missing] false :- q(A1, A2), gap_r(A1, A1, A3), gap_r(A1, A1, A4).
+  [missing] false :- q(A1, A2), gap_r(A1, A1, A3), gap_rc(A1, A2, A3).
+  [missing] gap_r(A1, A1, A3) :- q(A1, A2), gap_c(A2, A2, A3).
+  [missing] false :- q(A1, A2), gap_c(A2, A2, A3), gap_c(A2, A2, A4).
+  [missing] false :- q(A1, A2), gap_c(A2, A2, A3), gap_rc(A1, A2, A3).
+  [implied] false :- q(A1, A2), gap_rc(A1, A2, A3), gap_rc(A1, A2, A4).   <= false :- gap_rc(R0, C0, G0), gap_rc(R0, C0, G1).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_r(A3, A3, A6).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_c(A4, A4, A6).
+  [missing] gap_r(A3, A3, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_r(A1, A3, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_r(A3, A1, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_c(A2, A4, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_c(A4, A2, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_rc(A3, A4, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_c(A2, A2, A5), gap_c(A4, A4, A6).
+  [missing] gap_r(A3, A3, A5) :- q(A1, A2), q(A3, A4), gap_c(A2, A2, A5).
+  [missing] gap_c(A4, A4, A5) :- q(A1, A2), q(A3, A4), gap_c(A2, A2, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_c(A2, A2, A5), gap_r(A1, A3, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_c(A2, A2, A5), gap_r(A3, A1, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_c(A2, A2, A5), gap_c(A2, A4, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_c(A2, A2, A5), gap_c(A4, A2, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_c(A2, A2, A5), gap_rc(A3, A4, A5).
+  [implied] false :- q(A1, A2), q(A3, A4), gap_rc(A1, A2, A5), gap_rc(A1, A4, A5).   <= false :- gap_rc(R0, C0, G0), gap_rc(R0, C1, G0), q(R0, C0).
+  [implied] false :- q(A1, A2), q(A3, A4), gap_r(A1, A3, A5), gap_r(A3, A1, A6).   <= false :- gap_r(R0, R1, G0), gap_r(R1, R0, G1).
+  [missing] gap_r(A3, A1, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A3, A5).
+  [implied] false :- q(A1, A2), q(A3, A4), gap_r(A1, A3, A5), gap_r(A1, A3, A6).   <= false :- gap_r(R0, R1, G0), gap_r(R0, R1, G1).
+  [same   ] false :- q(A1, A2), q(A3, A4), gap_r(A1, A3, A5), gap_c(A2, A4, A5).
+  [same   ] false :- q(A1, A2), q(A3, A4), gap_r(A1, A3, A5), gap_c(A4, A2, A5).
+  [implied] false :- q(A1, A2), q(A3, A4), gap_c(A2, A4, A5), gap_c(A4, A2, A6).   <= false :- gap_c(C0, C1, G0), gap_c(C1, C0, G1).
+  [missing] gap_c(A4, A2, A5) :- q(A1, A2), q(A3, A4), gap_c(A2, A4, A5).
+  [implied] false :- q(A1, A2), q(A3, A4), gap_c(A2, A4, A5), gap_c(A2, A4, A6).   <= false :- gap_c(C0, C1, G0), gap_c(C0, C1, G1).
+  [implied] false :- q(A1, A2), q(A3, A4), gap_rc(A1, A4, A5), gap_rc(A1, A4, A6).   <= false :- gap_rc(R0, C0, G0), gap_rc(R0, C0, G1).
+  [missing] gap_c(A2, A2, A3) :- q(A1, A2), gap_r(A1, A1, A3), gap_rc(A1, A2, A4).
+  [missing] gap_c(A4, A4, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_rc(A1, A2, A6).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), q(A6, A7), gap_r(A3, A6, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), q(A6, A7), gap_c(A4, A7, A5).
+  [missing] gap_c(A2, A2, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_c(A2, A4, A6).
+  [missing] gap_c(A4, A4, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_c(A2, A4, A6).
+  [missing] gap_c(A2, A2, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_c(A4, A2, A6).
+  [missing] gap_c(A4, A4, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_c(A4, A2, A6).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_rc(A1, A4, A6), gap_rc(A3, A2, A7).
+  [missing] gap_c(A2, A2, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_rc(A1, A4, A6).
+  [missing] gap_c(A4, A4, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_rc(A1, A4, A6).
+  [missing] gap_c(A2, A2, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_rc(A3, A2, A6).
+  [missing] gap_c(A4, A4, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_rc(A3, A2, A6).
+  [missing] gap_c(A2, A2, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_rc(A3, A4, A6).
+  [missing] gap_c(A4, A4, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_rc(A3, A4, A6).
+  [missing] gap_c(A2, A2, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_rc(A1, A4, A5).
+  [missing] gap_c(A2, A2, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_rc(A3, A2, A5).
+  [missing] gap_c(A4, A4, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_rc(A1, A4, A5).
+  [missing] gap_c(A4, A4, A5) :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_rc(A3, A2, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_r(A1, A1, A5), gap_rc(A1, A4, A5), gap_rc(A3, A2, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_c(A2, A2, A5), q(A6, A7), gap_r(A3, A6, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_c(A2, A2, A5), q(A6, A7), gap_c(A4, A7, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_c(A2, A2, A5), gap_rc(A1, A4, A6), gap_rc(A3, A2, A7).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_c(A2, A2, A5), gap_rc(A1, A4, A5), gap_rc(A3, A2, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_rc(A1, A2, A5), gap_r(A1, A3, A6), gap_rc(A3, A4, A7).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_rc(A1, A2, A5), gap_c(A2, A4, A6), gap_rc(A3, A4, A7).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_rc(A1, A2, A5), gap_c(A2, A4, A6), gap_rc(A3, A2, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_rc(A1, A2, A5), gap_c(A2, A4, A6), gap_rc(A3, A2, A6).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_rc(A1, A2, A5), gap_c(A4, A2, A6), gap_rc(A3, A2, A5).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_rc(A1, A2, A5), gap_c(A4, A2, A6), gap_rc(A3, A2, A6).
+  [missing] gap_c(A2, A4, A5) :- q(A1, A2), q(A3, A4), gap_rc(A1, A2, A5), gap_rc(A3, A2, A5).
+  [missing] gap_c(A4, A2, A5) :- q(A1, A2), q(A3, A4), gap_rc(A1, A2, A5), gap_rc(A3, A2, A5).
+  [implied] false :- q(A1, A2), q(A3, A4), gap_rc(A1, A2, A5), gap_r(A1, A3, A5), gap_rc(A3, A2, A5).   <= false :- gap_r(R0, R1, G0), gap_rc(R0, C0, G0), gap_rc(R1, C0, G0).
+  [missing] false :- q(A1, A2), q(A3, A4), gap_rc(A1, A2, A5), gap_r(A1, A3, A5), gap_rc(A3, A4, A5).
+  [implied] false :- q(A1, A2), q(A3, A4), gap_rc(A1, A2, A5), gap_r(A3, A1, A5), gap_rc(A3, A2, A5).   <= false :- gap_r(R0, R1, G0), gap_rc(R0, C0, G0), gap_rc(R1, C0, G0).
+  [implied] false :- q(A1, A2), q(A3, A4), q(A5, A6), gap_rc(A1, A4, A7), gap_rc(A5, A4, A7).   <= false :- gap_rc(R0, C0, G0), gap_rc(R1, C0, G0), q(R2, C0).
+  [missing] false :- q(A1, A2), q(A3, A4), q(A5, A6), q(A7, A8), q(A9, A10).
+ours, not implied by theirs:
+   q(R1, C1) :- gap_rc(R0, C1, G0), gap_rc(R1, C1, G0), q(R0, C0).
+   q(R1, C0) :- gap_rc(R0, C0, G0), gap_rc(R0, C1, G0), gap_rc(R1, C0, G0).
+   false :- gap_c(C0, C1, G0), gap_c(C0, C1, G1).
+   false :- gap_c(C0, C1, G0), gap_c(C1, C0, G1).
+   false :- gap_rc(R0, C0, G0), gap_rc(R0, C0, G1).
+   false :- gap_r(R0, R1, G0), gap_r(R0, R1, G1).
+   false :- gap_r(R0, R1, G0), gap_r(R1, R0, G1).
+   false :- gap_rc(R0, C0, G0), gap_rc(R0, C1, G0), q(R0, C0).
+   false :- gap_rc(R0, C0, G0), gap_rc(R1, C0, G0), q(R2, C0).
+   false :- gap_c(C0, C1, G0), gap_c(C0, C2, G0), gap_c(C0, C3, G0).
+   false :- gap_c(C0, C1, G0), gap_c(C0, C2, G0), gap_c(C1, C2, G0).
+   false :- gap_c(C0, C1, G0), gap_c(C0, C2, G0), gap_c(C3, C0, G0).
+   false :- gap_c(C0, C1, G0), gap_c(C1, C2, G0), gap_c(C2, C0, G0).
+   false :- gap_c(C0, C1, G0), gap_c(C1, C2, G0), gap_c(C3, C1, G0).
+   false :- gap_c(C0, C1, G0), gap_c(C2, C1, G0), gap_c(C3, C1, G0).
+   false :- gap_c(C0, C1, G0), gap_rc(R0, C0, G0), gap_rc(R0, C1, G0).
+   false :- gap_r(R0, R1, G0), gap_rc(R0, C0, G0), gap_rc(R1, C0, G0).
+   false :- gap_rc(R0, C0, G0), gap_rc(R0, C1, G0), gap_rc(R0, C2, G0).
+   false :- gap_rc(R0, C0, G0), gap_rc(R1, C0, G0), gap_rc(R2, C0, G0).
+   false :- gap_r(R0, R1, G0), gap_r(R0, R2, G0), gap_r(R0, R3, G0).
+   false :- gap_r(R0, R1, G0), gap_r(R0, R2, G0), gap_r(R1, R2, G0).
+   false :- gap_r(R0, R1, G0), gap_r(R0, R2, G0), gap_r(R3, R0, G0).
+   false :- gap_r(R0, R1, G0), gap_r(R1, R2, G0), gap_r(R2, R0, G0).
+   false :- gap_r(R0, R1, G0), gap_r(R1, R2, G0), gap_r(R3, R1, G0).
+   false :- gap_r(R0, R1, G0), gap_r(R2, R1, G0), gap_r(R3, R1, G0).
+   false :- gap_r(R0, R1, G0), gap_r(R0, R2, G0), gap_rc(R0, C0, G0), q(R0, C0).
+   false :- gap_r(R0, R1, G0), gap_r(R1, R2, G0), gap_rc(R1, C0, G0), q(R1, C0).
+   false :- gap_r(R0, R1, G0), gap_r(R2, R1, G0), gap_rc(R1, C0, G0), q(R1, C0).
+   false :- gap_c(C0, C1, G0), gap_c(C0, C2, G0), gap_rc(R0, C1, G0), q(R0, C0).
+   false :- gap_c(C0, C1, G0), gap_c(C1, C2, G0), gap_rc(R0, C2, G0), q(R0, C0).
+   false :- gap_c(C0, C1, G0), gap_c(C2, C0, G0), gap_rc(R0, C1, G0), q(R0, C0).
+   false :- gap_c(C0, C1, G0), gap_c(C2, C0, G0), gap_rc(R0, C2, G0), q(R0, C0).
+   false :- gap_c(C0, C1, G0), gap_c(C2, C1, G0), gap_rc(R0, C2, G0), q(R0, C0).
+   false :- gap_c(C1, C0, G0), gap_c(C1, C2, G0), gap_rc(R0, C2, G0), q(R0, C0).
+   false :- gap_c(C1, C0, G0), gap_c(C2, C0, G0), gap_rc(R0, C1, G0), q(R0, C0).
+   false :- gap_c(C1, C0, G0), gap_c(C2, C1, G0), gap_rc(R0, C2, G0), q(R0, C0).
+   false :- gap_rc(R0, C0, G0), gap_rc(R0, C1, G0), gap_rc(R1, C1, G0), q(R1, C0).
+   false :- gap_c(C0, C1, G0), gap_c(C0, C2, G0), gap_c(C1, C3, G0), gap_c(C2, C3, G0).
+   false :- gap_c(C0, C1, G0), gap_c(C0, C2, G0), gap_c(C1, C3, G0), gap_c(C3, C2, G0).
+   false :- gap_c(C0, C1, G0), gap_c(C0, C2, G0), gap_c(C3, C1, G0), gap_c(C3, C2, G0).
+   false :- gap_c(C0, C1, G0), gap_c(C1, C2, G0), gap_c(C2, C3, G0), gap_c(C3, C0, G0).
+   false :- gap_rc(R0, C0, G0), gap_rc(R0, C1, G0), gap_rc(R1, C0, G0), gap_rc(R1, C1, G0).
+   false :- gap_r(R0, R1, G0), gap_r(R0, R2, G0), gap_r(R1, R3, G0), gap_r(R2, R3, G0).
+   false :- gap_r(R0, R1, G0), gap_r(R0, R2, G0), gap_r(R1, R3, G0), gap_r(R3, R2, G0).
+   false :- gap_r(R0, R1, G0), gap_r(R0, R2, G0), gap_r(R3, R1, G0), gap_r(R3, R2, G0).
+   false :- gap_r(R0, R1, G0), gap_r(R1, R2, G0), gap_r(R2, R3, G0), gap_r(R3, R0, G0).
+ours with existential heads (not in their language):
+   q(R0, Ch1) :- true.
+   q(Rh1, C0) :- gap_c(C0, C1, G0).
+   q(Rh1, C1) :- gap_c(C0, C1, G0).
+   q(Rh1, C0) :- gap_rc(R0, C0, G0).

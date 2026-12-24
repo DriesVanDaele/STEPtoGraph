@@ -1,0 +1,32 @@
+[1] in(A1,A1) -> false
+[2] in(A1,A2) /\ in(A2,A1) -> false
+[2] in(A1,A2) /\ in(A1,A3) -> false
+[2] in(A1,A2) /\ in(A2,A3) -> false
+[2] in(A1,A2) /\ in(A3,A2) -> false
+[2] square(A1) /\ triangle(A1) -> false
+[2] square(A1) /\ circle(A1) -> false
+[2] square(A1) /\ config(A1,up) -> false
+[2] square(A1) /\ config(A1,down) -> false
+[2] circle(A1) /\ triangle(A1) -> false
+[2] circle(A1) /\ config(A1,up) -> false
+[2] circle(A1) /\ config(A1,down) -> false
+[2] config(A1,A2) -> triangle(A1)
+[3] in(A1,A2) /\ config(A1,up) /\ config(A1,down) -> false
+[3] in(A1,A2) /\ config(A2,up) /\ config(A2,down) -> false
+[3] triangle(A1) -> config(A1,up) \/ config(A1,down)
+[3] triangle(A1) /\ config(A1,up) /\ config(A1,down) -> false
+[3] config(A1,A2) -> config(A1,up) \/ config(A1,down)
+[3] config(A1,A2) /\ config(A1,up) /\ config(A1,down) -> false
+[4] in(A1,A2) /\ config(A1,up) -> pos \/ square(A2)
+[4] in(A1,A2) /\ triangle(A1) /\ triangle(A2) -> pos
+[4] in(A1,A2) /\ triangle(A1) /\ config(A2,up) -> pos
+[4] in(A1,A2) /\ triangle(A1) /\ config(A2,down) -> pos
+[4] in(A1,A2) /\ triangle(A2) /\ config(A1,up) -> pos
+[4] in(A1,A2) /\ triangle(A2) /\ config(A1,down) -> pos
+[4] in(A1,A2) /\ circle(A2) /\ config(A1,up) -> pos
+[4] in(A1,A2) /\ config(A1,up) /\ config(A2,up) -> pos
+[4] in(A1,A2) /\ config(A1,up) /\ config(A2,down) -> pos
+[4] in(A1,A2) /\ config(A1,down) /\ config(A2,up) -> pos
+[4] in(A1,A2) /\ config(A1,down) /\ config(A2,down) -> pos
+[4] in(A1,A2) -> triangle(A1) \/ circle(A1) \/ square(A1)
+[4] in(A1,A2) -> triangle(A2) \/ circle(A2) \/ square(A2)

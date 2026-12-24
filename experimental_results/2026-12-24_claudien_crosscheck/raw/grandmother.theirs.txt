@@ -1,0 +1,13 @@
+====
+[4] parent(A2,A2) -> grandmother(A1,A2)
+[5] parent(A2,A3) /\ parent(A3,A2) -> grandmother(A1,A2)
+[5] parent(A2,A3) /\ parent(A3,A3) -> grandmother(A1,A2)
+[5] male(A2) /\ female(A2) -> grandmother(A1,A2)
+[6] parent(A2,A3) /\ parent(A3,A4) /\ parent(A4,A5) -> grandmother(A1,A2)
+[6] parent(A2,A3) /\ parent(A3,A4) /\ parent(A2,A4) -> grandmother(A1,A2)
+[6] parent(A2,A3) /\ parent(A3,A4) /\ parent(A4,A2) -> grandmother(A1,A2)
+[6] parent(A2,A3) /\ parent(A3,A4) /\ parent(A4,A3) -> grandmother(A1,A2)
+[6] parent(A2,A3) /\ parent(A3,A4) /\ parent(A4,A4) -> grandmother(A1,A2)
+[6] parent(A2,A3) /\ male(A3) /\ female(A3) -> grandmother(A1,A2)
+[7] parent(A2,A3) /\ female(A2) /\ parent(A3,A4) -> grandmother(A1,A2) \/ grandmother(A2,A4)
+[7] parent(A2,A3) /\ parent(A3,A4) /\ male(A4) /\ female(A4) -> grandmother(A1,A2)

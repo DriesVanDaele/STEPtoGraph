@@ -25,3 +25,5 @@ output.
   Claudien prototype over ground models of the background knowledge; 2417 clauses on the families benchmark, generator design rules recovered (cam eccentric, washer concentric, ...); redundancy pruning by bounded chase (about 4x fewer); size comparisons added (7827 clauses, all families gain distinctive rules; housing wall thickness still out of reach)
 - [2026-12-23_popper](2026-12-23_popper/README.md):
   Popper relearns hole, boss and same_family exactly from the primitives (test P/R 1.0); blind_floor and fillet fit by shortcuts; set-level patterns (rings, rows, groups) need aggregate primitives
+- [2026-12-24_claudien_crosscheck](2026-12-24_claudien_crosscheck/README.md):
+  our Claudien vs the DTAI implementation (bitbucket antondries/claudien) on its 4 toy problems; every intended rule found, all differences are language choices (disjunctive/ternary heads, reflexive literals); ours 100-1000x faster; fixed run-to-run nondeterminism in claudien.py

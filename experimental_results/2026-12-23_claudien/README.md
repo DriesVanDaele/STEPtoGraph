@@ -10,7 +10,7 @@ first mining method for the pattern pool; it is meant to be one of several.
   Any predicate, learned ones included, joins the bias by being grounded this way.
 - `relational/claudien.py`: Claudien (De Raedt and Dehaspe 1997) over these ground models.
   Each part is one interpretation. A clause `Head :- Body` is valid in a part if at least
-  95% of the body's substitutions satisfy the head (Claudien asks for all). Head-only
+  95% of the body's substitutions satisfy the head (Claudien asks for all; since 2026-12-24 strict, see the end). Head-only
   variables (Fh1, Eh1) are existential.
   - Per family (20 parts): level-wise search from `face(F0)` and `edge(E0)`, adding one
     literal of the bias at a time. Bodies have up to 4 literals and 3 variables.
@@ -144,3 +144,33 @@ when the machine ran low on memory.
 4. **Distinctiveness is a first filter only.** It also rewards families for being simply
    cylindrical or simply prismatic. Discrimination on held-out families and MDL come with
    the filtering phase.
+
+## Note added 2026-12-24
+
+The cross-check against the DTAI Claudien (`../2026-12-24_claudien_crosscheck`) found
+that `claudien.py` was not deterministic across runs. When a body is symmetric in two
+variables, which of two equivalent clauses survived depended on Python's string hashing
+(e.g. `congruent(F0, Fh1)` vs `congruent(F1, Fh1)`). The runs above predate the fix.
+Their counts and content are right; a rerun may pick the other variable in such pairs.
+
+## Decision 2026-12-24: strict validity only
+
+The runs above used a confidence of 0.95: a rule counted as valid in a part when at
+least 95% of the body's substitutions satisfied the head. The README called this
+tolerance for "measurement noise". That was wrong: the geometry is exact, and numeric
+tolerance is handled inside the primitives. Measured on six families (washer, shaft,
+flange, hole_plate, housing, l_bracket):
+- 32 of 2024 rules relied on the tolerance;
+- their exceptions were systematic: the same count in the same subset of parts, i.e.
+  design variants, plus one coincidence.
+
+So the tolerance hid information. It also broke the soundness of several steps:
+- passing a valid head on to refinements (a refinement can select the exceptions);
+- most-general selection (an approximate rule can displace an exact one);
+- the redundancy chase (approximate rules used as axioms).
+
+`claudien.py` is now strictly valid only, as Claudien is, and the `--conf` option has
+been removed. Claudien is one of several sources for the rule pool. Rules with
+exceptions (near-misses, "rule except for variant X", Closed-World Specialisation
+style `H :- B, not ab(X)`) are left to other miners, as possible future work. The
+families runs will be redone strictly; `raw/` and `raw_sizes/` are the 0.95 runs.

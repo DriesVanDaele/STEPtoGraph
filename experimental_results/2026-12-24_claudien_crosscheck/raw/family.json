@@ -1,0 +1,54 @@
+{
+ "summary": {
+  "problem": "family.pl",
+  "examples": 3,
+  "types": {
+   "p": "P"
+  },
+  "settings": {
+   "max_body": 3,
+   "max_vars": 1,
+   "conf": 1.0,
+   "vacuous": true,
+   "oi": true
+  },
+  "theirs": 4,
+  "ours": 3,
+  "ours range-restricted": 3,
+  "ours existential head": 0,
+  "theirs found": {
+   "same": 3,
+   "implied": 0,
+   "missing": 1
+  },
+  "ours not implied by theirs": 0
+ },
+ "theirs": [
+  {
+   "theirs": "is_parent(A1) :- is_mother(A1).",
+   "status": "same",
+   "by": "is_parent(P0) :- is_mother(P0).",
+   "disjunctive head": false
+  },
+  {
+   "theirs": "false :- is_mother(A1), is_father(A1).",
+   "status": "same",
+   "by": "false :- is_father(P0), is_mother(P0).",
+   "disjunctive head": false
+  },
+  {
+   "theirs": "is_parent(A1) :- is_father(A1).",
+   "status": "same",
+   "by": "is_parent(P0) :- is_father(P0).",
+   "disjunctive head": false
+  },
+  {
+   "theirs": "is_mother(A1) ; is_father(A1) :- is_parent(A1).",
+   "status": "missing",
+   "by": null,
+   "disjunctive head": true
+  }
+ ],
+ "ours_extra": [],
+ "ours_existential": []
+}
