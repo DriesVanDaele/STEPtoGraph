@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>STEPtoGraph pattern pool</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="pool">
+<header>
+  <h1>Pattern pool</h1>
+  <label>Source <select id="source">
+    <option value="all">all</option><option value="warmr">Warmr</option><option value="claudien">Claudien</option></select></label>
+  <label>Show <select id="preset">
+    <option value="all">everything</option>
+    <option value="mdlset">Warmr: greedy MDL set</option>
+    <option value="best">Warmr: best rule per family</option>
+    <option value="general">Claudien: general rules</option>
+    <option value="distinctive">Claudien: distinctive family clauses</option></select></label>
+  <label>Family <select id="family"><option value="">any</option></select></label>
+  <label>Kind <select id="kind"><option value="">any</option></select></label>
+  <label>Contains <input id="search" type="search" placeholder="e.g. coaxial" size="16"></label>
+  <label>Sort <select id="sort">
+    <option value="score">score</option><option value="short">shortest first</option>
+    <option value="freq">most parts / families first</option></select></label>
+  <span class="spacer"></span>
+  <a href="part.html">part viewer ›</a>
+  <a href="index.html">compare ›</a>
+</header>
+<section id="pool-main">
+  <p class="hint" id="pool-note"></p>
+  <p id="pool-count"></p>
+  <div id="pool-table"></div>
+  <button id="pool-more" class="hidden">show more</button>
+</section>
+<script type="module" src="pool.js"></script>
+</body>
+</html>

@@ -10,6 +10,7 @@ import { logic, renderLogic } from "./logic.js";
 import { renderPipeline, inspect, inspectHint } from "./provenance.js";
 import { renderContent } from "./content.js";
 import { renderGraphs, renderLabels, renderDesign, markGraphDirty, graphShown } from "./graph.js";
+import { renderGallery } from "./gallery.js";
 
 const state = { data: null, coll: null, group: null, model: null, uploads: [] };
 const view = new View($("canvas-a"), 0x6f9be0, 0);
@@ -25,6 +26,7 @@ function activateTab(name) {
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("hidden", t.id !== "tab-" + name));
   if (name === "labels") graphShown();
   if (name === "logic") renderLogic();
+  if (name === "gallery") renderGallery();
   writeHash();
 }
 ctx.activateTab = activateTab;
@@ -64,7 +66,14 @@ async function show(m) {
   await view.show(m.mesh);
   view.framed = view.radius;
   view.frame(view.radius);
+  if (activeTab() === "gallery") renderGallery();
 }
+
+// open another part of the viewer data (the gallery's cards)
+ctx.openPart = async (key) => {
+  const parts = key.split("/");
+  await setGroup(parts.slice(0, 2).join("/"), parts.slice(2).join("/"));
+};
 
 // ---------------------------------------------------------------- the viewer data's parts
 

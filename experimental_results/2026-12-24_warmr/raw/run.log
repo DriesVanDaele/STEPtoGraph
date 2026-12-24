@@ -1,0 +1,9 @@
+ground models of 440 parts: 15s
+level 0: {'level': 0, 'candidates': 2, 'evaluated': 2, 'frequent': 2, 'reduced': 2, 'pruned_i': 0, 'dropped_ii': 0, 'seconds': 0.0}
+level 1: {'level': 1, 'candidates': 26, 'evaluated': 26, 'frequent': 22, 'reduced': 22, 'pruned_i': 58, 'dropped_ii': 0, 'seconds': 0.1}
+level 2: {'level': 2, 'candidates': 205, 'evaluated': 202, 'frequent': 175, 'reduced': 161, 'pruned_i': 2360, 'dropped_ii': 0, 'seconds': 3.4}
+level 3: {'level': 3, 'candidates': 2662, 'evaluated': 2582, 'frequent': 2448, 'reduced': 2040, 'pruned_i': 62671, 'dropped_ii': 0, 'seconds': 99.3}
+level 4: {'level': 4, 'candidates': 30283, 'evaluated': 28566, 'frequent': 27828, 'reduced': 22425, 'pruned_i': 1027697, 'dropped_ii': 0, 'seconds': 1615.9}
+level 5: {'level': 5, 'candidates': 222862, 'evaluated': 214877, 'frequent': 213741, 'reduced': 174253, 'pruned_i': 0, 'dropped_ii': 0, 'seconds': 5113.5}
+244216 frequent queries (198903 reduced), 673572 extensions, 6834s + 238s
+7111.46 s 1859552 KB

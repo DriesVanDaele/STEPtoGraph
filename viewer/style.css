@@ -215,3 +215,45 @@ body.part { height: 100vh; display: flex; flex-direction: column; overflow: hidd
 #upload { display: none; }
 #part-status { color: var(--muted); font-size: 12.5px; }
 @media (max-width: 900px) { #part-layout { grid-template-columns: 1fr; grid-template-rows: 45vh auto; } body.part { overflow: auto; height: auto; } }
+
+/* gallery tab (part viewer) */
+.ggrid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.gcard { border: 2px solid var(--line); border-radius: 6px; padding: 4px; cursor: pointer; background: var(--panel);
+         width: 212px; }  /* 200 px of content: border-box includes the 2 px border and 4 px padding */
+.gcard:hover { border-color: var(--accent); }
+.gcard.same { border-color: #3a9d5d; }
+.gcard canvas { display: block; width: 100%; aspect-ratio: 4 / 3; }  /* the bitmap is 200 x 150 (x device pixels) */
+.gname { font-weight: 600; font-size: 12.5px; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gmeta { color: var(--muted); font-size: 12px; }
+.gfam { color: var(--ink); }
+.gsize { font-weight: normal; color: var(--muted); font-size: 12px; }
+.gsec { margin: 10px 0 6px; font-size: 13px; }
+.gsummary { font-size: 13px; margin: 4px 0 8px; }
+
+/* pattern pool page */
+#pool-main { padding: 10px 16px; }
+.prow { display: grid; grid-template-columns: minmax(0, 1fr) auto 300px; gap: 12px; align-items: center;
+        padding: 5px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.prow:hover { background: var(--bg); }
+.prow.open { background: #f0f5fd; }
+.prow.phead { cursor: default; position: sticky; top: 0; background: var(--panel); z-index: 1; align-items: end;
+              font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.ptext code { font-size: 12.5px; white-space: normal; word-break: break-word; }
+.ptag { display: inline-block; width: 16px; text-align: center; border-radius: 3px; color: #fff; font-size: 11px;
+        font-weight: 700; margin-right: 4px; }
+.ptag.warmr { background: var(--a); } .ptag.claudien { background: var(--b); }
+.pkind { color: var(--muted); font-size: 12px; margin-right: 6px; }
+.pscore { color: var(--muted); font-size: 12px; }
+.fstrip { display: inline-flex; gap: 2px; }
+.fstrip i { display: inline-block; width: 12px; height: 12px; background: #eef0f4; border-radius: 2px; }
+.fstrip i.c2 { background: #3a9d5d; } .fstrip i.c1 { background: #a8d8b5; }
+.fstrip i.cv { background: #d0201b; } .fstrip i.c0 { background: #eef0f4; }
+i.legend { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; }
+i.legend.c2 { background: #3a9d5d; } i.legend.c1 { background: #a8d8b5; } i.legend.cv { background: #d0201b; }
+i.legend.c0 { background: #eef0f4; border: 1px solid var(--line); }
+.phead .fstrip i { height: 84px; background: none; position: relative; }
+.phead .fstrip i b { position: absolute; bottom: 0; left: 50%; writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg);
+                     font-size: 11px; font-weight: 500; white-space: nowrap; }
+.pdetail { grid-column: 1 / -1; font-size: 12.5px; padding: 4px 0 6px 22px; cursor: auto; }
+.pdetail ul { margin: 2px 0 6px; padding-left: 18px; }
+#pool-more { margin: 10px 0; }

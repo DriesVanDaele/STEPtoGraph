@@ -1,0 +1,6 @@
+  closed classes: 50000 queries, 64s
+  closed classes: 100000 queries, 118s
+  closed classes: 150000 queries, 178s
+  closed classes: 200000 queries, 227s
+3069 classes, 104695 closed queries, 27938 generators, 408s
+414.57 s 1347156 KB
