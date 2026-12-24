@@ -26,4 +26,6 @@ output.
 - [2026-12-23_popper](2026-12-23_popper/README.md):
   Popper relearns hole, boss and same_family exactly from the primitives (test P/R 1.0); blind_floor and fillet fit by shortcuts; set-level patterns (rings, rows, groups) need aggregate primitives
 - [2026-12-24_claudien_crosscheck](2026-12-24_claudien_crosscheck/README.md):
-  our Claudien vs the DTAI implementation (bitbucket antondries/claudien) on its 4 toy problems; every intended rule found, all differences are language choices (disjunctive/ternary heads, reflexive literals); ours 100-1000x faster; fixed run-to-run nondeterminism in claudien.py
+  our Claudien vs the DTAI implementation (bitbucket antondries/claudien) on its 4 toy problems; every intended rule found, all differences are language choices (disjunctive/ternary heads, reflexive literals); ours 100-1000x faster; fixed run-to-run nondeterminism in claudien.py; rerun after the faithful version: Bongard misses down to 7, all language choices (reflexive literals, variables in constant positions, functional attributes)
+- [2026-12-24_claudien_faithful](2026-12-24_claudien_faithful/README.md):
+  Claudien made faithful to De Raedt & Dehaspe 1997: existential heads became defined predicates in B, disjunctive and `=` heads (both in the paper), strict validity, no substitution cap; a brute-force verifier finds 0 unsound / 0 missed / 0 redundant clauses, and planted errors are caught; full families run: 19249 clauses (10715 disjunctions, 62 EGDs), 3.9 h, 3.9 GB; the 0.95 run's design rules survive strictly

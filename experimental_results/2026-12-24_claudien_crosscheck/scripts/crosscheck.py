@@ -316,7 +316,7 @@ def subsumes(c, d):
 
 
 def text(c, conj=False):
-    """Their heads are disjunctions (;), ours conjunctions with existential variables (,)."""
+    """A clause as text (heads are disjunctions, as theirs)."""
     b, h = c
     f = lambda l: f"{l[0]}({', '.join(l[1])})" if l[1] else l[0]
     return f"{(', ' if conj else ' ; ').join(map(f, h)) if h else 'false'} :- {', '.join(map(f, b)) or 'true'}."
@@ -351,10 +351,7 @@ def main():
     ours = [ours_as_lits(b, C.hkey_lits(h), kind) for b, h, *_ in r["rules"]] + \
            [ours_as_lits(b, None, kind) for b in r["constraints"]]
     ours = list(dict.fromkeys(ours))                 # 0-ary flags: the same clause from each variable
-    flag0 = {p for p, k in kind.items() if k[0] == "flag0"}
-    ours = [c for c in ours if not (len(c[1]) > 1 and any(l[0] in flag0 for l in c[1]))]   # rel(V, Wh), p0: restates p0 :- body
-    existential = [c for c in ours if any(isvar(x) and "h" in x for l in c[1] for x in l[1])]
-    ours_rr = [c for c in ours if c not in existential]
+    ours_rr = ours                                   # (all range-restricted: no existential heads)
 
     rows = []
     for c in theirs:
@@ -370,8 +367,7 @@ def main():
     summary = {
         "problem": Path(a.problem).name, "examples": len(ms), "types": prefix,
         "settings": {"max_body": max_body, "max_vars": max_vars, "conf": 1.0, "vacuous": True, "oi": True},
-        "theirs": len(theirs), "ours": len(ours), "ours range-restricted": len(ours_rr),
-        "ours existential head": len(existential),
+        "theirs": len(theirs), "ours": len(ours),
         "theirs found": {s: sum(r_["status"] == s for r_ in rows) for s in ("same", "implied", "missing")},
         "ours not implied by theirs": len(extra),
     }
@@ -381,13 +377,8 @@ def main():
     print("ours, not implied by theirs:")
     for e in extra:
         print("  ", e)
-    if existential:
-        print("ours with existential heads (not in their language):")
-        for c in existential[:20]:
-            print("  ", text(c, conj=True))
     if a.out:
-        Path(a.out).write_text(json.dumps({"summary": summary, "theirs": rows, "ours_extra": extra,
-                                           "ours_existential": [text(c, conj=True) for c in existential]}, indent=1))
+        Path(a.out).write_text(json.dumps({"summary": summary, "theirs": rows, "ours_extra": extra}, indent=1))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,26 @@
+ground models of 440 parts: 16s
+bolt: 633 rules, 108 constraints, 10.2s (bodies per level [2, 29, 406, 4442])
+cam: 417 rules, 65 constraints, 3.6s (bodies per level [2, 29, 377, 3302])
+collar: 3268 rules, 135 constraints, 29.5s (bodies per level [2, 29, 465, 6334])
+flange: 1719 rules, 80 constraints, 69.9s (bodies per level [2, 29, 440, 5766])
+gear: 674 rules, 147 constraints, 2593.1s (bodies per level [2, 29, 467, 6476])
+hex_nut: 932 rules, 95 constraints, 14.3s (bodies per level [2, 29, 404, 5033])
+hinge: 2763 rules, 137 constraints, 27.9s (bodies per level [2, 29, 468, 6389])
+hole_plate: 1354 rules, 118 constraints, 38.2s (bodies per level [2, 29, 439, 5711])
+housing: 246 rules, 178 constraints, 38.4s (bodies per level [2, 29, 493, 7186])
+knob: 3272 rules, 125 constraints, 632.0s (bodies per level [2, 29, 470, 6657])
+l_bracket: 913 rules, 139 constraints, 19.3s (bodies per level [2, 29, 468, 6761])
+lid: 1164 rules, 71 constraints, 49.7s (bodies per level [2, 29, 401, 4569])
+pillow_block: 2877 rules, 169 constraints, 31.1s (bodies per level [2, 29, 494, 6669])
+pocket_plate: 2771 rules, 196 constraints, 100.3s (bodies per level [2, 29, 472, 7163])
+profile: 716 rules, 61 constraints, 44.8s (bodies per level [2, 29, 368, 3695])
+pulley: 5606 rules, 118 constraints, 80.1s (bodies per level [2, 29, 440, 6205])
+ribbed_plate: 95 rules, 36 constraints, 51.5s (bodies per level [2, 29, 343, 2797])
+shaft: 600 rules, 121 constraints, 9.7s (bodies per level [2, 29, 464, 5903])
+tube: 659 rules, 63 constraints, 13.2s (bodies per level [2, 29, 437, 5115])
+u_channel: 1156 rules, 91 constraints, 20.7s (bodies per level [2, 29, 401, 4495])
+washer: 929 rules, 74 constraints, 8.9s (bodies per level [2, 29, 434, 5356])
+z_bracket: 1189 rules, 81 constraints, 14.2s (bodies per level [2, 29, 368, 3891])
+cross-check: 19249 clauses on 440 parts, 3642s
+redundancy: {'general': [2214, 1801], 'families': {'bolt': [675, 289, 0], 'cam': [446, 272, 0], 'collar': [3098, 1441, 162], 'flange': [1525, 1064, 62], 'gear': [722, 337, 0], 'hex_nut': [921, 421, 1], 'hinge': [2620, 1355, 84], 'hole_plate': [1225, 702, 7], 'housing': [360, 203, 0], 'knob': [2991, 1782, 102], 'l_bracket': [771, 623, 0], 'lid': [1009, 274, 0], 'pillow_block': [2711, 1109, 93], 'pocket_plate': [2211, 1502, 2], 'profile': [679, 241, 0], 'pulley': [4776, 3069, 484], 'ribbed_plate': [93, 37, 0], 'shaft': [635, 381, 0], 'tube': [648, 548, 0], 'u_channel': [1040, 377, 0], 'washer': [900, 722, 2], 'z_bracket': [1077, 264, 0]}, 'timeouts_general': 48}, 6302s
+13866.40 s 3873036 KB

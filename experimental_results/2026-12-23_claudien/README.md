@@ -174,3 +174,6 @@ been removed. Claudien is one of several sources for the rule pool. Rules with
 exceptions (near-misses, "rule except for variant X", Closed-World Specialisation
 style `H :- B, not ab(X)`) are left to other miners, as possible future work. The
 families runs will be redone strictly; `raw/` and `raw_sizes/` are the 0.95 runs.
+
+The strict rerun, with disjunctive and `=` heads and defined existential heads, is in
+`../2026-12-24_claudien_faithful` (19249 clauses; the design rules above survive).

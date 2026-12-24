@@ -13,15 +13,13 @@
    "oi": true
   },
   "theirs": 12,
-  "ours": 18,
-  "ours range-restricted": 14,
-  "ours existential head": 4,
+  "ours": 16,
   "theirs found": {
    "same": 0,
    "implied": 9,
    "missing": 3
   },
-  "ours not implied by theirs": 14
+  "ours not implied by theirs": 16
  },
  "theirs": [
   {
@@ -99,7 +97,9 @@
  ],
  "ours_extra": [
   "grandmother(P0, P2) :- female(P0), parent(P0, P1), parent(P1, P2).",
+  "grandmother(P0, P2) ; grandmother(P3, P2) :- parent(P0, P1), parent(P1, P2), parent(P3, P1).",
   "grandmother(P3, P2) :- male(P0), parent(P0, P1), parent(P1, P2), parent(P3, P1).",
+  "grandmother(P3, P2) ; grandmother(P4, P1) :- parent(P0, P1), parent(P0, P2), parent(P3, P0), parent(P4, P0).",
   "false :- female(P0), male(P0).",
   "false :- parent(P0, P1), parent(P1, P0).",
   "false :- parent(P0, P1), parent(P0, P2), parent(P1, P2).",
@@ -112,11 +112,5 @@
   "false :- female(P0), female(P1), parent(P2, P0), parent(P2, P1).",
   "false :- parent(P0, P1), parent(P0, P2), parent(P0, P3), parent(P0, P4).",
   "false :- parent(P0, P1), parent(P0, P2), parent(P3, P1), parent(P4, P2)."
- ],
- "ours_existential": [
-  "grandmother(Ph1, P1) :- parent(P0, P1), parent(P0, P2).",
-  "grandmother(Ph1, P2) :- parent(P0, P1), parent(P1, P2).",
-  "grandmother(P0, Ph1) :- female(P0), parent(P0, P1), parent(P1, P2).",
-  "grandmother(P3, Ph1) :- male(P0), parent(P0, P1), parent(P1, P2), parent(P3, P1)."
  ]
 }

@@ -12,15 +12,13 @@
   "oi": true
  },
  "theirs": 32,
- "ours": 27,
- "ours range-restricted": 23,
- "ours existential head": 4,
+ "ours": 33,
  "theirs found": {
-  "same": 21,
-  "implied": 0,
-  "missing": 11
+  "same": 23,
+  "implied": 2,
+  "missing": 7
  },
- "ours not implied by theirs": 0
+ "ours not implied by theirs": 8
 }
   [missing] false :- in(A1, A1).
   [same   ] false :- in(A1, A2), in(A2, A1).
@@ -37,11 +35,11 @@
   [missing] triangle(A1) :- config(A1, A2).
   [missing] false :- in(A1, A2), config(A1, up), config(A1, down).
   [missing] false :- in(A1, A2), config(A2, up), config(A2, down).
-  [missing] config(A1, up) ; config(A1, down) :- triangle(A1).
+  [same   ] config(A1, up) ; config(A1, down) :- triangle(A1).
   [missing] false :- triangle(A1), config(A1, up), config(A1, down).
   [missing] config(A1, up) ; config(A1, down) :- config(A1, A2).
   [missing] false :- config(A1, A2), config(A1, up), config(A1, down).
-  [missing] pos ; square(A2) :- in(A1, A2), config(A1, up).
+  [same   ] pos ; square(A2) :- in(A1, A2), config(A1, up).
   [same   ] pos :- in(A1, A2), triangle(A1), triangle(A2).
   [same   ] pos :- in(A1, A2), triangle(A1), config(A2, up).
   [same   ] pos :- in(A1, A2), triangle(A1), config(A2, down).
@@ -52,11 +50,14 @@
   [same   ] pos :- in(A1, A2), config(A1, up), config(A2, down).
   [same   ] pos :- in(A1, A2), config(A1, down), config(A2, up).
   [same   ] pos :- in(A1, A2), config(A1, down), config(A2, down).
-  [missing] triangle(A1) ; circle(A1) ; square(A1) :- in(A1, A2).
-  [missing] triangle(A2) ; circle(A2) ; square(A2) :- in(A1, A2).
+  [implied] triangle(A1) ; circle(A1) ; square(A1) :- in(A1, A2).   <= circle(O0) ; square(O0) ; triangle(O0) :- true.
+  [implied] triangle(A2) ; circle(A2) ; square(A2) :- in(A1, A2).   <= circle(O0) ; square(O0) ; triangle(O0) :- true.
 ours, not implied by theirs:
-ours with existential heads (not in their language):
-   in(Oh1, O1), triangle(Oh1) :- config(O0, down), in(O0, O1).
-   in(O1, Oh1), triangle(Oh1) :- config(O0, down), in(O1, O0).
-   in(Oh1, O1), triangle(Oh1) :- config(O0, up), in(O0, O1).
-   in(O1, Oh1), triangle(Oh1) :- config(O0, up), in(O1, O0).
+   circle(O0) ; square(O0) ; triangle(O0) :- true.
+   circle(O1) ; pos ; square(O1) :- in(O0, O1), triangle(O0).
+   config(O0, down) ; pos ; square(O1) :- in(O0, O1), triangle(O0).
+   circle(O0) ; pos ; square(O0) :- in(O0, O1), triangle(O1).
+   circle(O1) ; pos ; square(O1) :- config(O0, down), in(O0, O1).
+   circle(O1) ; pos ; square(O1) :- config(O0, down), in(O1, O0).
+   circle(O1) ; pos ; square(O1) :- config(O0, up), in(O1, O0).
+   config(O1, down) ; pos :- circle(O0), in(O1, O0), triangle(O1).

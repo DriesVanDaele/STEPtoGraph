@@ -14,15 +14,13 @@
   "oi": true
  },
  "theirs": 72,
- "ours": 54,
- "ours range-restricted": 50,
- "ours existential head": 4,
+ "ours": 55,
  "theirs found": {
   "same": 4,
   "implied": 10,
   "missing": 58
  },
- "ours not implied by theirs": 46
+ "ours not implied by theirs": 51
 }
   [same   ] false :- q(A1, A2), q(A3, A2).
   [same   ] false :- q(A1, A2), q(A1, A3).
@@ -97,7 +95,12 @@
   [implied] false :- q(A1, A2), q(A3, A4), q(A5, A6), gap_rc(A1, A4, A7), gap_rc(A5, A4, A7).   <= false :- gap_rc(R0, C0, G0), gap_rc(R1, C0, G0), q(R2, C0).
   [missing] false :- q(A1, A2), q(A3, A4), q(A5, A6), q(A7, A8), q(A9, A10).
 ours, not implied by theirs:
+   q(R0, C0) ; q(R1, C0) ; q(R2, C0) :- gap_r(R0, R1, G0), gap_rc(R2, C0, G0).
+   q(R0, C0) ; q(R1, C0) :- gap_rc(R0, C0, G0), gap_rc(R1, C0, G0).
    q(R1, C1) :- gap_rc(R0, C1, G0), gap_rc(R1, C1, G0), q(R0, C0).
+   q(R0, C0) ; q(R0, C1) ; q(R0, C2) :- gap_c(C0, C1, G0), gap_c(C0, C2, G0), gap_rc(R0, C0, G0).
+   q(R0, C0) ; q(R0, C1) ; q(R0, C2) :- gap_c(C0, C1, G0), gap_c(C1, C2, G0), gap_rc(R0, C1, G0).
+   q(R0, C0) ; q(R0, C1) ; q(R0, C2) :- gap_c(C0, C1, G0), gap_c(C2, C1, G0), gap_rc(R0, C1, G0).
    q(R1, C0) :- gap_rc(R0, C0, G0), gap_rc(R0, C1, G0), gap_rc(R1, C0, G0).
    false :- gap_c(C0, C1, G0), gap_c(C0, C1, G1).
    false :- gap_c(C0, C1, G0), gap_c(C1, C0, G1).
@@ -143,8 +146,3 @@ ours, not implied by theirs:
    false :- gap_r(R0, R1, G0), gap_r(R0, R2, G0), gap_r(R1, R3, G0), gap_r(R3, R2, G0).
    false :- gap_r(R0, R1, G0), gap_r(R0, R2, G0), gap_r(R3, R1, G0), gap_r(R3, R2, G0).
    false :- gap_r(R0, R1, G0), gap_r(R1, R2, G0), gap_r(R2, R3, G0), gap_r(R3, R0, G0).
-ours with existential heads (not in their language):
-   q(R0, Ch1) :- true.
-   q(Rh1, C0) :- gap_c(C0, C1, G0).
-   q(Rh1, C1) :- gap_c(C0, C1, G0).
-   q(Rh1, C0) :- gap_rc(R0, C0, G0).

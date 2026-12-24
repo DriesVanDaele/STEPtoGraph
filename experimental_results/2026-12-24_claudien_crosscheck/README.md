@@ -107,3 +107,36 @@ vacuous=True)` and the `OI` switch. The defaults leave the families runs unchang
   pruning: less memory and time on the families.
 - Disjunctive heads, if the CAD data asks for them (e.g. "an edge is convex, concave
   or smooth" is known; "a hole ends blind or through" would be a learned one).
+
+## Rerun 2026-12-24 (later): disjunctive heads, defined predicates
+
+`claudien.py` changed to follow the paper more closely (see
+`../2026-12-24_claudien_faithful/README.md`):
+- disjunctive heads of up to 3 literals;
+- `=` heads;
+- "some related entity" as predicates defined in the background theory, instead of
+  existential head variables.
+
+The four problems were rerun with the same settings. `raw/<problem>.txt|json` now hold
+this run.
+
+| problem | theirs | same | implied | missing (why) |
+|---|---|---|---|---|
+| family | 4 | 4 | 0 | 0 |
+| grandmother | 12 | 0 | 9 | 3: reflexive literal |
+| n-queens (theirs at length 5) | 72 | 4 | 10 | 58: 46 reflexive, 8 longer than our limit, 4 ternary heads |
+| Bongard (theirs at length 4) | 32 | 23 | 2 | 7: 1 reflexive, 2 a variable in a constant position, 4 two values of a constant |
+
+- **Every disjunctive clause of theirs is now found:**
+  - family: `is_mother ; is_father :- is_parent`;
+  - Bongard: four disjunctions, among them `pos ; square(A2) :- in(A1, A2), config(A1, up)`.
+- **All remaining misses are outside our language by design:**
+  - reflexive literals;
+  - heads with three arguments;
+  - bodies longer than our limit;
+  - constant attributes treated as functional.
+- **The adapter had a filter bug, now removed.** A filter left over from the
+  existential conjunction heads dropped every head that contained a 0-ary flag. That
+  hid the Bongard disjunction with `pos` above.
+- **The problems' head modes don't name the defined predicates (`ex_...`),** so they
+  are never heads here. The "existential heads" point above no longer applies.

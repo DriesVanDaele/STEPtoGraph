@@ -1,47 +1,54 @@
-"""Clausal discovery (Claudien, De Raedt and Dehaspe 1997) over the background
-knowledge relational/primitives.pl: rules that hold in every part of a set.
+"""Clausal discovery (Claudien, De Raedt and Dehaspe, Machine Learning 26,
+1997) over the background knowledge relational/primitives.pl: the most
+general clauses that hold in every part of a set.
 
     python -m relational.claudien [--families simbench/families/canon] [--out DIR]
                                   [--max-body 4] [--max-vars 3]
 
-Each part is one interpretation. A clause Head :- Body is valid in a part
-when every substitution that satisfies the body also satisfies the head
-(strict, as in Claudien: the search's pruning, the passing on of valid heads
-to refinements, most-general selection and the redundancy chase are sound
-only for strict validity; near-misses are left to other miners). Head
-variables that are not in the body are existential.
+Faithful to the paper's setting (characteristic induction from
+interpretations):
 
-Interpretations are ground models: relational/ground.pl lists, per part, the
-true atoms of every predicate of the language bias, by calling the
-background knowledge. Validity in the ground model is Claudien's test
-(no solution to Body, \\+ Head); any predicate of the background knowledge,
-or a learned one added to it, can join the bias by being grounded the same
-way.
+  * each part o is an interpretation; validity is truth in M(B u o), strict
+    (every substitution that satisfies the body satisfies the head);
+    relational/ground.pl computes the true atoms of the bias predicates by
+    calling the background knowledge;
+  * clauses are range-restricted, typed, with the head literals of the
+    language: one literal, a disjunction of up to max_or literals (Dlab's
+    Min..Max lists in the head) or an equality X = Y (as in the paper's
+    functional dependencies, section 5.1); by default the disjuncts are
+    literals of the bias predicates only, the defined predicates below
+    being single heads (the Dlab head templates 1..1:[defined] and
+    1..max_or:[constants, relations]; OR_TEMPLATES);
+  * "some related entity" is said by unary predicates of the background
+    theory B that are generated from the bias before the search
+    (ex_coaxial(F) :- coaxial(F, G); see make_defs), never by head
+    variables outside the body;
+  * the output is the set of valid clauses of the language that no other
+    valid clause theta-subsumes (Property 6 of the paper), without the
+    tautologies relative to B (the paper's non-redundancy option);
+    relational/verify_claudien.py checks soundness, completeness and
+    minimality against a brute-force enumeration of the language.
 
-Per family of the families benchmark, the search finds the most general
-clauses valid in every part of the family whose body occurs in every part:
+Search (level-wise, body first): from face(F0) and edge(E0), a body is
+refined by one literal of the bias (a constant on a variable, a relation
+between variables or to a new variable); for each body present in every
+part all heads of the language are evaluated at once; valid heads are passed
+on to the body's refinements (their clauses would be theta-subsumed); a body
+absent from every part gives the constraint false :- Body; a body whose new
+literal adds nothing (no new variable, same substitutions) is skipped, its
+parent's clauses subsume its own.
 
-  * level-wise from the bodies face(F0) and edge(E0), refining a body by one
-    literal of the bias: a constant on a variable, a relation between two
-    variables, or a relation to a new variable;
-  * a body that is absent from some part is not refined (no specialisation
-    can return); one absent from every part (while its parents occur) gives
-    the constraint false :- Body ("never" in this family);
-  * a head valid for a body is not tried again for its refinements, and of
-    two valid heads rel(X, Y) and rel(X, Y), c(Y) only the stronger is kept.
-
-The family's clauses are then evaluated on all parts of all families. A
-clause valid wherever its body occurs is a truth of geometry or of the
-representation (or a blind spot of the bias); one that other families
-violate is a design rule of its family. Written: OUT/clauses.json and a
-readable OUT/report.md.
+Ours, not the paper's: restricting rules to bodies that occur in every part
+(vacuous=True gives Claudien proper), the families benchmark around it
+(evaluation of each family's clauses on all families) and the redundancy
+step (relational/entail.py, a bounded chase with B and the kept rules).
+Written: OUT/clauses.json and a readable OUT/report.md.
 
 Language bias: types face (F..) and edge (E..); constants surface/2, side/2,
 convexity/2, curve/2; relations face_edge/2, adjacent/3, coaxial/2,
 parallel/2, perpendicular/2, coplanar/2, concentric/2, congruent/2 and the
 size comparisons same_radius/2, smaller_radius/2, same_area/2, equal_length/2
-(between distinct entities). Heads: one literal on the body's variables, or a
-relation to new variables with at most one constant on one of them. Not in
+(between distinct entities); head-only the defined predicates of B. Not in
 the bias: smaller_area/2 and shorter/2 (dense orders, half of all pairs) and
 numbers of their own (counts, values).
 """
@@ -93,12 +100,13 @@ def set_language(types, consts, rels, body_preds=None, head_preds=None):
     types: {type: prefix letter}; consts: {pred: (type, [constants])};
     rels: {pred: (types, symmetric)}; body_preds / head_preds: the predicates
     allowed in bodies / heads (None: all)."""
-    global PREFIX, TYPE_OF, CONST, REL, BINARY, BODY_PREDS, HEAD_PREDS
+    global PREFIX, TYPE_OF, CONST, REL, BINARY, BODY_PREDS, HEAD_PREDS, DEFS
     PREFIX, CONST, REL = dict(types), dict(consts), dict(rels)
     TYPE_OF = {v: t for t, v in PREFIX.items()}
     BINARY = {p: ts for p, (ts, _) in REL.items() if len(ts) == 2}
     BODY_PREDS = set(body_preds) if body_preds is not None else None
     HEAD_PREDS = set(head_preds) if head_preds is not None else None
+    DEFS = make_defs()
 
 
 def bias_terms():
@@ -203,17 +211,72 @@ def refinements(body, max_lits, max_vars):
                 yield body + (lit,)
 
 
-# Head templates. On one variable V (a face or an edge), for any binary relation
-# rel of the bias with V's type in the first (x) or second (xi) place, and W a
-# new variable of the other place's type:
-#   ("u", p, c)               p(V, c)
-#   ("x", rel[, p, c])        rel(V, W)[, p(W, c)]
-#   ("xi", rel[, p, c])       rel(W, V)[, p(W, c)]     (not for symmetric relations)
-#   ("xa"[, "F"|"E", p, c])   adjacent(V, Fh1, Eh1)[, p(Fh1|Eh1, c)]
-#   ("xa2"[, p, c])           adjacent(Fh1, Fh2, V)[, p(Fh1, c)]  V an edge
-# On two or three variables: ("r", rel) rel(V1, V2); ("adj",) adjacent(V1, V2, E).
+# Defined predicates (background knowledge generated from the bias). Claudien's
+# clauses are range-restricted over M(B u o): a head literal with a variable
+# that is not in the body would be universally quantified. "Some coaxial face"
+# is said by a unary predicate that the background theory B defines, as in
+#   ex_coaxial(F) :- coaxial(F, Fh1).
+#   ex_coaxial__surface_plane(F) :- coaxial(F, Fh1), surface(Fh1, plane).
+# One per binary relation and argument place of the variable (ex_rel, or
+# ex_rel_inv for the second place of an asymmetric relation), with at most one
+# constant on the other entity; for adjacent/3: ex_adjacent(F) :-
+# adjacent(F, Fh1, Eh1) with a constant on Fh1 or Eh1, ex_adjacent_edge(E) :-
+# adjacent(Fh1, Fh2, E) with a constant on Fh1. B is fixed before the search
+# and finite; the predicates are head-only (a body can say the same with a
+# variable of its own).
+#
+# Head templates: ("u", p, c) p(V, c); ("d", name) name(V); on two or three
+# variables ("r", rel) rel(V1, V2); ("adj",) adjacent(V1, V2, E).
 
 BINARY = {p: ts for p, (ts, _) in REL.items() if len(ts) == 2}
+
+
+def make_defs():
+    """{name: (type, definition literals)} of the defined predicates, the
+    defined variable written PREFIX[type] + "0"."""
+    out = {}
+
+    def consts(w):
+        return [(p, (w, c)) for p, (t, cs) in CONST.items() if t == vtype(w) for c in cs]
+
+    def add(name, t, lit, extra):
+        out[name] = (t, (lit,))
+        for c in extra:
+            out[f"{name}__{c[0]}_{c[1][1]}"] = (t, (lit, c))
+    for rel, types in BINARY.items():
+        for pos in (0, 1):
+            if pos == 1 and REL[rel][1]:
+                continue
+            t, other = types[pos], types[1 - pos]
+            v, w = PREFIX[t] + "0", PREFIX[other] + "h1"
+            lit = norm_lit((rel, (v, w) if pos == 0 else (w, v)))
+            add(f"ex_{rel}" if pos == 0 else f"ex_{rel}_inv", t, lit, consts(w))
+    if "adjacent" in REL:
+        add("ex_adjacent", "face", norm_lit(("adjacent", ("F0", "Fh1", "Eh1"))),
+            consts("Fh1") + consts("Eh1"))
+        add("ex_adjacent_edge", "edge", ("adjacent", ("Fh1", "Fh2", "E0")), consts("Fh1"))
+    return out
+
+
+DEFS = {}                                   # set at the end of the module and by set_language
+
+
+def def_lits(name, v):
+    """The definition of a defined predicate on variable v."""
+    t, lits = DEFS[name]
+    return rename(lits, {PREFIX[t] + "0": v})
+
+
+def background_theory():
+    """B as clauses for relational/entail.py: each definition in both
+    directions (name(V) :- definition; definition :- name(V), the
+    definition's other variables existential)."""
+    out = []
+    for name, (t, lits) in DEFS.items():
+        v = PREFIX[t] + "0"
+        out.append((lits, ((name, (v,)),), "atom"))
+        out.append((((name, (v,)),), lits, "atom"))
+    return out
 
 
 def head_lits(t, vs):
@@ -221,18 +284,8 @@ def head_lits(t, vs):
     k = t[0]
     if k == "u":
         return ((t[1], (v, t[2])),)
-    if k in ("x", "xi"):
-        types = BINARY[t[1]]
-        w = PREFIX[types[1] if k == "x" else types[0]] + "h1"
-        lit = norm_lit((t[1], (v, w) if k == "x" else (w, v)))
-        return (lit,) + (((t[2], (w, t[3])),) if len(t) > 2 else ())
-    if k == "xa":
-        lit = norm_lit(("adjacent", (v, "Fh1", "Eh1")))
-        if len(t) == 1:
-            return (lit,)
-        return (lit, (t[2], ("Fh1" if t[1] == "F" else "Eh1", t[3])))
-    if k == "xa2":
-        return (("adjacent", ("Fh1", "Fh2", v)),) + (((t[1], ("Fh1", t[2])),) if len(t) > 1 else ())
+    if k == "d":
+        return ((t[1], (v,)),)
     if k == "r":
         return (norm_lit((t[1], tuple(vs))),)
     if k == "adj":
@@ -241,7 +294,13 @@ def head_lits(t, vs):
 
 
 def implied(head, body):
-    """The body contains the head under some assignment of its existential variables."""
+    """The head follows from the body and B: a head literal of the body, or a
+    defined predicate whose definition maps into the body with its type
+    literals (for these definitions exactly B entailing the clause). Such
+    clauses are tautologies relative to B (Claudien's non-redundancy
+    option): not reported."""
+    if len(head) == 1 and head[0][0] in DEFS:
+        return implied(def_lits(head[0][0], head[0][1][0]), tuple(closure(body)))
     has = set(body)
     ex = [a for a in vars_of(head) if "h" in a]
     vs = vars_of(body)
@@ -252,9 +311,18 @@ def implied(head, body):
     return False
 
 
-def clause_text(body, head):
+def clause_text(body, head, htype="atom"):
+    """htype: "atom" (one literal), "or" (a disjunction) or "eq" (an equality X = Y)."""
     body = sorted(body, key=lambda l: (l[0] not in PREFIX, text(l)))      # type literals first
-    return f"{conj(head) if head else 'false'} :- {conj(body)}."
+    if not head:
+        h = "false"
+    elif htype == "or":
+        h = " ; ".join(text(l) for l in head)
+    elif htype == "eq":
+        h = f"{head[0][1][0]} = {head[0][1][1]}"
+    else:
+        h = conj(head)
+    return f"{h} :- {conj(body)}."
 
 
 # --------------------------------------------------------------------------
@@ -266,11 +334,25 @@ def closure(body):
     return set(body) | {(vtype(v), (v,)) for v in vars_of(body)}
 
 
+def head_items(h):
+    """The items of a head key: the disjuncts of a disjunction, else the key itself."""
+    if h is None:
+        return ()
+    return h[1] if h[0][0] == "or" else (h,)
+
+
+def head_implies(hc, hb, m):
+    """Theta-subsumption's head condition: under the renaming m, hc's literals
+    (a disjunction's disjuncts) are among hb's."""
+    return {rename_head(x, m) for x in head_items(hc)} <= set(head_items(hb))
+
+
 def subsumes(c, b, hc=None, hb=None):
     """Clause (c, hc) theta-subsumes (b, hb): a mapping of c's variables to b's
-    (types kept) puts c's body, types included, inside b's and hc onto hb.
-    Heads are keys (template, variables) or None (constraints)."""
-    if (hc is None) != (hb is None) or (hc is not None and hc[0] != hb[0]):
+    (types kept) puts c's body, types included, inside b's and c's head
+    literals among b's (heads are keys). A constraint (hc None) only subsumes
+    constraints here."""
+    if (hc is None) != (hb is None):
         return False
     cb, bb = closure(c), closure(b)
     if len(cb) > len(bb):
@@ -284,7 +366,7 @@ def _subsumes(cb, bb, cv, bv, hc, hb):
         if OI and len(set(img)) < len(img):
             continue                        # object identity: subsumption keeps variables apart
         m = dict(zip(cv, img))
-        if all(l in bb for l in rename(cb, m)) and (hc is None or rename_head(hc, m) == hb):
+        if all(l in bb for l in rename(cb, m)) and (hc is None or head_implies(hc, hb, m)):
             return True
     return False
 
@@ -295,32 +377,45 @@ def _signature(lits):
     return frozenset((p, args[1]) if p in CONST else (p,) for p, args in lits)
 
 
+def head_bases(h):
+    return frozenset(i[0] for i in head_items(h))
+
+
 def most_general(clauses):
     """Clauses (body, head key or None) that no other one in the list subsumes
-    with a smaller body (equal size: the first is kept). Closures, sizes and
-    signatures are computed once; a pair is tested only if the candidate's
-    signature is contained in the clause's (a necessary condition)."""
+    (theta-subsumption with types, subsumes()); of
+    equivalent clauses the first is kept. Closures and signatures are computed
+    once; a clause j is tested against k only if j's head templates are among
+    k's and j's body signature is inside k's, both necessary for j to subsume k."""
     info = []
     for b, h in clauses:
         cl = closure(b)
-        info.append((tuple(cl), cl, vars_of(b), len(cl), _signature(cl)))
+        info.append((tuple(cl), cl, vars_of(b), _signature(cl)))
     by = defaultdict(list)
     for k, (b, h) in enumerate(clauses):
-        by[h[0] if h else None].append(k)
+        by[(h is None, head_bases(h))].append(k)
+
+    def sub(j, k):
+        cb, _, cv, _ = info[j]
+        _, bb, bv, _ = info[k]
+        return _subsumes(cb, bb, cv, bv, clauses[j][1], clauses[k][1])
     keep = []
     for k, (b, h) in enumerate(clauses):
-        _, bb, bv, n, sig = info[k]
-        sub = False
-        for j in by[h[0] if h else None]:
-            if j == k:
-                continue
-            cb, _, cv, nj, sigj = info[j]
-            if not (nj < n or (nj == n and j < k)) or not sigj <= sig:
-                continue
-            if _subsumes(cb, bb, cv, bv, clauses[j][1], h):
-                sub = True
+        sig = info[k][3]
+        bases = head_bases(h)
+        groups = [frozenset(x) for r in range(0 if h is None else 1, len(bases) + 1)
+                  for x in itertools.combinations(sorted(bases), r)]
+        dominated = False
+        for g in groups:
+            for j in by.get((h is None, g), ()):
+                if j == k or not info[j][3] <= sig or not sub(j, k):
+                    continue
+                if j < k or not sub(k, j):       # strictly more general, or equivalent and earlier
+                    dominated = True
+                    break
+            if dominated:
                 break
-        if not sub:
+        if not dominated:
             keep.append(k)
     return keep
 
@@ -346,6 +441,16 @@ class Model:
                 if c in cs:                                 # not side(F, none) of planes etc.
                     self.uconst[e].add((p, c))
         self._feats = {}
+        self.defs = defaultdict(set)                        # entity: defined predicates true of it
+        global OI
+        oi, OI = OI, False                                  # B is plain Prolog: no object identity
+        for name, (t, lits) in DEFS.items():
+            subs, order = evaluate_body(tuple(lits) + ((t, (PREFIX[t] + "0",)),), self)
+            i = order.index(PREFIX[t] + "0") if subs else 0
+            for e in {sb[i] for sb in subs}:
+                self.ext[name].add((e,))
+                self.defs[e].add(name)
+        OI = oi
 
     def index(self, p, pos):
         key = (p, pos)
@@ -368,31 +473,10 @@ class Model:
 
     def feats(self, e):
         """Head templates on one variable that hold for entity e."""
-        if e in self._feats:
-            return self._feats[e]
-        out = {("u",) + pc for pc in self.uconst[e]}
-        t = self.type.get(e)
-        for rel, types in BINARY.items():
-            sym = REL[rel][1]
-            for k, pos, other in (("x", 0, 1), ("xi", 1, 0)):
-                if types[pos] != t or (k == "xi" and sym):
-                    continue
-                for tup in self.index(rel, pos).get(e, []):
-                    out.add((k, rel))
-                    out |= {(k, rel) + pc for pc in self.uconst[tup[other]]}
-        if "adjacent" not in REL:
-            pass
-        elif t == "face":
-            for _, g, x in self.index("adjacent", 0).get(e, []):
-                out.add(("xa",))
-                out |= {("xa", "F") + pc for pc in self.uconst[g]}
-                out |= {("xa", "E") + pc for pc in self.uconst[x]}
-        else:
-            for f, _, _ in self.index("adjacent", 2).get(e, []):
-                out.add(("xa2",))
-                out |= {("xa2",) + pc for pc in self.uconst[f]}
-        self._feats[e] = out
-        return out
+        if e not in self._feats:
+            self._feats[e] = ({("u",) + pc for pc in self.uconst[e]} |
+                              {("d", n) for n in self.defs[e]})
+        return self._feats[e]
 
 
 def ground(parts, jobs=8):
@@ -528,14 +612,34 @@ def head_support(subs, order, m, types_only=None):
     return sup
 
 
+# Head keys: (template, variables) for one head template (above); (("or",),
+# (key, ...)) for a disjunction of single-literal keys;
+# (("eq",), (X, Y)) for an equality-generating head X = Y.
+ATOMIC = ("u", "d", "r", "adj")            # the single-literal templates (all of them)
+OR_TEMPLATES = ("u", "r", "adj")           # those that may be disjuncts (language bias: with "d" too,
+                                           # washer has 5605 valid minimal disjunctions of two literals)
+
+
+def head_type(h):
+    return {"or": "or", "eq": "eq"}.get(h[0][0], "atom")
+
+
 def hkey_lits(h):
+    if h[0][0] == "or":
+        return tuple(hkey_lits(k)[0] for k in h[1])
+    if h[0][0] == "eq":
+        return (("=", h[1]),)
     return head_lits(h[0], h[1])
 
 
 def rename_head(h, m):
-    """A head key (template, variables) under the renaming m."""
+    """A head key under the renaming m."""
     t, vs = h
+    if t[0] == "or":
+        return (t, tuple(sorted(rename_head(k, m) for k in vs)))
     vs = tuple(m.get(v, v) for v in vs)
+    if t[0] == "eq":
+        return (t, tuple(sorted(vs)))
     if t[0] == "adj":
         vs = tuple(sorted(vs[:2])) + vs[2:]
     elif t[0] == "r" and REL[t[1]][1]:
@@ -543,24 +647,132 @@ def rename_head(h, m):
     return (t, vs)
 
 
+def atomic_holds(h, s, pos, m):
+    """Substitution s (variables at pos) satisfies the single-literal head key h."""
+    t, vs = h
+    if t[0] == "u":
+        return (t[1], t[2]) in m.uconst[s[pos[vs[0]]]]
+    if t[0] == "d":
+        return t[1] in m.defs[s[pos[vs[0]]]]
+    if t[0] == "r":
+        return (s[pos[vs[0]]], s[pos[vs[1]]]) in m.ext[t[1]]
+    return (s[pos[vs[0]]], s[pos[vs[1]]], s[pos[vs[2]]]) in m.ext["adjacent"]
+
+
+def special_support(h, subs, order, m):
+    """Substitutions satisfying a disjunctive or equality head key."""
+    pos = {v: k for k, v in enumerate(order)}
+    if h[0][0] == "eq":
+        i, j = pos[h[1][0]], pos[h[1][1]]
+        return sum(1 for s in subs if s[i] == s[j])
+    return sum(1 for s in subs if any(atomic_holds(k, s, pos, m) for k in h[1]))
+
+
+def disjunctions(st, live, sups, valid, models, max_or):
+    """Disjunctive head keys valid for a body: minimal sets of 2..max_or
+    single-literal head keys such that every substitution, in every live part,
+    satisfies one of them. Candidates: keys satisfied somewhere, not valid on
+    their own; a set containing a disjunction already valid (inherited) is not
+    minimal. Each substitution is reduced to the bitmask of the candidates it
+    satisfies (masks cached per entity, pair and triple of values), then the
+    minimal hitting sets of the distinct masks are enumerated by branching on
+    the mask with fewest bits."""
+    cand = sorted({h for k in live for h, n in sups[k].items() if n and h[0][0] in OR_TEMPLATES} - valid)
+    if HEAD_PREDS is not None:
+        cand = [h for h in cand if all(l[0] in HEAD_PREDS for l in hkey_lits(h))]
+    if len(cand) < 2:
+        return []
+    bit = {h: 1 << b for b, h in enumerate(cand)}
+    masks = set()
+    for k in live:
+        subs, order = st["subs"][k]
+        m = models[k]
+        pos = {v: i for i, v in enumerate(order)}
+        groups = defaultdict(list)          # variable positions -> candidate keys on them
+        for h in cand:
+            groups[tuple(pos[v] for v in h[1])].append(h)
+        groups = [(ps, hs, {}) for ps, hs in groups.items()]
+        for s in subs:
+            mask = 0
+            for ps, hs, cache in groups:
+                key = tuple(s[i] for i in ps)
+                v = cache.get(key)
+                if v is None:
+                    v = 0
+                    for h in hs:
+                        if atomic_holds(h, s, pos, m):
+                            v |= bit[h]
+                    cache[key] = v
+                mask |= v
+            if not mask:
+                return []                   # a substitution no candidate covers
+            masks.add(mask)
+    old = [sum(bit[x] for x in h[1]) for h in valid if h[0][0] == "or" and all(x in bit for x in h[1])]
+    found = set()
+
+    def search(chosen, rest):
+        if not rest:
+            found.add(chosen)
+            return
+        if bin(chosen).count("1") >= max_or:
+            return
+        m0 = min(rest, key=lambda x: bin(x).count("1"))
+        b = m0
+        while b:
+            low = b & -b
+            b ^= low
+            c = chosen | low
+            if any(o & c == o for o in old):
+                continue                     # contains a valid (inherited) disjunction
+            search(c, [x for x in rest if not x & low])
+    search(0, sorted(masks))
+    minimal = [c for c in found if not any(o != c and o & c == o for o in found)]
+    out = []
+    for c in sorted(minimal):
+        keys = tuple(sorted(h for h in cand if bit[h] & c))
+        if len(keys) >= 2:
+            out.append((("or",), keys))
+    return out
+
+
 # --------------------------------------------------------------------------
 #   Search per set of parts
 # --------------------------------------------------------------------------
 
-SUBS_LIMIT = 100_000         # substitutions of one body in one part; more: the body is skipped
+SUBS_LIMIT = None            # substitutions of one body in one part; more: the body is skipped (None: no limit; a limit is a resource cut, it breaks completeness)
+KEEP_LIMIT = 20_000          # a body with more substitutions (all parts) does not keep them for its refinements: they are recomputed
+_RECOMPUTED = {}             # the last parent whose substitutions were recomputed: {id: subs}
+
+
+def parent_subs(par, models):
+    """A parent's substitutions: kept, or recomputed from its body (and cached
+    while its refinements are evaluated one after the other)."""
+    if par["subs"] != "dropped":
+        return par["subs"]
+    key = id(par)
+    if key not in _RECOMPUTED:
+        _RECOMPUTED.clear()
+        _RECOMPUTED[key] = [evaluate_body(par["body"], m) for m in models]
+    return _RECOMPUTED[key]
 
 
 def subs_of(st, models):
     """A body's substitutions per part, computed from its parent's on first use
-    (None if over SUBS_LIMIT somewhere)."""
+    (None if over SUBS_LIMIT somewhere). A parent's substitutions are freed
+    when its last refinement has been computed."""
     if "subs" not in st:
         par, lit, ren = st.pop("from")
-        if par["subs"] is None:
+        psubs = parent_subs(par, models)
+        par["kids"] -= 1
+        if par["kids"] == 0:
+            par["subs"] = None
+            _RECOMPUTED.pop(id(par), None)
+        if psubs is None:
             st["subs"] = None
             return None
         subs, same = [], True
         try:
-            for (s, o), m in zip(par["subs"], models):
+            for (s, o), m in zip(psubs, models):
                 s2, o2 = extend(s, o, lit, m, SUBS_LIMIT)
                 subs.append((s2, [ren[v] for v in o2]))
                 same = same and len(o2) == len(o) and len(s2) == len(s)
@@ -571,18 +783,23 @@ def subs_of(st, models):
     return st["subs"]
 
 
-def discover(models, max_lits=4, max_vars=3, log=None, vacuous=False):
+def discover(models, max_lits=4, max_vars=3, log=None, vacuous=False, max_or=3, eq=True):
     """Most general clauses valid in every model whose body occurs in every model.
     models: [Model]. Returns {"rules": [(body, head lits, support, violations)],
     "constraints": [body], "stats": [...]}. Substitutions are kept only for
-    bodies that are refined further, and only until their refinements are
-    evaluated (memory: two levels at a time, the last one never).
+    bodies that are refined further, and only until their last refinement is
+    evaluated; a body with more than KEEP_LIMIT of them does not keep them,
+    they are recomputed when its refinements are evaluated (memory against
+    time; the search is the same).
     vacuous: a body absent from a part makes the clause true there (Claudien
-    proper); default: such a body is not refined and gives no rules."""
+    proper); default: such a body is not refined and gives no rules.
+    max_or: longest disjunctive head (< 2: none).
+    eq: also equality-generating heads X = Y (two variables of one type that
+    every substitution binds to the same entity)."""
     level = {}
     for t in PREFIX:
         body = ((t, (f"{PREFIX[t]}0",)),)
-        level[body] = {"inh": set(),
+        level[body] = {"inh": set(), "body": body, "kids": 0,
                        "subs": [([(e,) for (e,) in m.ext[t]], [f"{PREFIX[t]}0"]) for m in models]}
     seen = set(level)
     rules, constraints, known_cons, stats = [], [], set(), []
@@ -591,6 +808,24 @@ def discover(models, max_lits=4, max_vars=3, log=None, vacuous=False):
         t0 = time.time()
         nxt, n_rules, n_cons, n_heads, n_big, n_same = {}, 0, 0, 0, 0, 0
         for body, st in level.items():
+            if st.get("conly"):
+                # constraint-only: a generalisation is absent from some part, so this body
+                # and its refinements are too; they can only be constraints, for which
+                # their presence per part is enough (first solution, depth first)
+                present = [k for k in st["parts"]
+                           if next(iter_subs(plan(body, models[k]), models[k]), None) is not None]
+                if not present:
+                    if not any(canonical(tuple(l for l in body if l != x))[0] in known_cons for x in body):
+                        constraints.append(body)
+                        n_cons += 1
+                    known_cons.add(body)
+                    continue
+                for r in refinements(body, max_lits, max_vars):
+                    cb, ren = canonical(r)
+                    if cb not in nxt and cb not in seen:
+                        seen.add(cb)
+                        nxt[cb] = {"inh": set(), "conly": True, "parts": present, "body": cb}
+                continue
             if subs_of(st, models) is None:
                 n_big += 1
                 continue
@@ -608,35 +843,21 @@ def discover(models, max_lits=4, max_vars=3, log=None, vacuous=False):
                     n_cons += 1
                 known_cons.add(body)
                 continue
-            if any(n == 0 for n in ns) and not vacuous:
-                continue
+            heads = vacuous or all(n > 0 for n in ns)   # rules need the body in every part ...
             live = [k for k, n in enumerate(ns) if n]
-            sups = {k: head_support(*st["subs"][k], models[k]) for k in live}
-            cands = set(sups[live[0]])
-            for k in live[1:]:
-                cands &= set(sups[k])
-            if HEAD_PREDS is not None:
-                cands = {h for h in cands if all(l[0] in HEAD_PREDS for l in hkey_lits(h))}
             valid = set(st["inh"])
-            new_valid = []
-            for h in sorted(cands - st["inh"]):         # sorted: same output on every run
-                n_heads += 1
-                if all(sups[k][h] == ns[k] for k in live):
-                    lits = hkey_lits(h)
-                    if implied(lits, body):
-                        valid.add(h)                    # trivially true: not reported, not retried
-                        continue
-                    new_valid.append(h)
-                    valid.add(h)
-            for h in new_valid:                          # keep the strongest of rel / rel + constant
-                lits = hkey_lits(h)
-                if any(len(hkey_lits(g)) > len(lits) and hkey_lits(g)[:len(lits)] == lits for g in new_valid):
-                    continue
-                rules.append((body, h, sum(ns), sum(ns[k] - sups[k][h] for k in live)))
-                n_rules += 1
-            del sups
+            if heads:
+                n_rules, n_heads = self_heads(body, st, live, ns, valid, models, rules, max_or, eq,
+                                              n_rules, n_heads)
+            # ... but a body present in some parts is still refined: a refinement absent
+            # from every part is a constraint
             for r in refinements(body, max_lits, max_vars):
                 cb, ren = canonical(r)
+                if not heads:
+                    if cb not in nxt and cb not in seen:
+                        seen.add(cb)
+                        nxt[cb] = {"inh": set(), "conly": True, "parts": live, "body": cb}
+                    continue
                 inh = {rename_head(h, ren) for h in valid}
                 if cb in nxt:
                     nxt[cb]["inh"] |= inh
@@ -644,9 +865,12 @@ def discover(models, max_lits=4, max_vars=3, log=None, vacuous=False):
                 if cb in seen:
                     continue
                 seen.add(cb)
-                nxt[cb] = {"inh": inh, "from": (st, r[-1], ren)}
-            if len(body) >= max_lits:
+                nxt[cb] = {"inh": inh, "from": (st, r[-1], ren), "body": cb, "kids": 0}
+                st["kids"] += 1
+            if len(body) >= max_lits or st["kids"] == 0:
                 st["subs"] = None                    # never refined: not needed any more
+            elif sum(ns) > KEEP_LIMIT:
+                st["subs"] = "dropped"               # recomputed when the refinements need it
         stats.append({"level": depth, "bodies": len(level), "heads tried": n_heads, "rules": n_rules,
                       "constraints": n_cons, "too large": n_big, "no contribution": n_same,
                       "seconds": round(time.time() - t0, 1)})
@@ -660,23 +884,157 @@ def discover(models, max_lits=4, max_vars=3, log=None, vacuous=False):
     return {"rules": rules, "constraints": constraints, "stats": stats}
 
 
+def self_heads(body, st, live, ns, valid, models, rules, max_or, eq, n_rules, n_heads):
+    """The heads valid for one body, in every live part: atomic heads,
+    equalities, disjunctions; those not inherited and not trivial (a head
+    literal in the body) are appended to rules. All valid heads are added to
+    valid (passed on to the refinements). Returns (n_rules, n_heads)."""
+    sups = {k: head_support(*st["subs"][k], models[k]) for k in live}
+    cands = set(sups[live[0]])
+    for k in live[1:]:
+        cands &= set(sups[k])
+    if HEAD_PREDS is not None:
+        cands = {h for h in cands if all(l[0] in HEAD_PREDS for l in hkey_lits(h))}
+    new_valid = []
+    for h in sorted(cands - valid):                  # sorted: same output on every run
+        n_heads += 1
+        if all(sups[k][h] == ns[k] for k in live):
+            valid.add(h)
+            if not implied(hkey_lits(h), body):      # trivially true: not reported, not retried
+                new_valid.append(h)
+    for h in new_valid:
+        rules.append((body, h, sum(ns), sum(ns[k] - sups[k][h] for k in live)))
+        n_rules += 1
+    order = st["subs"][live[0]][1]
+    if eq and (HEAD_PREDS is None or "=" in HEAD_PREDS):
+        for i, j in itertools.combinations(range(len(order)), 2):
+            if vtype(order[i]) != vtype(order[j]):
+                continue
+            h = (("eq",), tuple(sorted((order[i], order[j]))))
+            if h in valid:
+                continue
+            n_heads += 1
+            if all(s[i] == s[j] for k in live for s in st["subs"][k][0]):
+                valid.add(h)
+                rules.append((body, h, sum(ns), 0))
+                n_rules += 1
+    if max_or >= 2:
+        for h in disjunctions(st, live, sups, valid, models, max_or):
+            valid.add(h)
+            rules.append((body, h, sum(ns), 0))
+            n_rules += 1
+    return n_rules, n_heads
+
+
 # --------------------------------------------------------------------------
 #   Families benchmark
 # --------------------------------------------------------------------------
 
+def plan(body, m):
+    """Body literals in an evaluation order for model m: connected to the
+    variables bound so far, fewest new variables, smallest relation first
+    (filters before joins). The order changes the time, not the answer."""
+    todo, bound, out = list(body), set(), []
+    while todo:
+        def score(l):
+            vs = {a for a in l[1] if is_var(a)}
+            return (bool(bound) and not vs & bound, len(vs - bound), len(m.ext[l[0]]))
+        lit = min(todo, key=score)
+        todo.remove(lit)
+        out.append(lit)
+        bound |= {a for a in lit[1] if is_var(a)}
+    return out
+
+
+def iter_subs(lits, m, b=None):
+    """Substitutions (dicts) of the planned literals, depth first (lazily)."""
+    b = b or {}
+    if not lits:
+        yield b
+        return
+    (p, args), rest = lits[0], lits[1:]
+    bound = tuple(i for i, a in enumerate(args) if not is_var(a) or a in b)
+    key = tuple(b.get(args[i], args[i]) for i in bound)
+    if len(bound) == len(args):
+        if key in m.ext[p]:
+            yield from iter_subs(rest, m, b)
+        return
+    cands = m.index_multi(p, bound).get(key, ()) if bound else m.ext[p]
+    for t in cands:
+        nb = dict(b)
+        ok = True
+        for i, a in enumerate(args):
+            if i in bound:
+                continue
+            if nb.setdefault(a, t[i]) != t[i]:
+                ok = False
+                break
+        if not ok:
+            continue
+        if OI:
+            new = [nb[a] for a in dict.fromkeys(args) if is_var(a) and a not in b]
+            if len(set(new)) < len(new) or not set(new).isdisjoint(b.values()):
+                continue
+        yield from iter_subs(rest, m, nb)
+
+
+def key_holds(h, b, m):
+    """Substitution b (a dict) satisfies the head key h."""
+    t, vs = h
+    if t[0] == "or":
+        return any(key_holds(k, b, m) for k in vs)
+    if t[0] == "eq":
+        return b[vs[0]] == b[vs[1]]
+    if t[0] == "u":
+        return (t[1], t[2]) in m.uconst[b[vs[0]]]
+    if t[0] == "d":
+        return t[1] in m.defs[b[vs[0]]]
+    if t[0] == "r":
+        return (b[vs[0]], b[vs[1]]) in m.ext[t[1]]
+    return (b[vs[0]], b[vs[1]], b[vs[2]]) in m.ext["adjacent"]
+
+
+def head_vars(h):
+    if h[0][0] == "or":
+        return [v for k in h[1] for v in head_vars(k)]
+    return list(h[1])
+
+
 def check(clauses, models):
-    """{(body, head key or None): {part: (N, violations)}} on every model."""
+    """{(body, head key or None): {part: (present, violated)}} on every model,
+    each 0 or 1: Claudien's test (a solution to Body, \\+ Head?). Depth first:
+    the literals up to the one that binds the last head variable are
+    enumerated (each value combination of the head variables once), the rest
+    of the body only checked for one solution; stops once every head of the
+    body is violated."""
     by = defaultdict(list)
     for body, h in clauses:
         by[body].append(h)
     out = defaultdict(dict)
     for body, hs in by.items():
+        heads = [h for h in hs if h is not None]
+        hv = list(dict.fromkeys(v for h in heads for v in head_vars(h)))
         for part, m in models.items():
-            subs, order = evaluate_body(body, m)
-            n = len(subs)
-            sup = head_support(subs, order, m) if n and any(h is not None for h in hs) else {}
+            lits = plan(body, m)
+            k, bound = 0, set()
+            while not set(hv) <= bound:
+                bound |= {a for a in lits[k][1] if is_var(a)}
+                k += 1
+            prefix, rest = lits[:k], lits[k:]
+            present, todo, seen = False, list(heads), set()
+            for b in iter_subs(prefix, m):
+                proj = tuple(b[v] for v in hv)
+                if proj in seen:
+                    continue
+                if next(iter_subs(rest, m, b), None) is None:
+                    continue
+                seen.add(proj)
+                present = True
+                todo = [h for h in todo if key_holds(h, b, m)]
+                if not todo:
+                    break
             for h in hs:
-                out[(body, h)][part] = (n, 0 if h is None else n - sup.get(h, 0))
+                out[(body, h)][part] = (int(present), 0 if h is None else int(h not in todo))
     return out
 
 
@@ -749,7 +1107,8 @@ def main():
                       "violating": sum(v > 0 for n, v in present)}
         violated = sorted(f for f in fams if per[f]["status"] == "violated")
         records.append({
-            "clause": clause_text(body, hkey_lits(h) if h else None), "kind": "rule" if h else "constraint",
+            "clause": clause_text(body, hkey_lits(h) if h else None, head_type(h) if h else "atom"),
+            "kind": "rule" if h else "constraint", "head_type": head_type(h) if h else None,
             "body": body, "head": hkey_lits(h) if h else None,
             "families": sorted(owners), "body_literals": len(body),
             "occurs_in": sum(per[f]["status"] != "absent" for f in fams),
@@ -777,6 +1136,16 @@ def parse_clause(s):
     return lits(b), (None if h == "false" else lits(h))
 
 
+def reduction_order(clause):
+    """Simplest body first; for one body, the stronger head first (a defined
+    predicate with a longer definition entails, through B, the one it
+    extends: ex_coaxial__surface_plane(F) before ex_coaxial(F))."""
+    body, head = clause[:2]
+    strength = -sum(len(DEFS[l[0]][1]) for l in head if l[0] in DEFS) if head else 0
+    c = entail.complexity(clause)
+    return (c[0], strength) + c[1:]
+
+
 def reduce_records(records, families):
     """Mark redundant clauses (relational/entail.py): the general rules are reduced
     among themselves (simplest first; "kept_general"), then each family's other
@@ -785,11 +1154,12 @@ def reduce_records(records, families):
     for r in records:
         if "body" not in r:
             r["body"], r["head"] = parse_clause(r["clause"])
-    cl = [(as_lits(r["body"]), as_lits(r["head"])) for r in records]
+    cl = [(as_lits(r["body"]), as_lits(r["head"]), r.get("head_type") or "atom") for r in records]
     gen = [k for k, r in enumerate(records) if r["general"] and r["kind"] == "rule"]
     stats = {}
-    keep = entail.reduce([cl[k] for k in gen], (), stats=stats)
-    theory = [cl[gen[k]] for k in keep]
+    B = background_theory()
+    keep = entail.reduce([cl[k] for k in gen], B, stats=stats, key=reduction_order)
+    theory = B + [cl[gen[k]] for k in keep]
     kept_gen = {gen[k] for k in keep}
     for k, r in enumerate(records):
         r["kept_general"] = k in kept_gen
@@ -798,7 +1168,7 @@ def reduce_records(records, families):
     for f in families:
         own = [k for k, r in enumerate(records) if f in r["families"] and not (r["general"] and r["kind"] == "rule")]
         st = {}
-        kk = entail.reduce([cl[k] for k in own], theory, stats=st)
+        kk = entail.reduce([cl[k] for k in own], theory, stats=st, key=reduction_order)
         for j in kk:
             records[own[j]]["kept_in"].append(f)
         out["families"][f] = [len(own), len(kk), st.get("timeouts", 0)]
@@ -834,6 +1204,9 @@ def report(records, found, fams, a, out):
                          f"{r['occurs_in'] - 1} other families where the body occurs")
         lines.append("```\n")
     (out / "report.md").write_text("\n".join(lines))
+
+
+DEFS = make_defs()
 
 
 if __name__ == "__main__":
