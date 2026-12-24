@@ -56,17 +56,34 @@ def derive(fact_files, support=False):
     With support=True, instances come as (instance, [supporting node ids])."""
     out = subprocess.run(["swipl", str(PATTERNS), "--", *map(str, fact_files)],
                          capture_output=True, text=True, check=True).stdout
+    result = parse_instances(out, support)
+    return {str(f): result.get(str(f), []) for f in fact_files}
+
+
+def parse_instances(text, support=False, counts=False):
+    """{fact file: [instance]} from the output of patterns.pl or
+    attach_measures.pl: per file "# FILE", then lines "name|arg...[|*N]|@node+...".
+    *N (attach_measures.pl) stands for N instances with these arguments. By
+    default such a line is expanded into N copies, so that every consumer
+    counts as before; counts=True keeps one entry with its count instead:
+    (instance, N), or (instance, support, N) with support=True."""
     result, cur = {}, None
-    for line in out.splitlines():
+    for line in text.splitlines():
         if line.startswith("# "):
             cur = line[2:]
             result[cur] = []
         elif line and cur is not None:
             fields = line.split("|")
             sup = fields.pop()[1:].split("+") if fields[-1].startswith("@") else []
+            sup = [s for s in sup if s]
+            n = int(fields.pop()[1:]) if len(fields) > 1 and fields[-1].startswith("*") else 1
             inst = tuple(fields)
-            result[cur].append((inst, [s for s in sup if s]) if support else inst)
-    return {str(f): result.get(str(f), []) for f in fact_files}
+            entry = (inst, sup) if support else inst
+            if counts:
+                result[cur].append((*entry, n) if support else (entry, n))
+            else:
+                result[cur].extend([entry] * n)
+    return result
 
 
 def kind_of(a):

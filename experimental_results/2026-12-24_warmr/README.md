@@ -259,7 +259,17 @@ pool:
 - set-based selection beyond greedy MDL;
 - using the patterns in the similarity measure;
 - combining Warmr with Claudien;
-- a run with the key on faces (counts per part).
+- a run with the key on faces (counts per part);
+- instance growth as a selection criterion (12-24). A pattern that chains an
+  equivalence relation (`same_area`, `equal_length`, `congruent`, `coplanar`,
+  `parallel`) over k variables has about c^k instances in a class of c equal
+  entities: `w1602` (three equal-area faces next to a concave edge) has 103k
+  instances in one gear, and `w196` (three circular edges of equal length) more
+  than 427k in the largest NIST part (460 faces; enumeration still running
+  after 5 min). How fast a pattern's instance count grows with part size is a
+  property of every pattern, measurable from `relational/attach_measures.pl`'s
+  counts, so it can penalise such patterns during filtering (in the spirit of
+  an MDL cost for the instances) without a decision about any one pattern.
 
 Not done: a run at 6 literals; the viewer view of queries on parts (highlighting the
 faces of a match).
