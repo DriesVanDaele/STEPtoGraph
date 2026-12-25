@@ -62,8 +62,9 @@ def main():
     masks = [int(c["parts"], 16) for c in cls]
     J = jaccard_matrix(masks, PS.n_parts(ps))
     lab = groups(J, a.min_jaccard)
-    rep = [min(c["generators"], key=lambda q: (code_length(PS.parse(q), 5), q)) for c in cls]
-    bits = [code_length(PS.parse(q), 5) for q in rep]
+    rep = [c["clause"] if "clause" in c else min(c["generators"], key=lambda q: (code_length(PS.parse(q), 5), q))
+           for c in cls]
+    bits = [c["code_bits"] if "clause" in c else code_length(PS.parse(q), 5) for c, q in zip(cls, rep)]
     kept, sizes = [], []
     for g in np.unique(lab):
         idx = np.flatnonzero(lab == g)
@@ -97,7 +98,7 @@ def main():
         L.append(f"| > 10 | {int(hist[11:].sum())} |")
     L.append("\n## The 10 largest groups\n")
     for _, r in sorted(kept, key=lambda x: -x[1]["group_size"])[:10]:
-        L.append(f"- `{min(r['generators'], key=lambda q: (code_length(PS.parse(q), 5), q))}` ({r['frequency']} parts, {r['group_size']} classes, "
+        L.append(f"- `{r['clause'] if 'clause' in r else min(r['generators'], key=lambda q: (code_length(PS.parse(q), 5), q))}` ({r['frequency']} parts, {r['group_size']} classes, "
                  f"min Jaccard {r['group_min_jaccard']}); e.g.")
         L += [f"  - `{m['representative']}` ({m['frequency']} parts)" for m in r["group"][:3]]
     report.write_text("\n".join(L) + "\n")

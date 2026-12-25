@@ -1,0 +1,308 @@
+{
+ "selector": "fl",
+ "pool": "experimental_results/2026-12-25_claudien_features/claudien_grouped.json.gz",
+ "trained_on": "families train split",
+ "natural": null,
+ "classes": [
+  {
+   "index": 42,
+   "query": "false :- face(F0), surface(F0, sphere).",
+   "parts": "ffffffffffffffffffffffffffffffffffffffffe59ecfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "frequency": 432
+  },
+  {
+   "index": 95,
+   "query": "ex_equal_length__convexity_convex(E0) :- edge(E0), curve(E0, circle).",
+   "parts": "fffffffffffffffc3b8100000fffff00000fffffe59ecfffffffffffff7f0000096ba7ffffffffffffffff7b688d3aeffffffffff00000",
+   "frequency": 316
+  },
+  {
+   "index": 31,
+   "query": "convexity(E0, convex) :- edge(E0), curve(E0, line).",
+   "parts": "fffff00000fffff81bd500000fffff0000000000000000000000000fffff000006fcb900000fffff00000ffffffffff467f9fffff",
+   "frequency": 195
+  },
+  {
+   "index": 387,
+   "query": "same_radius(F0, F1) ; surface(F1, plane) :- face(F0), parallel(F0, F1), side(F0, concave).",
+   "parts": "fffff00000fffff00000ffffffffff00000fffffe59ec00000ffffffff7f0000096ba76fcb900000fffff76b48000000000000000fffff",
+   "frequency": 226
+  },
+  {
+   "index": 11,
+   "query": "ex_coaxial__side_concave(F0) :- face(F0), parallel(F0, F1), side(F1, concave), surface(F0, cylinder).",
+   "parts": "fffff00000c3b81ffffffffff60098fffff0000000000000002a02e0000096ba70000000000fffff76fcb00000fffff00000fffff",
+   "frequency": 187
+  },
+  {
+   "index": 167,
+   "query": "false :- edge(E0), convexity(E0, concave), equal_length(E0, E1).",
+   "parts": "fffff00000c3b810000000000fffff000001a6130000000000791530000000000fffff00000fffff000008d3aeffffffffff00000",
+   "frequency": 158
+  },
+  {
+   "index": 103,
+   "query": "surface(F0, cylinder) :- face(F0), side(F0, convex).",
+   "parts": "ffffffffffffffffffff7df12fffff00000fffffe59ecffffffffffffffff8f18ffffffffffffffffffffffffffffffffffffffff5c755",
+   "frequency": 386
+  },
+  {
+   "index": 120,
+   "query": "false :- face(F0), perpendicular(F0, F1).",
+   "parts": "fffff00000fffff81bd500000fffff0000000000000000000000000fffff0000000000000000000000000fffff00000fffff00000",
+   "frequency": 130
+  },
+  {
+   "index": 278,
+   "query": "congruent(F0, F2) ; same_radius(F0, F1) :- face(F2), congruent(F0, F1), parallel(F0, F2), surface(F2, plane).",
+   "parts": "fffff00000fffff81bd500000fffff0000000000000000000000000fcfdd00000fffffffffffffff852bfffffffffffffffffffff",
+   "frequency": 237
+  },
+  {
+   "index": 491,
+   "query": "coplanar(F0, F2) ; same_radius(F0, F2) ; surface(F1, plane) :- face(F0), parallel(F0, F1), same_area(F0, F2).",
+   "parts": "fffff00000fffff3c47e81bd5fffff0000000000e59ec00000fffff00000fcfddfffff0000000000000000849772c510000000000fffff",
+   "frequency": 185
+  },
+  {
+   "index": 226,
+   "query": "ex_coaxial__side_concave(F0) :- face(F2), coaxial(F0, F1), parallel(F0, F2), side(F2, concave).",
+   "parts": "fffffffffffffffc3b81ffffffffff60098fffffe59ecfffffffffffffff0000096ba7ffffffffffffffff7feb00000fffffffffffffff",
+   "frequency": 355
+  },
+  {
+   "index": 386,
+   "query": "ex_adjacent__side_concave(F1) :- face(F0), parallel(F0, F1), side(F0, concave).",
+   "parts": "ffffffffff00000fffff000000000000000000000000096ba70000000000fffff76b48000000000000000fffff",
+   "frequency": 122
+  },
+  {
+   "index": 12,
+   "query": "same_radius(F0, F1) ; surface(F0, plane) ; surface(F1, plane) :- face(F0), parallel(F0, F1).",
+   "parts": "fffff00000fffff0000000000fffff00000fffffe59ec00000ffffffff7f0000096ba76fcb900000fffff76b48000000000000000fffff",
+   "frequency": 206
+  },
+  {
+   "index": 158,
+   "query": "surface(F0, cylinder) :- face(F0), equal_length(E0, E1), face_edge(F0, E0), face_edge(F0, E1).",
+   "parts": "fffff00000c3b8181bd5000006009800000000000000000000000000000000000000000000000000000000000000000fffff00000",
+   "frequency": 64
+  },
+  {
+   "index": 462,
+   "query": "ex_adjacent__convexity_concave(F2) :- face(F0), perpendicular(F0, F1), smaller_radius(F0, F2), smaller_radius(F1, F2).",
+   "parts": "ffffffffffffffffffffffffffffffffffffffffe5bec00000fffffbdeb7fffffffffffffffffffffffffffffffffff00000ffffffffff",
+   "frequency": 388
+  },
+  {
+   "index": 477,
+   "query": "convexity(E0, convex) ; surface(F0, cylinder) ; surface(F1, plane) :- face(F0), face_edge(F0, E0), parallel(F0, F1).",
+   "parts": "fffff00000c3b8100000fffff00000fffff000000000000000000000000096ba7fffff00000ffffff7b688d3aeffffffffff00000",
+   "frequency": 185
+  },
+  {
+   "index": 512,
+   "query": "convexity(E0, convex) ; convexity(E0, smooth) ; side(F0, concave) :- face(F0), face_edge(F0, E0), surface(F0, cylinder).",
+   "parts": "fffffffffffffffc3b8100000ffffffffffffffffffffffffffffffffffffffff96ba7fffff00000ffffff7b688d3aefffff467f900000",
+   "frequency": 337
+  },
+  {
+   "index": 43,
+   "query": "false :- edge(E0), curve(E0, ellipse).",
+   "parts": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "frequency": 439
+  },
+  {
+   "index": 689,
+   "query": "convexity(E1, concave) ; curve(E1, circle) ; curve(E0, line) :- face(F0), face_edge(F0, E0), face_edge(F0, E1), surface(F0, plane).",
+   "parts": "fffff00000ffffffffffffffffffff0000000000000000000000000ffffffffff00000000000000000000fffff00000fffff00000",
+   "frequency": 180
+  },
+  {
+   "index": 168,
+   "query": "ex_adjacent__surface_plane(F0) :- face(F0).",
+   "parts": "fffff00000fffff0000000000fffff00000fffffe59ecfffffffffffffff0000096ba7ffffffffffb41b2f7b6800000fffff0000000000",
+   "frequency": 246
+  },
+  {
+   "index": 698,
+   "query": "false :- face(F0), perpendicular(F0, F1), same_area(F1, F2), side(F0, convex).",
+   "parts": "ffffffffffffffffffffffffffffffffffffffffe59ec00000ffffffdff3fffff96ba76fcb900000ffffff7b68fffff00000fffff00000",
+   "frequency": 327
+  },
+  {
+   "index": 392,
+   "query": "curve(E0, line) ; side(F0, concave) :- face(F0), equal_length(E0, E1), face_edge(F0, E0), face_edge(F0, E1).",
+   "parts": "fffff00000000000000000000fffff00000fffff000000000000000280a20000096ba70000000000fffff76b4800000000000000000000",
+   "frequency": 107
+  },
+  {
+   "index": 123,
+   "query": "ex_adjacent_edge__surface_plane(E0) :- edge(E0), convexity(E0, convex).",
+   "parts": "ffffff5dfbffffffffff7df12fffff00000fffffffffffffffffffffafff00000fffffffffffffffb41b2ffffffcc4d00000fffff5c755",
+   "frequency": 338
+  },
+  {
+   "index": 277,
+   "query": "coaxial(F1, F2) ; congruent(F0, F1) :- face(F0), parallel(F0, F1), same_area(F1, F2), surface(F0, plane).",
+   "parts": "fffff00000c3b8181bd50000060098000000000000000000000000000000000000000000000fffff0428b00000fffffffffffffff",
+   "frequency": 130
+  },
+  {
+   "index": 480,
+   "query": "congruent(F0, F1) ; convexity(E0, smooth) ; curve(E0, circle) :- face(F0), face_edge(F1, E0), parallel(F0, F1), surface(F0, plane).",
+   "parts": "fffff00000fffff81bd500000fffff00000000000000000000000000000000000fffff00000fffff85228fffff00000467f900000",
+   "frequency": 148
+  },
+  {
+   "index": 676,
+   "query": "ex_coaxial__side_convex(F0) :- face(F0), smaller_radius(F0, F1).",
+   "parts": "fffffffffffffffc3b81ffffffffff60098fffffe59ec00000fffff84e2000000fffff6fcb900000fffff76fcb000000000000000fffff",
+   "frequency": 259
+  },
+  {
+   "index": 674,
+   "query": "ex_coaxial__side_convex(F0) :- face(F0), surface(F0, cylinder).",
+   "parts": "ffffffffff6009800000000000000000000000000000096ba700000000000000000000000000000000000a38aa",
+   "frequency": 66
+  },
+  {
+   "index": 434,
+   "query": "F1 = F2 :- face(F0), same_area(F0, F1), same_area(F0, F2), surface(F0, plane).",
+   "parts": "fffffffffffffffffffffffff00000fffff00000fffffffffff9f7effffffffff96ba7ffffffffff0000000000fffffffffffffff00000",
+   "frequency": 328
+  },
+  {
+   "index": 8,
+   "query": "ex_adjacent__surface_plane(F0) :- face(F0), side(F0, convex).",
+   "parts": "ffffffffffffffffffffffffffffff00000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "frequency": 420
+  },
+  {
+   "index": 65,
+   "query": "parallel(F0, F2) ; side(F2, convex) :- face(F0), perpendicular(F0, F1), perpendicular(F1, F2), side(F0, convex).",
+   "parts": "ffffffffffffffffffffffffffffffffffffffffe59ec00000ffffffdff3fffff96ba76fcb900000ffffffff68ffffffffffffffffffff",
+   "frequency": 369
+  },
+  {
+   "index": 640,
+   "query": "ex_smaller_radius__surface_cone(F0) :- face(F0), smaller_radius(F0, F1).",
+   "parts": "fffff00000fffff000008206dfffffffffffffffe59ec00000fffff84e200000096ba76fcb900000fffff76b48000000000000000fffff",
+   "frequency": 220
+  },
+  {
+   "index": 244,
+   "query": "congruent(F0, F1) ; side(F0, concave) ; surface(F1, cylinder) :- face(F0), parallel(F0, F1), same_area(F0, F2).",
+   "parts": "f5dfb00000fffff81bd50000000000000000000000000000000000000000000006fcb9fffffb41b2852bffec5dfffffffffffffff",
+   "frequency": 173
+  },
+  {
+   "index": 159,
+   "query": "convexity(E1, convex) ; curve(E0, line) :- edge(E0), equal_length(E0, E1).",
+   "parts": "fffffffffffffffc3b8100000fffffffffffffffe59ecfffffffffffffff0000096ba7ffffffffffffffff7b688d3aeffffffffff00000",
+   "frequency": 337
+  },
+  {
+   "index": 672,
+   "query": "ex_adjacent__curve_line(F0) :- face(F0).",
+   "parts": "fffff0000000000000000000000000050000000096ba70000000000000000000000000000000000000000",
+   "frequency": 34
+  },
+  {
+   "index": 465,
+   "query": "ex_congruent__surface_cylinder(F0) :- face(F0), surface(F0, cylinder).",
+   "parts": "fffff00000fffff0000000000fffff0000100000fffff00000fffff84e2000000ffffffffff00000000000000000000000000000000000",
+   "frequency": 147
+  },
+  {
+   "index": 334,
+   "query": "false :- edge(E0), convexity(E0, concave).",
+   "parts": "fffff00000c3b81000000000000000000001a6130000000000791530000000000fffff00000fffff000008d3aefffff467f900000",
+   "frequency": 130
+  },
+  {
+   "index": 476,
+   "query": "convexity(E0, convex) ; side(F0, convex) ; surface(F1, plane) :- face(F0), face_edge(F0, E0), parallel(F0, F1).",
+   "parts": "fffff00000c3b8100000fffffffffffffff000000000000000000000000096ba7fffff00000ffffff7b688d3aeffffffffff00000",
+   "frequency": 205
+  },
+  {
+   "index": 559,
+   "query": "side(F0, concave) ; surface(F0, torus) :- face(F0), coaxial(F0, F1), convexity(E0, concave), face_edge(F0, E0).",
+   "parts": "fffffffffffffffc3b8100000fffff00000ffffffffffffffffffffffffffffff96ba7fffff00000ffffff7b688d3aeffffffffff5c755",
+   "frequency": 336
+  },
+  {
+   "index": 284,
+   "query": "F1 = F2 :- face(F2), coaxial(F0, F1), parallel(F0, F2), surface(F2, cylinder).",
+   "parts": "ffffff5dfbfffffc3b8148102fffff00000fffffe59ecfffffffffffefff0000096ba7ffffffffffb41b2f7feb00000fffffffffffffff",
+   "frequency": 318
+  },
+  {
+   "index": 401,
+   "query": "ex_adjacent__curve_circle(F0) :- face(F0), parallel(F0, F1).",
+   "parts": "fffff00000ffffffffff00000fffff0000000000000000000000000fffff0000000000fffff0000000000fffffffffffffff00000",
+   "frequency": 180
+  },
+  {
+   "index": 46,
+   "query": "false :- face(F0), congruent(F0, F1), surface(F0, cylinder).",
+   "parts": "fffff00000c3b81ffffffffff00000fffff000000000000000280020000096ba70000000000fffff76fcb0000000000ffffffffff",
+   "frequency": 178
+  },
+  {
+   "index": 496,
+   "query": "ex_coaxial__side_convex(F0) :- face(F0), coaxial(F0, F1).",
+   "parts": "fffff00000fffff3c47effffffffffffffffffffe59ec00000ffffffeffffffff96ba7fffff00000b41b2f7b6870c4100000ffffffffff",
+   "frequency": 303
+  },
+  {
+   "index": 129,
+   "query": "false :- face(F0), same_radius(F0, F1), side(F0, convex).",
+   "parts": "ffffffffffffffffffff7df12fffff00000fffffe59ecfffffffffffffff0000096ba76fcb9ffffffffffffffffffffffffffffff5c755",
+   "frequency": 360
+  },
+  {
+   "index": 581,
+   "query": "ex_same_area__surface_cylinder(F0) :- face(F2), congruent(F0, F1), parallel(F0, F2), surface(F2, cylinder).",
+   "parts": "fffff00000000003c47e81bd5fffff0000000000e59ec00000fffff00000fcfdd96ba70000000000000000849770c410000000000fffff",
+   "frequency": 155
+  },
+  {
+   "index": 494,
+   "query": "ex_parallel__side_convex(F0) :- face(F0).",
+   "parts": "3c47e81bd500000fffff0000000000000000000000000fffff000000000000000000000000072c5100000b980600000",
+   "frequency": 78
+  },
+  {
+   "index": 507,
+   "query": "convexity(E0, smooth) ; surface(F1, cylinder) :- face(F0), adjacent(F0, F1, E0), surface(F0, plane).",
+   "parts": "f5dfb00000fffff01b1000000fffff0000000000000000000000000fffff0000000000000000000000000fcc4d00000fffff00000",
+   "frequency": 113
+  },
+  {
+   "index": 22,
+   "query": "false :- face(F0), adjacent(F0, F1, E0), surface(F0, cylinder), surface(F1, cylinder).",
+   "parts": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffafff00000ffffffffffffffffffffffffffffff00000467f9fffff",
+   "frequency": 390
+  },
+  {
+   "index": 315,
+   "query": "ex_adjacent__side_concave(F2) :- face(F0), coaxial(F0, F1), coaxial(F0, F2), smaller_radius(F0, F1).",
+   "parts": "fffff00000fffff0000000000fffff00000ffffffffff00000fffffffffffffff96ba7fffff00000ffffff7b6800000fffffffffffffff",
+   "frequency": 285
+  },
+  {
+   "index": 678,
+   "query": "ex_adjacent_edge__side_convex(E0) :- edge(E0), convexity(E0, convex).",
+   "parts": "fffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "frequency": 20
+  },
+  {
+   "index": 464,
+   "query": "ex_congruent(F0) :- face(F0).",
+   "parts": "fffff00000000000000000000000000000000000",
+   "frequency": 20
+  }
+ ]
+}

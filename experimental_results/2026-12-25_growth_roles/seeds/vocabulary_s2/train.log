@@ -1,0 +1,6 @@
+step    1: family 0.328  rank 1.689  eps 0.103
+step   50: family 0.423  rank 1.679  eps 0.144
+step  100: family 0.421  rank 1.579  eps 0.18
+step  150: family 0.416  rank 1.615  eps 0.195
+step  200: family 0.451  rank 1.552  eps 0.218
+model: experimental_results/2026-12-25_growth_roles/seeds/vocabulary_s2/model.json

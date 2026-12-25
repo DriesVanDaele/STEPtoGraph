@@ -125,15 +125,55 @@ families, where match_best's seed spread was ≤ 0.004 and per-family mAP moves 
 0.1 in gear, housing and l_bracket. Read the table as: filtered or roles ≈ hand-written
 patterns > unfiltered instances. The finer order is not established.
 
+## Follow-up: roles with measurements, and three seeds (2026-12-25, later)
+
+**Role measurements.** `attach_measures.pl --roles` now also writes, per role and entity, the mean
+of each of the pattern's values over the instances in which the entity plays the role:
+`Id:rK|N|mean...|@entity`. Each instance is read with the entity at the role's own variable,
+averaged over the automorphisms that put it there, so the variables' names don't matter.
+The counts are unchanged (identical on gear_00, 461 lines). `deeplog_sim --role-measures` and
+`select_matcher --role-measures` append the means to the entity's surface or adjacency instance as
+measurements, charged in the size term like an instance's measurements. Where the entity lacks the
+role, or no instance defines the value, it gets the floor log 1e-4, which every such entity shares.
+
+**Seeds 0, 1, 2** (mean ± sd; same setting as above):
+
+| row | mAP | P@1 | rank ρ |
+|---|---|---|---|
+| description only | 0.940 ± 0.000 | 1.000 | 0.419 ± 0.002 |
+| + hand-written patterns as instances | 0.944 ± 0.001 | 0.992 | 0.447 ± 0.003 |
+| hand-written, context on the faces (old base, vocabulary) | **0.962 ± 0.000** | 1.000 | **0.462 ± 0.002** |
+| cover, bound 1, instances | 0.940 ± 0.001 | 0.994 | 0.443 ± 0.001 |
+| cover, bound 1, roles + measures | 0.924 ± 0.002 | 0.994 | 0.446 ± 0.001 |
+| mdl, unfiltered, roles (counts only) | 0.953 ± 0.004 | 0.994 | 0.437 ± 0.002 |
+| mdl, unfiltered, single-face roles, rest instances | 0.917 ± 0.000 | 1.000 | 0.451 ± 0.000 |
+| **mdl, unfiltered, roles + measures** | **0.962 ± 0.002** | 1.000 | **0.462 ± 0.002** |
+
+Seed 0 only, roles + measures: mdl unfiltered, single-face roles 0.916 / 0.454; mdl bound 1, all
+roles 0.941 / 0.438. The measures raise ρ throughout: by +0.025 for unfiltered mdl, +0.012 for
+filtered mdl, +0.007 for cover.
+
+**Findings.**
+
+5. **Mined patterns now match the hand-written vocabulary.** MDL's 20 Warmr patterns, as roles
+   with measurements on the plain face/edge description, give 0.962 / 0.462 over three seeds. The
+   hand-written patterns with the hand-written face context give the same. The seed spread is
+   ≤ 0.004, so the earlier ≥ 0.01 gaps are real.
+6. **Measures are what roles lacked.** Counts alone cost ρ (0.437). With the means of the
+   patterns' measurements, ρ reaches the base level. Within-family ranking needs to know *how* an
+   entity takes part (radius ratios, separations), not only how often.
+7. **Which patterns matters.** Cover's filtered 20 as roles + measures stay at 0.924 / 0.446.
+   MDL's selection, made for compression, suits the role mechanism better than cover's, made for
+   pair and triple coverage by presence. The growth filter, needed for instances, is not needed
+   for roles: unfiltered MDL with roles is the best row.
+
 ## Next
 
-- Roles with measurements. Per role, the mean of the pattern's measurements over the
-  entity's instances, besides the count, would make roles as informative as instances
-  without their row counts.
-- Seeds 1–2 for the main rows (description, + hand, filtered cover instances, roles
-  variants).
-- Claudien's per-family rules as candidate features (∀∃ regularities that Warmr cannot
-  express), first by presence in the harness.
+- Roles + measures for the Claudien clauses and for larger k (MDL's 50, Claudien's 20; see
+  [2026-12-25_claudien_features](../2026-12-25_claudien_features/README.md)).
+- Mined roles + measures on top of the vocabulary instead of the plain description: do they add to
+  the hand-written context, or replace it?
+- The other benchmarks (synthetic, NIST) with the best configuration.
 
 ## Reproduce
 
@@ -144,4 +184,6 @@ python -m relational.filter_growth $P/1_tautologies.json.gz $P/4_growth_r10.json
 python -m relational.group_duplicates $P/4_growth.json.gz $P/5_group.json.gz
 python -m relational.select_eval $P/5_group.json.gz --selectors random,mdl,fl,pairs,cover,all --out $D/select_r1
 python -m relational.select_matcher $D/select_r1/selection_cover.json --k 20 --sources entities --refine none|single|all --out $D/r1_cover20_inst
+experimental_results/2026-12-25_growth_roles/queue_measures_seeds.sh      # role measures, seeds 1-2
+python -m relational.select_matcher experimental_results/2026-12-25_pattern_selection/baselines/selection_mdl.json --k 20 --sources entities --refine all --role-measures --seed 1 --out $D/seeds/full_mdl20_roles_m_s1
 ```

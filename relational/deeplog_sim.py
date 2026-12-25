@@ -108,7 +108,12 @@ face's surface instance and each edge's adjacency instance gets one extra
 value per role of its type, log(1 + count), as structure (not a
 measurement): the patterns describe the entities the matcher aligns, as the
 hand-written face context does in the vocabulary, instead of being matched
-as instances of their own.
+as instances of their own. With --role-measures (stored too) each role also
+brings the means of the pattern's values over the entity's instances in that
+role, as measurements (charged by the size term, as an instance's): roles
+then say how, not only how often, an entity takes part in a pattern. An
+entity without the role, or a value undefined in its instances, gets the
+floor value (log 1e-4) that every such entity shares.
 
 Attached patterns (--instances FILE, stored in the model; --no-base to leave
 out the sources' instances): the output of relational/attach_measures.pl,
@@ -180,10 +185,11 @@ class Parts:
     or an orbit's copies)."""
 
     def __init__(self, fact_files, patterns=STRUCT, vocab=None, orbits=False, count_step=False, soft_sides=False,
-                 size_cost=False, joint=False, best=False, instances=None, base=True, sources=None, roles=None):
+                 size_cost=False, joint=False, best=False, instances=None, base=True, sources=None, roles=None,
+                 role_measures=False):
         sources = ("vocabulary",) if sources is None else tuple(sources)
         derived = self.load_derived(fact_files, sources if base else (), instances)
-        role_of, face_roles, edge_roles = self.load_roles(fact_files, roles)
+        role_of, face_roles, edge_roles, width = self.load_roles(fact_files, roles)
         rows = []
         self.members = []
         self.size_cost = size_cost
@@ -230,8 +236,17 @@ class Parts:
                     # the entity's roles in the mined patterns: log(1 + instances it takes part in)
                     names = face_roles if name == "surface" else edge_roles
                     have = ents.get(dsup[0], {})
-                    vals = vals + [round(math.log1p(have.get(r, 0)), 6) for r in names]
+                    vals = vals + [round(math.log1p(have.get(r, (0, []))[0]), 6) for r in names]
                     meas = meas + [False] * len(names)
+                    if role_measures:
+                        # and the means of the pattern's values over those instances, as measurements
+                        # (a role the entity lacks, or a value undefined there: the floor, log 1e-4)
+                        for r in names:
+                            ms = have.get(r, (0, []))[1]
+                            ms = ms + ["none"] * (width[r] - len(ms))
+                            vals += [round(math.log(max(float(m), 1e-4)) if m != "none" else math.log(1e-4), 6)
+                                     for m in ms]
+                            meas += [True] * width[r]
                 copies = 1 if orbits else n
                 for _ in range(copies):
                     inst.append((name, tuple(sym), vals + signs, meas + [False] * len(signs)))
@@ -269,23 +284,25 @@ class Parts:
 
     @staticmethod
     def load_roles(fact_files, roles):
-        """attach_measures.pl --roles output -> ({file: {entity: {role: count}}}, face role
-        names, edge role names), the names sorted: a fixed order of extra values."""
+        """attach_measures.pl --roles output -> ({file: {entity: {role: (count, means)}}},
+        face role names, edge role names, {role: number of means}), the names sorted: a
+        fixed order of extra values."""
         if not roles:
-            return {}, [], []
+            return {}, [], [], {}
         from relational.kernel import parse_instances
         raw = parse_instances(Path(roles).read_text(), support=True)
         raw = {str(Path(k).resolve()): v for k, v in raw.items()}
-        out, fr, er = {}, set(), set()
+        out, fr, er, width = {}, set(), set(), {}
         for f in fact_files:
             key = str(Path(f).resolve())
             assert key in raw, f"{f} has no entry in {roles}"
             ent = {}
             for d, sup in raw[key]:
-                ent.setdefault(sup[0], {})[d[0]] = int(d[1])
+                ent.setdefault(sup[0], {})[d[0]] = (int(d[1]), list(d[2:]))
+                width[d[0]] = max(width.get(d[0], 0), len(d) - 2)
                 (fr if sup[0].startswith("f") else er).add(d[0])
             out[str(f)] = ent
-        return out, sorted(fr), sorted(er)
+        return out, sorted(fr), sorted(er), width
 
     @staticmethod
     def load_derived(fact_files, sources, instances):
@@ -951,6 +968,7 @@ def parts_options(args, meta):
     src = getattr(args, "sources", None)
     opts["sources"] = src.split(",") if src else meta.get("sources", ["vocabulary"])
     opts["roles"] = getattr(args, "roles", None) or meta.get("roles")
+    opts["role_measures"] = bool(getattr(args, "role_measures", False) or meta.get("role_measures", False))
     return opts
 
 
@@ -1066,6 +1084,8 @@ def main():
     s.add_argument("--no-base", action="store_true", help="no source program's instances (only --instances)")
     s.add_argument("--roles", default=None,
                      help="attach_measures.pl --roles output: faces and edges described by their roles in mined patterns")
+    s.add_argument("--role-measures", action="store_true",
+                     help="with --roles, also the means of the patterns' values per role, as measurements")
     s.add_argument("--sources", default=None,
                      help="instance programs, comma separated: vocabulary (default; the frozen vocabulary), "
                           "entities (faces and edges), patterns (hand-written, context as its own instance)")
@@ -1086,6 +1106,8 @@ def main():
     x.add_argument("--no-base", action="store_true", help="no source program's instances (only --instances)")
     x.add_argument("--roles", default=None,
                      help="attach_measures.pl --roles output: faces and edges described by their roles in mined patterns")
+    x.add_argument("--role-measures", action="store_true",
+                     help="with --roles, also the means of the patterns' values per role, as measurements")
     x.add_argument("--sources", default=None,
                      help="instance programs, comma separated: vocabulary (default; the frozen vocabulary), "
                           "entities (faces and edges), patterns (hand-written, context as its own instance)")
@@ -1109,6 +1131,8 @@ def main():
     t.add_argument("--no-base", action="store_true", help="no source program's instances (only --instances)")
     t.add_argument("--roles", default=None,
                      help="attach_measures.pl --roles output: faces and edges described by their roles in mined patterns")
+    t.add_argument("--role-measures", action="store_true",
+                     help="with --roles, also the means of the patterns' values per role, as measurements")
     t.add_argument("--sources", default=None,
                      help="instance programs, comma separated: vocabulary (default; the frozen vocabulary), "
                           "entities (faces and edges), patterns (hand-written, context as its own instance)")

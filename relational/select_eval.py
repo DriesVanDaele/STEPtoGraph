@@ -98,6 +98,10 @@ def load_pool(path):
     X = np.array([[m >> i & 1 for m in masks] for i in range(n)], dtype=bool)
     reps, bits = [], []
     for c in ps["classes"]:
+        if "clause" in c:                      # a clause class (relational/claudien_features.py)
+            reps.append(c["clause"])
+            bits.append(c["code_bits"])
+            continue
         best = min(c["generators"], key=lambda q: (code_length(PS.parse(q), MAX_LITS), q))
         reps.append(best)
         bits.append(code_length(PS.parse(best), MAX_LITS))

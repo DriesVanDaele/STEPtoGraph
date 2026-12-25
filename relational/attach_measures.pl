@@ -42,8 +42,10 @@ pattern "Id|N", the number of instances (as below, without values), or
 a time limit): how many instances a pattern has, and how that grows with the
 part (relational/filter_growth.py).
 
---roles writes instead, per pattern and entity, "Id:rK|N|@entity": the face
-or edge plays role K in N of the pattern's instances. A role is a variable,
+--roles writes instead, per pattern and entity, "Id:rK|N|mean...|@entity":
+the face or edge plays role K in N of the pattern's instances, and each of
+the pattern's values (as above) averages to mean over those instances, read
+with the entity at the role's variable. A role is a variable,
 up to the automorphisms (variables an automorphism swaps are one role, named
 by the first of them in the order the variables first occur, counted from
 1): in parallel(F0, F1) both faces play role r1, in adjacent(F0, F1, E0),
@@ -263,8 +265,13 @@ roles_part(File, Pats, OI) :-
     format("# ~w~n", [File]),
     forall(member(P, Pats), roles_pattern(P, OI)).
 
-%   role of variable K: the least index in its orbit under the automorphisms
-roles_pattern(p(Id, _, Vs, Types, Order, Auts, _, _), OI) :-
+%   role of variable K: the least index in its orbit under the automorphisms.
+%   Per role and entity, besides the count, the mean of each of the pattern's
+%   values over the instances in which the entity plays the role, each
+%   instance read with the entity at the role's own variable (the mean over
+%   the automorphisms that put it there, so the variables' names do not
+%   matter); "none" for a value no such instance defines.
+roles_pattern(p(Id, Lits, Vs, Types, Order, Auts, _, Masks), OI) :-
     canonical_set(Vs, Order, Types, OI, Auts, Set),
     length(Vs, N), numlist(1, N, Ks),
     findall(K-R, ( member(K, Ks),
@@ -272,7 +279,30 @@ roles_pattern(p(Id, _, Vs, Types, Order, Auts, _, _), OI) :-
     findall(R-F, ( member(S, Set), member(K-R, KRs), nth1(K, S, F) ), RFs0),
     msort(RFs0, RFs),
     clumped(RFs, Counts),
-    forall(member((R-F)-C, Counts), format("~w:r~d|~d|@~w~n", [Id, R, C, F])).
+    pairs_values(KRs, Rs0), sort(Rs0, Rs),
+    findall((R-F)-Vals, ( member(S, Set), member(P, Auts), permuted(P, S, S1),
+                          values(Lits, Vs, Masks, S1, Vals),
+                          member(R, Rs), nth1(R, S1, F) ), RV0),
+    keysort(RV0, RV),
+    group_pairs_by_key(RV, Groups),
+    forall(member((R-F)-C, Counts),
+           ( memberchk((R-F)-Valss, Groups), mean_columns(Valss, Means),
+             maplist(mean_text, Means, Ts),
+             atomic_list_concat([Id, ':r', R], Role),
+             atom_concat('@', F, At),
+             append([[Role, C], Ts, [At]], Fields),
+             atomic_list_concat(Fields, '|', Line),
+             format("~w~n", [Line]) )).
+
+mean_columns([[]|_], []) :- !.
+mean_columns(Rows, [M|Ms]) :-
+    maplist([[X|Xs], X, Xs]>>true, Rows, Col, Rest),
+    include(number, Col, Nums),
+    ( Nums == [] -> M = none ; sum_list(Nums, Sum), length(Nums, L), M is Sum / L ),
+    mean_columns(Rest, Ms).
+
+mean_text(none, none) :- !.
+mean_text(X, T) :- value_text(X, T).
 
 solution(Vs, Order, _Types, OI, S) :-
     copy_term(Vs-Order, S-Goals),

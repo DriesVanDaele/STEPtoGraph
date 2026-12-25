@@ -1,0 +1,161 @@
+{
+ "steps": 200,
+ "seed": 1,
+ "sources": "entities",
+ "selection": "experimental_results/2026-12-25_growth_roles/select_r1/selection_cover.json",
+ "selector": "cover",
+ "k": 20,
+ "mode": "add",
+ "refine": "none",
+ "role_measures": false,
+ "patterns": {
+  "c23": "?- adjacent(F0, F1, E0), congruent(F0, F2), side(F1, convex), surface(F0, plane).",
+  "c30": "?- adjacent(F0, F1, E0), side(F2, concave), smaller_radius(F0, F2), surface(F0, cylinder), surface(F1, plane).",
+  "c13": "?- adjacent(F0, F1, E0), congruent(F0, F2), side(F1, concave), surface(F0, plane), surface(F1, cylinder).",
+  "c12": "?- convexity(E0, concave), curve(E1, circle), face_edge(F0, E0), face_edge(F0, E1).",
+  "c105": "?- coaxial(F0, F1), smaller_radius(F0, F2), smaller_radius(F2, F3), surface(F0, cylinder), surface(F1, cylinder).",
+  "c134": "?- adjacent(F0, F1, E0), coaxial(F0, F1).",
+  "c6": "?- parallel(F0, F1), side(F0, concave), side(F1, concave), surface(F0, cylinder), surface(F1, cylinder).",
+  "c11": "?- convexity(E0, concave), convexity(E1, convex), curve(E1, line), face_edge(F0, E0), face_edge(F0, E1).",
+  "c36": "?- curve(E0, line), face_edge(F0, E0), surface(F0, cylinder).",
+  "c227": "?- parallel(F0, F1), smaller_radius(F0, F2), smaller_radius(F1, F2), smaller_radius(F3, F0), smaller_radius(F3, F1).",
+  "c253": "?- congruent(F0, F1), congruent(F0, F2), coplanar(F1, F2).",
+  "c165": "?- adjacent(F0, F1, E0), coaxial(F0, F1), convexity(E1, convex), face_edge(F0, E1).",
+  "c496": "?- adjacent(F0, F1, E0), congruent(F0, F2), convexity(E0, concave), parallel(F1, F2).",
+  "c57": "?- adjacent(F0, F1, E0), convexity(E0, concave), perpendicular(F0, F2), perpendicular(F1, F2), side(F2, concave).",
+  "c125": "?- coaxial(F0, F1), smaller_radius(F0, F2), smaller_radius(F1, F3), smaller_radius(F2, F3).",
+  "c15": "?- face_edge(F0, E0), face_edge(F1, E0), side(F0, concave), side(F2, convex), smaller_radius(F1, F2).",
+  "c372": "?- congruent(F0, F1), congruent(F0, F2), perpendicular(F0, F3), same_radius(F1, F2), side(F3, concave).",
+  "c162": "?- adjacent(F0, F1, E0), same_area(F0, F1).",
+  "c92": "?- congruent(F0, F1), parallel(F0, F2), side(F2, concave), smaller_radius(F3, F2), surface(F0, plane).",
+  "c33": "?- convexity(E0, concave), curve(E0, line), curve(E1, circle), face_edge(F0, E0), face_edge(F0, E1)."
+ },
+ "as_roles": [],
+ "attach_seconds": 61.4,
+ "instances": {
+  "c12": {
+   "total": 2016,
+   "max": 181,
+   "parts": 233
+  },
+  "c11": {
+   "total": 8862,
+   "max": 420,
+   "parts": 234
+  },
+  "c162": {
+   "total": 301,
+   "max": 12,
+   "parts": 69
+  },
+  "c134": {
+   "total": 340,
+   "max": 18,
+   "parts": 77
+  },
+  "c165": {
+   "total": 1388,
+   "max": 378,
+   "parts": 69
+  },
+  "c23": {
+   "total": 738,
+   "max": 24,
+   "parts": 176
+  },
+  "c13": {
+   "total": 1324,
+   "max": 24,
+   "parts": 228
+  },
+  "c36": {
+   "total": 1488,
+   "max": 72,
+   "parts": 132
+  },
+  "c33": {
+   "total": 1225,
+   "max": 64,
+   "parts": 136
+  },
+  "c30": {
+   "total": 1954,
+   "max": 96,
+   "parts": 143
+  },
+  "c105": {
+   "total": 186,
+   "max": 22,
+   "parts": 48
+  },
+  "c6": {
+   "total": 3959,
+   "max": 171,
+   "parts": 253
+  },
+  "c125": {
+   "total": 457,
+   "max": 72,
+   "parts": 36
+  },
+  "c92": {
+   "total": 742,
+   "max": 64,
+   "parts": 89
+  },
+  "c227": {
+   "total": 391,
+   "max": 18,
+   "parts": 54
+  },
+  "c15": {
+   "total": 204,
+   "max": 32,
+   "parts": 12
+  },
+  "c57": {
+   "total": 3457,
+   "max": 392,
+   "parts": 107
+  },
+  "c372": {
+   "total": 992,
+   "max": 96,
+   "parts": 30
+  },
+  "c253": {
+   "total": 1412,
+   "max": 90,
+   "parts": 49
+  },
+  "c496": {
+   "total": 1055,
+   "max": 144,
+   "parts": 18
+  }
+ },
+ "map": 0.9394037562553498,
+ "p1": 0.99375,
+ "rho": 0.44236842105263163,
+ "per_family_map": {
+  "bolt": 1.0,
+  "cam": 0.9999999999999998,
+  "gear": 0.9362608088360194,
+  "hex_nut": 0.9999999999999997,
+  "housing": 0.9605397837407498,
+  "l_bracket": 0.61842945746603,
+  "pillow_block": 0.9999999999999997,
+  "z_bracket": 0.9999999999999997
+ },
+ "per_family_rho": {
+  "bolt": 0.4493859649122808,
+  "cam": 0.4659649122807017,
+  "gear": 0.6179824561403509,
+  "hex_nut": 0.34605263157894733,
+  "housing": 0.37859649122807015,
+  "l_bracket": 0.45061403508771924,
+  "pillow_block": 0.36578947368421055,
+  "z_bracket": 0.46456140350877184
+ },
+ "train_seconds": 216.1
+}

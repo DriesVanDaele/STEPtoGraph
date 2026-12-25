@@ -1,0 +1,37 @@
+roles of 20 patterns in 10 s
+test families: mAP 0.960  P@1 1.000  rho 0.460  (train 225 s)
+attached 17 patterns in 13 s: c3 4445, c54 2177, c76 90061, c826 223, c274 3849, c322 6724, c174 6383, c1560 306, c1742 584, c172 12222, c473 4304, c624 11080, c387 974, c366 5562, c379 71418, c133 9912, c915 741
+roles of 3 patterns in 3 s
+test families: mAP 0.916  P@1 1.000  rho 0.454  (train 521 s)
+roles of 20 patterns in 8 s
+test families: mAP 0.941  P@1 1.000  rho 0.438  (train 346 s)
+roles of 20 patterns in 109 s
+test families: mAP 0.925  P@1 0.994  rho 0.446  (train 418 s)
+test families: mAP 0.941  P@1 1.000  rho 0.422  (train 253 s)
+test families: mAP 0.942  P@1 0.994  rho 0.451  (train 444 s)
+test families: mAP 0.962  P@1 1.000  rho 0.465  (train 257 s)
+attached 20 patterns in 61 s: c12 2016, c11 8862, c162 301, c134 340, c165 1388, c23 738, c13 1324, c36 1488, c33 1225, c30 1954, c105 186, c6 3959, c125 457, c92 742, c227 391, c15 204, c57 3457, c372 992, c253 1412, c496 1055
+test families: mAP 0.939  P@1 0.994  rho 0.442  (train 216 s)
+roles of 20 patterns in 11 s
+test families: mAP 0.950  P@1 0.994  rho 0.437  (train 214 s)
+attached 17 patterns in 8 s: c3 4445, c54 2177, c76 90061, c826 223, c274 3849, c322 6724, c174 6383, c1560 306, c1742 584, c172 12222, c473 4304, c624 11080, c387 974, c366 5562, c379 71418, c133 9912, c915 741
+roles of 3 patterns in 2 s
+test families: mAP 0.917  P@1 1.000  rho 0.451  (train 292 s)
+roles of 20 patterns in 66 s
+test families: mAP 0.920  P@1 0.994  rho 0.445  (train 271 s)
+test families: mAP 0.940  P@1 1.000  rho 0.418  (train 180 s)
+test families: mAP 0.945  P@1 0.994  rho 0.446  (train 291 s)
+test families: mAP 0.962  P@1 1.000  rho 0.460  (train 270 s)
+attached 20 patterns in 63 s: c12 2016, c11 8862, c162 301, c134 340, c165 1388, c23 738, c13 1324, c36 1488, c33 1225, c30 1954, c105 186, c6 3959, c125 457, c92 742, c227 391, c15 204, c57 3457, c372 992, c253 1412, c496 1055
+test families: mAP 0.942  P@1 0.994  rho 0.444  (train 224 s)
+roles of 20 patterns in 11 s
+test families: mAP 0.950  P@1 0.994  rho 0.439  (train 209 s)
+attached 17 patterns in 7 s: c3 4445, c54 2177, c76 90061, c826 223, c274 3849, c322 6724, c174 6383, c1560 306, c1742 584, c172 12222, c473 4304, c624 11080, c387 974, c366 5562, c379 71418, c133 9912, c915 741
+roles of 3 patterns in 2 s
+test families: mAP 0.918  P@1 1.000  rho 0.452  (train 293 s)
+roles of 20 patterns in 65 s
+test families: mAP 0.925  P@1 0.994  rho 0.447  (train 267 s)
+roles of 20 patterns in 11 s
+test families: mAP 0.964  P@1 1.000  rho 0.464  (train 238 s)
+roles of 20 patterns in 11 s
+test families: mAP 0.963  P@1 1.000  rho 0.462  (train 237 s)

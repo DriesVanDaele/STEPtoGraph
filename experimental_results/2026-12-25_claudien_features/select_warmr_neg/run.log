@@ -1,0 +1,7 @@
+1158 classes over 440 parts; selectors ['random', 'mdl', 'fl', 'pairs', 'cover', 'all']
+families  random       natural [[None, None, None, None, None]]  map 0.755  p1 0.994  rho 0.305  (0.0 s)
+families  mdl          natural [[6]]  map 0.446  p1 0.567  rho 0.230  (10.6 s)
+families  fl           natural [[None]]  map 0.766  p1 0.994  rho 0.308  (0.7 s)
+families  pairs        natural [[None]]  map 0.794  p1 0.994  rho 0.301  (10.3 s)
+families  cover        natural [[None]]  map 0.788  p1 0.981  rho 0.304  (89.6 s)
+families  all          natural [[1158]]  map 0.764  p1 0.994  rho 0.313  (0.0 s)

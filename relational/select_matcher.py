@@ -26,6 +26,8 @@ size) are used:
      them, describe the faces and edges instead (attach_measures.pl --roles
      -> DIR/roles.txt, deeplog_sim --roles: per entity, log(1 + instances it
      takes part in) per pattern and role) and are not instances;
+     --role-measures adds, per role, the means of the pattern's values over
+     those instances, as measurements;
   4. similarity among the 160 test-family parts, scored as
      simbench.families.evaluate does (family mAP, P@1, within-family rank
      rho against design distance): DIR/result.json.
@@ -104,7 +106,7 @@ def run(args, out):
     py = deeplog_python()
     extra = ["--sources", args.sources] if args.sources else []
     if args.roles:
-        extra += ["--roles", str(args.roles)]
+        extra += ["--roles", str(args.roles)] + (["--role-measures"] if args.role_measures else [])
     if args.instances:
         extra += ["--instances", str(args.instances)]
         if args.mode == "only":
@@ -139,6 +141,8 @@ def main():
     ap.add_argument("--refine", default="none", choices=["none", "single", "all"],
                     help="patterns that describe faces and edges (deeplog_sim --roles) instead of being "
                          "instances: none, those with one face variable, all")
+    ap.add_argument("--role-measures", action="store_true",
+                    help="with --refine: roles also carry the means of the patterns' values (deeplog_sim --role-measures)")
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--attach-timeout", type=int, default=3600)
@@ -155,7 +159,7 @@ def main():
         as_roles = [c for c in classes if a.refine == "all" or (a.refine == "single" and face_variables(c["query"]) == 1)]
         as_inst = [c for c in classes if c not in as_roles]
         res.update({"selection": a.selection, "selector": sel["selector"], "k": k, "mode": a.mode,
-                    "refine": a.refine, "patterns": {f"c{c['index']}": c["query"] for c in classes},
+                    "refine": a.refine, "role_measures": a.role_measures, "patterns": {f"c{c['index']}": c["query"] for c in classes},
                     "as_roles": [f"c{c['index']}" for c in as_roles]})
         head = f"% {a.selection}: of the first {k} classes ({sel['selector']}), "
         if as_inst:
