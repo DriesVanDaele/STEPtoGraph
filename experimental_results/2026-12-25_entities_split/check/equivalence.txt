@@ -1,0 +1,16 @@
+relational/vocabulary.pl (entities.pl + patterns.pl) against relational/patterns.pl at HEAD 893e5d9 (= patterns_handwritten.pl), byte for byte:
+  synthetic: 56 files, 4317 instances, sha256 old e4c481900082f31d new e4c481900082f31d IDENTICAL
+  nist: 32 files, 30039 instances, sha256 old 22b73bb0949952ec new 22b73bb0949952ec IDENTICAL
+  families: 440 files, 33719 instances, sha256 old 7325249a384e5faf new 7325249a384e5faf IDENTICAL
+  bank: 997 files, 119403 instances, sha256 old 24fc0bd020aa67f2 new 24fc0bd020aa67f2 IDENTICAL
+
+relational/explain.pl, old (HEAD) vs new, on every 4th family part + synthetic (166 files):
+  P/W/F/C lines (instances, near misses, failures): 0 differing lines
+  S lines (proof steps): only added lines, the face_context clause's own goals in each surface proof:
+    941     S	1	face(F)
+    941     S	1	side(F,S)
+    941     S	2	f_node(F,S)
+    627     S	2	none=none
+  removed lines: 0
+
+deeplog similarity of 2026-12-25_pattern_selection/matcher/base/model.json on the 160 test-family parts, recomputed with the new code: identical to its sim_test.npy (np.array_equal).

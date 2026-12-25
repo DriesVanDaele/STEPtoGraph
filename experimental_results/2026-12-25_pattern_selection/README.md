@@ -91,6 +91,8 @@ order designs within a family. Full tables, including the parts protocol, are in
 | cover 20, alone | not run: attaching would take > 2 h (instance growth, below) | | |
 | reference: UV-Net / BRepNet-feat | 0.851 / 0.870 | | 0.270 / 0.318 |
 
+**Note (later the same day):** the "alone" rows above also leave out the plain face/edge description, which used to come from patterns.pl. See [2026-12-25_entities_split](../2026-12-25_entities_split/README.md) for the fair comparison on a shared description.
+
 ## Findings
 
 1. **Submodular selection handles near-duplicates by itself.** On the grouped pool, fl,

@@ -1,4 +1,6 @@
-/*  Proofs and near misses for the relational patterns (relational/patterns.pl).
+/*  Proofs and near misses for the relational patterns: the instances of
+    relational/vocabulary.pl (the description in entities.pl with the
+    hand-written patterns in patterns.pl), near misses of the feature patterns.
 
     swipl relational/explain.pl -- FACTS.pl ...
 
@@ -15,8 +17,11 @@ Per file, a line "# FILE", then
     C <tab> goal                          goals that succeeded on that branch
                                           before it failed (the clause's own)
 
-A meta-interpreter runs the pattern clauses. Predicates defined in
-patterns.pl or in the background knowledge (primitives.pl) are expanded
+A meta-interpreter runs the pattern clauses. A composed instance
+(vocabulary.pl) is proved through the clauses it is composed of, at the same
+depth: a surface instance's proof is its entities.pl clause followed by its
+face_context clause. Predicates defined in entities.pl, patterns.pl or in
+the background knowledge (primitives.pl) are expanded
 (their clauses are interpreted, in their own module), everything else
 (library predicates, the facts, predicates that cut and meta-predicates) is
 called as is. "Deepest failure": among all
@@ -28,6 +33,7 @@ negation are control flow and are not recorded.
 */
 
 :- use_module(patterns).
+:- use_module(vocabulary, []).               % proved through, qualified
 :- use_module(library(lists)).
 :- use_module(library(time)).
 :- initialization(main, main).
@@ -59,8 +65,8 @@ functor_spec(N, P) :-
 
 proofs :-
     retractall(seen(_)),
-    forall(( clause(patterns:pattern(P, S0), Body),
-             solve_tree(Body, patterns, 1, Tree),
+    forall(( clause(vocabulary:instance(P, S0), Body),
+             solve_tree(Body, vocabulary, 1, Tree),
              msort(S0, S),
              instance_text(P, T),
              \+ seen(T) ),
@@ -80,6 +86,11 @@ instance_text(P, T) :-
 % the instantiated goals (and, down to depth 2, the goals of the clauses they
 % used)
 solve_tree(true, _, _, []) :- !.
+solve_tree(Mod:pattern(P, S), _, D, T) :-             % a part of a composed instance
+    memberchk(Mod, [entities, patterns]), !,
+    clause(Mod:pattern(P, S), Body),
+    solve_tree(Body, Mod, D, T).
+solve_tree(A \= B, _, _, []) :- !, A \= B.
 solve_tree((A, B), M, D, T) :- !, solve_tree(A, M, D, TA), solve_tree(B, M, D, TB), append(TA, TB, T).
 solve_tree((C -> X ; Y), M, D, T) :- !, ( call(M:C) -> solve_tree(X, M, D, T) ; solve_tree(Y, M, D, T) ).
 solve_tree((A ; B), M, D, T) :- !, ( solve_tree(A, M, D, T) ; solve_tree(B, M, D, T) ).
@@ -166,7 +177,7 @@ record(P, Chain, Done) :-
 user_pred(G, M, H) :-
     callable(G),
     ( predicate_property(M:G, imported_from(H0)) -> H = H0 ; H = M ),
-    memberchk(H, [patterns, primitives]),
+    memberchk(H, [entities, patterns, primitives]),
     \+ predicate_property(H:G, dynamic),
     \+ predicate_property(H:G, built_in),
     \+ predicate_property(H:G, meta_predicate(_)),

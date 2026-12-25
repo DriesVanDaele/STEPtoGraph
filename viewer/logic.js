@@ -75,7 +75,7 @@ export async function renderLogic() {
     logicPattern = order.find(differs) ?? order[0];
   const src = logic.sources.patterns[logicPattern];
   el.innerHTML = `
-    <p class="hint">The rules of <code>relational/patterns.pl</code> as written, over the background knowledge of
+    <p class="hint">The rules of <code>relational/entities.pl</code> and <code>relational/patterns.pl</code> as written (a surface instance: its entities rule and its face_context rule), over the background knowledge of
       <code>relational/primitives.pl</code>, with the proof of every instance and, where a
       model has none of a pattern, why not: the deepest failure of the rule (<code>relational/explain.pl</code>, a
       meta-interpreter). Numbers in goals are in mm and radians, rounded to 4 digits. <b>Hover</b> a face or edge id
@@ -83,7 +83,7 @@ export async function renderLogic() {
     <div class="chips">${order.map((p) => `<button class="chip ${p === logicPattern ? "on" : ""} ${differs(p) ? "differs" : ""}" data-logic="${p}">${p} <span class="other">${ms.map((m) => count(m, p)).join("|")}</span></button>`).join("")}</div>
     <h3>Rule</h3>
     ${src.clauses.map((c) => `<pre class="prolog">${prolog(c)}</pre>`).join("")}
-    ${defsBlock("Helper predicates", "relational/patterns.pl", src.helpers)}
+    ${defsBlock("Helper predicates", "relational/entities.pl, patterns.pl", src.helpers)}
     ${defsBlock("Background knowledge", "relational/primitives.pl", src.background ?? [])}
     <div class="instances logic-sides${ms.length === 1 ? " one" : ""}">${ms.map((m, sd) => `<div>${tag(sd)} <b>${esc(m.name)}</b>: ${count(m, logicPattern)}
         ${sideLogic(sd, m, logicPattern)}</div>`).join("")}</div>`;

@@ -17,13 +17,20 @@ size) are used:
   3. DIR/model.json: relational/deeplog_sim.py train (deeplog env) with the
      options of relational/deeplog_match_best_s0.json (all patterns, orbits,
      count step, soft sides, size cost, joint, best matching; 200 steps on
-     the train families) plus --instances; --mode only also leaves out
-     patterns.pl's instances (--no-base): the selection alone;
+     the train families) plus --instances, added to the instances of
+     --sources (default vocabulary: the frozen vocabulary; entities: only the
+     plain description of faces and edges; entities,patterns: with the
+     hand-written patterns, the face context as its own instance); --mode
+     only leaves out the sources' instances (--no-base): the selection alone;
+     --refine single|all: the patterns with one face variable, or all of
+     them, describe the faces and edges instead (attach_measures.pl --roles
+     -> DIR/roles.txt, deeplog_sim --roles: per entity, log(1 + instances it
+     takes part in) per pattern and role) and are not instances;
   4. similarity among the 160 test-family parts, scored as
      simbench.families.evaluate does (family mAP, P@1, within-family rank
      rho against design distance): DIR/result.json.
---base runs steps 3-4 without a selection (patterns.pl only), the reference
-under the same seed and steps.
+--base runs steps 3-4 without a selection (the sources' instances only), the
+reference under the same seed and steps.
 """
 import argparse
 import json
@@ -78,9 +85,26 @@ def attach(patterns, out, timeout):
     return secs, {p: {"total": sum(v.values()), "max": max(v.values()), "parts": len(v)} for p, v in counts.items()}
 
 
+def attach_roles(patterns, out, timeout):
+    """attach_measures.pl --roles over all 440 parts -> DIR/roles.txt."""
+    _, files = fact_files("all")
+    t0 = time.time()
+    with open(out / "roles.txt", "w") as fh:
+        subprocess.run(["swipl", str(REPO / "relational" / "attach_measures.pl"), "--", str(patterns), "--roles",
+                        *map(str, files)], stdout=fh, check=True, timeout=timeout, preexec_fn=limit)
+    return time.time() - t0
+
+
+def face_variables(query):
+    import re
+    return len(set(re.findall(r"\bF\d+\b", query)))
+
+
 def run(args, out):
     py = deeplog_python()
-    extra = []
+    extra = ["--sources", args.sources] if args.sources else []
+    if args.roles:
+        extra += ["--roles", str(args.roles)]
     if args.instances:
         extra += ["--instances", str(args.instances)]
         if args.mode == "only":
@@ -110,6 +134,11 @@ def main():
     ap.add_argument("--base", action="store_true")
     ap.add_argument("--k", type=int, default=None)
     ap.add_argument("--mode", default="add", choices=["add", "only"])
+    ap.add_argument("--sources", default=None,
+                    help="deeplog_sim --sources: vocabulary (default), entities, entities,patterns")
+    ap.add_argument("--refine", default="none", choices=["none", "single", "all"],
+                    help="patterns that describe faces and edges (deeplog_sim --roles) instead of being "
+                         "instances: none, those with one face variable, all")
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--attach-timeout", type=int, default=3600)
@@ -117,22 +146,33 @@ def main():
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    res = {"steps": a.steps, "seed": a.seed}
-    a.instances = None
+    res = {"steps": a.steps, "seed": a.seed, "sources": a.sources or "vocabulary"}
+    a.instances = a.roles = None
     if not a.base:
         sel = json.loads(Path(a.selection).read_text())
         k = a.k or sel["natural"]
         classes = sel["classes"][:k]
-        lines = [f"% {a.selection}: the first {k} classes ({sel['selector']})"]
-        lines += [f"pattern(c{c['index']}, ({body(c['query'])}))." for c in classes]
-        (out / "patterns.pl").write_text("\n".join(lines) + "\n")
-        secs, per = attach(out / "patterns.pl", out, a.attach_timeout)
-        print(f"attached {k} patterns in {secs:.0f} s: " + ", ".join(f"{p} {v['total']}" for p, v in per.items()),
-              flush=True)
+        as_roles = [c for c in classes if a.refine == "all" or (a.refine == "single" and face_variables(c["query"]) == 1)]
+        as_inst = [c for c in classes if c not in as_roles]
         res.update({"selection": a.selection, "selector": sel["selector"], "k": k, "mode": a.mode,
-                    "patterns": {f"c{c['index']}": c["query"] for c in classes},
-                    "attach_seconds": round(secs, 1), "instances": per})
-        a.instances = out / "instances.txt"
+                    "refine": a.refine, "patterns": {f"c{c['index']}": c["query"] for c in classes},
+                    "as_roles": [f"c{c['index']}" for c in as_roles]})
+        head = f"% {a.selection}: of the first {k} classes ({sel['selector']}), "
+        if as_inst:
+            lines = [head + "the instances"] + [f"pattern(c{c['index']}, ({body(c['query'])}))." for c in as_inst]
+            (out / "patterns.pl").write_text("\n".join(lines) + "\n")
+            secs, per = attach(out / "patterns.pl", out, a.attach_timeout)
+            print(f"attached {len(as_inst)} patterns in {secs:.0f} s: "
+                  + ", ".join(f"{p} {v['total']}" for p, v in per.items()), flush=True)
+            res.update({"attach_seconds": round(secs, 1), "instances": per})
+            a.instances = out / "instances.txt"
+        if as_roles:
+            lines = [head + "the roles"] + [f"pattern(c{c['index']}, ({body(c['query'])}))." for c in as_roles]
+            (out / "role_patterns.pl").write_text("\n".join(lines) + "\n")
+            secs = attach_roles(out / "role_patterns.pl", out, a.attach_timeout)
+            print(f"roles of {len(as_roles)} patterns in {secs:.0f} s", flush=True)
+            res["roles_seconds"] = round(secs, 1)
+            a.roles = out / "roles.txt"
     else:
         res["base"] = True
     res.update(run(a, out))

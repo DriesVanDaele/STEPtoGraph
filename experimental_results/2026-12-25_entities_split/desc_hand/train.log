@@ -1,0 +1,6 @@
+step    1: family 0.207  rank 1.608  eps 0.097
+step   50: family 0.440  rank 1.568  eps 0.158
+step  100: family 0.393  rank 1.597  eps 0.18
+step  150: family 0.321  rank 1.651  eps 0.205
+step  200: family 0.325  rank 1.589  eps 0.223
+model: experimental_results/2026-12-25_entities_split/desc_hand/model.json

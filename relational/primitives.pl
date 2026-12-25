@@ -1,7 +1,7 @@
 /*  Background knowledge: the elementary predicates over the canonical
     representation (canon/, written as node/2, attr/3, edge/3 and meta/2 facts).
 
-Every pattern (relational/patterns.pl), hand written or learned, is a
+Every pattern (relational/entities.pl, patterns.pl), hand written or learned, is a
 definition over these predicates; nothing else reads the facts. They are
 meant to be general and elementary: direct readings of what the
 representation contains, and the basic geometric and topological relations

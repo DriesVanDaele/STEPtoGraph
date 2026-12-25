@@ -1,14 +1,14 @@
-/*  Relational pattern vocabulary over the canonical representation.
+/*  The hand-written relational patterns over the canonical representation.
 
     swipl relational/patterns.pl FACTS.pl ...       one block of patterns per file
 
 Input: the Prolog facts written by canon/extract.py (node/2, attr/3, edge/3,
-meta/2). Output, per file: a line "# FILE", then one line per pattern
-instance, "name|arg|arg...|@node+node...". Numbers are pose and scale
-invariant (lengths divided by the part's scale L, angles in radians, area
-fractions). The last field is the instance's support: the faces and edges it
-was derived from, so every instance can be traced back to the model (spec
-R13; used by the viewer, ignored by the kernel).
+meta/2). Output (relational/emit.pl), per file: a line "# FILE", then one
+line per pattern instance, "name|arg|arg...|@node+node...". Numbers are pose
+and scale invariant (lengths divided by the part's scale L, angles in
+radians, area fractions). The last field is the instance's support: the
+faces and edges it was derived from, so every instance can be traced back to
+the model (spec R13; used by the viewer, ignored by the kernel).
 
 Every pattern instance is emitted exactly once (spec R12): instances are
 collected with setof over their defining faces, never by counting proofs.
@@ -19,15 +19,22 @@ else (the facts are read there). The set as it stood when the background
 knowledge was made explicit is frozen in relational/patterns_handwritten.pl,
 the reference for learned patterns.
 
-    surface(Type, Side, AreaFraction,      every face, with its local context:
-            Convex, Concave, Smooth,       its edges by convexity, and how many
-            Curved)                        of them border a curved (non-plane)
-                                           face. The context tells apart faces
+Since 2026-12-25 the plain description of faces and edges (surface,
+adjacency) is in relational/entities.pl, and the hand-written context that
+used to be part of every surface instance is a pattern of its own here
+(face_context). relational/vocabulary.pl composes the two into the frozen
+vocabulary (the context back on each face's surface instance); that
+composition is what relational.kernel.derive gives by default.
+
+    face_context(Side, Convex, Concave,    every face's local context: its edges
+                 Smooth, Curved)           by convexity, and how many of them
+                                           border a curved (non-plane) face;
+                                           added by hand to tell apart faces
                                            whose area share alone is ambiguous
-                                           (a flange's top and bottom); the
-                                           feature kernels drop it (see
-                                           relational.kernel.CONTEXT_ARGS)
-    adjacency(KindA, KindB, Convexity)     every edge between two faces
+                                           (a flange's top and bottom). Side
+                                           is the face's own, so that the
+                                           matcher can count edges relative to
+                                           it (deeplog_sim --soft-sides)
     hole(R) / boss(R)                      concave / convex cylinder without
                                            tangent edges
     hole_end(blind|through, R)             a blind hole has a concave edge to a
@@ -54,6 +61,7 @@ the reference for learned patterns.
 
 :- module(patterns, [main/0, patterns_of/2, pattern/2]).
 :- use_module(primitives).
+:- use_module(emit).
 :- use_module(library(lists)).
 :- use_module(library(apply)).
 :- use_module(library(aggregate)).
@@ -61,32 +69,9 @@ the reference for learned patterns.
 
 :- initialization(main, main).
 
-main :-
-    current_prolog_flag(argv, Files),
-    forall(member(F, Files), emit_file(F)).
+main :- emit_files(patterns:pattern).
 
-emit_file(File) :-
-    format("# ~w~n", [File]),
-    patterns_of(File, Ps),
-    forall(member(P, Ps), emit(P)).
-
-emit(P-Support) :-
-    P =.. [Name|Args],
-    maplist(arg_text, Args, Ts),
-    atomic_list_concat(Support, '+', S),
-    atom_concat('@', S, SupportText),
-    append([Name|Ts], [SupportText], Fields),
-    atomic_list_concat(Fields, '|', Line),
-    format("~w~n", [Line]).
-
-arg_text(X, T) :- float(X), !, format(atom(T), "~6f", [X]).
-arg_text(X, T) :- is_list(X), !, atomic_list_concat(X, '+', T).
-arg_text(X, X).
-
-patterns_of(File, Ps) :-
-    load_facts(File),
-    findall(P-S, ( pattern(P, S0), msort(S0, S) ), Ps0),
-    msort(Ps0, Ps).
+patterns_of(File, Ps) :- instances_of(patterns:pattern, File, Ps).
 
 % --------------------------------------------------------------------------
 %   Patterns
@@ -94,16 +79,10 @@ patterns_of(File, Ps) :-
 
 :- discontiguous pattern/2.
 
-pattern(surface(T, S, Frac, Cx, Cc, Sm, Cu), [F]) :-
-    total_area(Tot), Tot > 0,
-    face(F), surface(F, T), side(F, S), area(F, A),
-    Frac is round(A / Tot * 1.0e6) / 1.0e6,
+pattern(face_context(S, Cx, Cc, Sm, Cu), [F]) :-
+    face(F), side(F, S),
     edge_count(F, convex, Cx), edge_count(F, concave, Cc), edge_count(F, smooth, Sm),
     aggregate_all(count, ( adjacent(F, G, _), \+ surface(G, plane) ), Cu).
-
-pattern(adjacency(K1, K2, C), [E, A, B]) :-
-    edge_faces(E, A, B), convexity(E, C),
-    kind(A, KA), kind(B, KB), msort([KA, KB], [K1, K2]).
 
 pattern(hole(R), [F]) :- hole(F), radius(F, R0), rel(R0, R).
 pattern(boss(R), [F]) :- boss(F), radius(F, R0), rel(R0, R).

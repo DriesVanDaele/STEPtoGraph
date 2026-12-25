@@ -2,7 +2,9 @@
 
     python -m relational.kernel FACTS.pl ...      print each file's features
 
-Pattern kernel. relational/patterns.pl derives the ground pattern instances
+Pattern kernel. relational/vocabulary.pl (the description of faces and
+edges, relational/entities.pl, with the hand-written patterns,
+relational/patterns.pl) derives the ground pattern instances
 of a part (one per instance, spec R12), e.g. circular_pattern(cylinder-
 concave, 6, 0.569). Each instance is expanded into features at several
 levels of detail, from the bare pattern to all its values:
@@ -42,6 +44,10 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 PATTERNS = ROOT / "relational" / "patterns.pl"
+# instance programs (relational/*.pl): vocabulary = entities + hand-written
+# patterns as frozen (the default); entities = the plain description of faces
+# and edges; patterns = the hand-written patterns alone (incl. face_context)
+PROGRAMS = {n: ROOT / "relational" / f"{n}.pl" for n in ("vocabulary", "entities", "patterns")}
 LOG_WIDTHS = (1.0, 0.3, 0.05)       # bins of ln(x), coarse to fine
 # Trailing context arguments some patterns carry for instance-level matching
 # (deeplog match): surface(T, S, Frac, Convex, Concave, Smooth, Curved). The
@@ -51,13 +57,20 @@ CONTEXT_ARGS = {"surface": 4}
 WEIGHTS = ROOT / "relational" / "pattern_weights.csv"
 
 
-def derive(fact_files, support=False):
-    """{fact file: [pattern instance as a tuple of strings]} from patterns.pl.
-    With support=True, instances come as (instance, [supporting node ids])."""
-    out = subprocess.run(["swipl", str(PATTERNS), "--", *map(str, fact_files)],
-                         capture_output=True, text=True, check=True).stdout
-    result = parse_instances(out, support)
-    return {str(f): result.get(str(f), []) for f in fact_files}
+def derive(fact_files, support=False, programs=("vocabulary",)):
+    """{fact file: [pattern instance as a tuple of strings]}, the instances of
+    the given programs (names in PROGRAMS or paths), concatenated in that order.
+    The default, relational/vocabulary.pl, is the frozen vocabulary (the output
+    of patterns_handwritten.pl). With support=True, instances come as
+    (instance, [supporting node ids])."""
+    files = {str(f): [] for f in fact_files}
+    for prog in programs:
+        out = subprocess.run(["swipl", str(PROGRAMS.get(prog, prog)), "--", *map(str, fact_files)],
+                             capture_output=True, text=True, check=True).stdout
+        for f, lst in parse_instances(out, support).items():
+            if f in files:
+                files[f] += lst
+    return files
 
 
 def parse_instances(text, support=False, counts=False):

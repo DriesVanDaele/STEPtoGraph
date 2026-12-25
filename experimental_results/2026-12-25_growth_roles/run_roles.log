@@ -1,0 +1,7 @@
+roles of 20 patterns in 18 s
+test families: mAP 0.958  P@1 0.994  rho 0.436  (train 1035 s)
+roles of 20 patterns in 347 s
+test families: mAP 0.943  P@1 0.994  rho 0.434  (train 368 s)
+attached 17 patterns in 20 s: c3 4445, c54 2177, c76 90061, c826 223, c274 3849, c322 6724, c174 6383, c1560 306, c1742 584, c172 12222, c473 4304, c624 11080, c387 974, c366 5562, c379 71418, c133 9912, c915 741
+roles of 3 patterns in 5 s
+test families: mAP 0.917  P@1 1.000  rho 0.451  (train 629 s)

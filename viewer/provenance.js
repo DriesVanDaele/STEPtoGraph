@@ -99,7 +99,7 @@ const STAGES = [
     detail: (st) => `<p>${st.bodies} bodies, ${st.faces} faces, ${st.edges} edges, ${st.vertices} vertices; reference nodes:
       ${st.directions} directions, ${st.axes} axes, ${st.planes} planes, ${st.centres} centres. ${esc(st.note)}.</p>
       <p><a href="#" data-goto="labels">node labels ›</a></p>` },
-  { key: "patterns", title: "Relational patterns", what: "relational/patterns.pl derives instances from the graph",
+  { key: "patterns", title: "Relational patterns", what: "relational/vocabulary.pl (entities.pl + patterns.pl) derives instances from the graph",
     line: (_, m) => `${m.patterns.length} instances, ${new Set(m.patterns.map((p) => p[0])).size} kinds`,
     detail: (_, side, m) => `<p>${Object.entries(Object.groupBy(m.patterns, (p) => p[0])).map(([k, v]) => `${esc(k)} ×${v.length}`).join(", ")}.</p>
       <p><a href="#" data-goto="patterns">instances ›</a> &nbsp; <a href="#" data-goto="logic">rules, proofs, why not ›</a></p>` },

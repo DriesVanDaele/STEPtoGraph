@@ -1,0 +1,160 @@
+{
+ "steps": 200,
+ "seed": 0,
+ "sources": "entities",
+ "selection": "experimental_results/2026-12-25_growth_roles/select_r1/selection_pairs.json",
+ "selector": "pairs",
+ "k": 20,
+ "mode": "add",
+ "refine": "none",
+ "patterns": {
+  "c17": "?- coaxial(F0, F1), side(F0, concave).",
+  "c12": "?- convexity(E0, concave), curve(E1, circle), face_edge(F0, E0), face_edge(F0, E1).",
+  "c9": "?- curve(E0, circle), face_edge(F0, E0), same_area(F0, F1), surface(F1, plane).",
+  "c6": "?- parallel(F0, F1), side(F0, concave), side(F1, concave), surface(F0, cylinder), surface(F1, cylinder).",
+  "c11": "?- convexity(E0, concave), convexity(E1, convex), curve(E1, line), face_edge(F0, E0), face_edge(F0, E1).",
+  "c36": "?- curve(E0, line), face_edge(F0, E0), surface(F0, cylinder).",
+  "c125": "?- coaxial(F0, F1), smaller_radius(F0, F2), smaller_radius(F1, F3), smaller_radius(F2, F3).",
+  "c13": "?- adjacent(F0, F1, E0), congruent(F0, F2), side(F1, concave), surface(F0, plane), surface(F1, cylinder).",
+  "c57": "?- adjacent(F0, F1, E0), convexity(E0, concave), perpendicular(F0, F2), perpendicular(F1, F2), side(F2, concave).",
+  "c86": "?- adjacent(F0, F1, E0), side(F0, convex), surface(F1, cylinder).",
+  "c2": "?- curve(E0, line).",
+  "c25": "?- adjacent(F0, F1, E0), convexity(E1, concave), face_edge(F0, E1), side(F1, concave).",
+  "c35": "?- coaxial(F0, F1), side(F0, concave), smaller_radius(F2, F1), smaller_radius(F3, F2).",
+  "c56": "?- coplanar(F0, F1).",
+  "c134": "?- adjacent(F0, F1, E0), coaxial(F0, F1).",
+  "c16": "?- convexity(E0, concave), curve(E1, circle), face_edge(F0, E0), face_edge(F0, E1), surface(F0, plane).",
+  "c260": "?- coplanar(F0, F1), curve(E0, circle), face_edge(F0, E0).",
+  "c20": "?- adjacent(F0, F1, E0), coaxial(F0, F2), smaller_radius(F0, F2), surface(F0, cylinder), surface(F1, plane).",
+  "c10": "?- adjacent(F0, F1, E0), congruent(F0, F2), side(F1, concave), surface(F0, plane).",
+  "c149": "?- adjacent(F0, F1, E0), side(F0, concave), surface(F1, cylinder)."
+ },
+ "as_roles": [],
+ "attach_seconds": 17.6,
+ "instances": {
+  "c12": {
+   "total": 2016,
+   "max": 181,
+   "parts": 233
+  },
+  "c11": {
+   "total": 8862,
+   "max": 420,
+   "parts": 234
+  },
+  "c2": {
+   "total": 12973,
+   "max": 360,
+   "parts": 338
+  },
+  "c86": {
+   "total": 999,
+   "max": 85,
+   "parts": 93
+  },
+  "c134": {
+   "total": 340,
+   "max": 18,
+   "parts": 77
+  },
+  "c9": {
+   "total": 1794,
+   "max": 48,
+   "parts": 244
+  },
+  "c13": {
+   "total": 1324,
+   "max": 24,
+   "parts": 228
+  },
+  "c10": {
+   "total": 1416,
+   "max": 24,
+   "parts": 243
+  },
+  "c36": {
+   "total": 1488,
+   "max": 72,
+   "parts": 132
+  },
+  "c17": {
+   "total": 974,
+   "max": 49,
+   "parts": 195
+  },
+  "c6": {
+   "total": 3959,
+   "max": 171,
+   "parts": 253
+  },
+  "c125": {
+   "total": 457,
+   "max": 72,
+   "parts": 36
+  },
+  "c20": {
+   "total": 1267,
+   "max": 36,
+   "parts": 191
+  },
+  "c149": {
+   "total": 750,
+   "max": 36,
+   "parts": 73
+  },
+  "c25": {
+   "total": 1242,
+   "max": 144,
+   "parts": 135
+  },
+  "c35": {
+   "total": 333,
+   "max": 18,
+   "parts": 35
+  },
+  "c16": {
+   "total": 1420,
+   "max": 64,
+   "parts": 161
+  },
+  "c57": {
+   "total": 3457,
+   "max": 392,
+   "parts": 107
+  },
+  "c56": {
+   "total": 741,
+   "max": 36,
+   "parts": 108
+  },
+  "c260": {
+   "total": 704,
+   "max": 68,
+   "parts": 48
+  }
+ },
+ "map": 0.9335910080620959,
+ "p1": 0.99375,
+ "rho": 0.4407236842105263,
+ "per_family_map": {
+  "bolt": 0.9999999999999998,
+  "cam": 0.9999999999999998,
+  "gear": 0.8848275362398269,
+  "hex_nut": 0.9999999999999997,
+  "housing": 0.95700840028201,
+  "l_bracket": 0.6268921279749303,
+  "pillow_block": 0.9999999999999997,
+  "z_bracket": 0.9999999999999998
+ },
+ "per_family_rho": {
+  "bolt": 0.44859649122807016,
+  "cam": 0.46684210526315795,
+  "gear": 0.6105263157894736,
+  "hex_nut": 0.3435964912280702,
+  "housing": 0.3713157894736842,
+  "l_bracket": 0.4322807017543859,
+  "pillow_block": 0.3752631578947368,
+  "z_bracket": 0.47736842105263155
+ },
+ "train_seconds": 258.5
+}

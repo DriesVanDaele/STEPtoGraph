@@ -115,7 +115,7 @@ export function renderPatterns() {
           <div><span class="tag b">B</span><ul>${instItems(1, B, eb)}</ul></div></div></details>`;
     }).join("");
   $("tab-patterns").innerHTML = `
-    <p class="hint">Pattern instances derived by <code>relational/patterns.pl</code> from each model's canonical facts.
+    <p class="hint">Pattern instances derived by <code>relational/vocabulary.pl</code> (the faces and edges of <code>entities.pl</code> with the hand-written <code>patterns.pl</code>) from each model's canonical facts.
       Kernel <select id="rel-kernel">${Object.keys(KERNELS).map((k) => `<option${k === kernel ? " selected" : ""}>${k}</option>`).join("")}</select>:
       cosine similarity <b>${fmt(sim, 3)}</b> (distance ${fmt(1 - sim, 3)}), split into the contributions of the
       patterns (<code>-log</code>: counts damped to log(1+n); <code>-block</code>: each pattern weighted by
@@ -186,7 +186,7 @@ function renderPatternsOne(m) {
       <span><a class="logic-link" href="#" data-logic="${esc(p)}">rule, proofs ›</a></span></summary>
       <div class="instances one"><div><ul>${instItems(0, m, groupInstances(m, is))}</ul></div></div></details>`).join("");
   $("tab-patterns").innerHTML = `
-    <p class="hint">Pattern instances derived by <code>relational/patterns.pl</code> from the canonical facts: what the
+    <p class="hint">Pattern instances derived by <code>relational/vocabulary.pl</code> (<code>entities.pl</code> + <code>patterns.pl</code>) from the canonical facts: what the
       similarity measures compare. Values are relative to the scale L = ${fmt(m.canon.meta.scale_L)} mm (values rounded
       to 3 digits); identical instances are collapsed (×n). <b>Hover</b> a pattern or an instance to see its faces on the
       model; <b>click</b> an instance to keep it highlighted.</p>

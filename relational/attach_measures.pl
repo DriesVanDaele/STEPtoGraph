@@ -1,6 +1,8 @@
 /*  Instances of mined patterns, with the measurements of relational/measures.pl.
 
     swipl relational/attach_measures.pl -- PATTERNS.pl [--theta] [--instances] FACTS.pl ...
+    swipl relational/attach_measures.pl -- PATTERNS.pl --count=LIMIT FACTS.pl ...
+    swipl relational/attach_measures.pl -- PATTERNS.pl --roles FACTS.pl ...
     swipl relational/attach_measures.pl -- PATTERNS.pl --schema
 
 PATTERNS.pl holds terms pattern(Id, Body), Body a conjunction (or list) of
@@ -33,6 +35,23 @@ a counterpart's name and the variables of its literal: coaxial(F0, F1) and
 smaller_radius(F1, F0) share radius_ratio of {F0, F1}; the first literal
 keeps it). --schema prints instead, per pattern, the names of its values and
 its symmetries.
+
+--count=LIMIT writes instead, per file, a line "size|Faces|Edges" and per
+pattern "Id|N", the number of instances (as below, without values), or
+"Id|>" when counting takes more than LIMIT inferences (deterministic, unlike
+a time limit): how many instances a pattern has, and how that grows with the
+part (relational/filter_growth.py).
+
+--roles writes instead, per pattern and entity, "Id:rK|N|@entity": the face
+or edge plays role K in N of the pattern's instances. A role is a variable,
+up to the automorphisms (variables an automorphism swaps are one role, named
+by the first of them in the order the variables first occur, counted from
+1): in parallel(F0, F1) both faces play role r1, in adjacent(F0, F1, E0),
+side(F0, concave), side(F1, convex) F0 plays r1, F1 r2 and E0 r3. Entities
+with no instance are left out (N = 0). This describes the faces and edges by
+the patterns they take part in, as the hand-written face context
+(relational/patterns.pl, face_context) describes faces by the edges they
+have (relational/deeplog_sim.py --roles).
 
 What an instance is:
 
@@ -74,10 +93,15 @@ main :-
     current_prolog_flag(argv, [PatFile|Args]),
     partition([A]>>sub_atom(A, 0, _, _, '--'), Args, Opts, Parts),
     read_patterns(PatFile, Pats),
+    ( memberchk('--theta', Opts) -> OI = false ; OI = true ),
     (   memberchk('--schema', Opts)
     ->  forall(member(P, Pats), schema(P))
-    ;   ( memberchk('--theta', Opts) -> OI = false ; OI = true ),
-        ( memberchk('--instances', Opts) -> Group = false ; Group = true ),
+    ;   member(O, Opts), atom_concat('--count=', L, O)
+    ->  atom_number(L, Limit),
+        forall(member(F, Parts), count_part(F, Pats, OI, Limit))
+    ;   memberchk('--roles', Opts)
+    ->  forall(member(F, Parts), roles_part(F, Pats, OI))
+    ;   ( memberchk('--instances', Opts) -> Group = false ; Group = true ),
         forall(member(F, Parts), emit_part(F, Pats, OI, Group)) ).
 
 % --------------------------------------------------------------------------
@@ -207,6 +231,48 @@ emit_pattern(p(Id, Lits, Vs, Types, Order, Auts, _, Masks), OI, Group) :-
         ;   forall(member(Vals-Sub, Insts),
                    ( maplist(value_text, Vals, Ts), emit(Id, Ts, 1, Sub) )) )
     ;   true ).
+
+% --------------------------------------------------------------------------
+%   Counts (--count) and face roles (--roles)
+% --------------------------------------------------------------------------
+
+count_part(File, Pats, OI, Limit) :-
+    load_facts(File),
+    format("# ~w~n", [File]),
+    aggregate_all(count, face(_), NF), aggregate_all(count, edge(_), NE),
+    format("size|~d|~d~n", [NF, NE]),
+    forall(member(P, Pats), count_pattern(P, OI, Limit)).
+
+count_pattern(p(Id, _, Vs, Types, Order, Auts, _, _), OI, Limit) :-
+    call_with_inference_limit(canonical_set(Vs, Order, Types, OI, Auts, Set), Limit, R),
+    (   R == inference_limit_exceeded -> format("~w|>~n", [Id])
+    ;   length(Set, N), format("~w|~d~n", [Id, N]) ).
+
+%   the instances as canonical substitutions: the least of each orbit
+canonical_set(Vs, Order, Types, OI, Auts, Set) :-
+    (   setof(C, S^( solution(Vs, Order, Types, OI, S), canonical(Auts, S, C) ), Set)
+    ->  true
+    ;   Set = [] ).
+
+canonical(Auts, S, C) :-
+    findall(S1, ( member(P, Auts), permuted(P, S, S1) ), Ss),
+    min_member(C, Ss).
+
+roles_part(File, Pats, OI) :-
+    load_facts(File),
+    format("# ~w~n", [File]),
+    forall(member(P, Pats), roles_pattern(P, OI)).
+
+%   role of variable K: the least index in its orbit under the automorphisms
+roles_pattern(p(Id, _, Vs, Types, Order, Auts, _, _), OI) :-
+    canonical_set(Vs, Order, Types, OI, Auts, Set),
+    length(Vs, N), numlist(1, N, Ks),
+    findall(K-R, ( member(K, Ks),
+                   aggregate_all(min(J), ( member(P, Auts), nth1(J, P, K) ), R) ), KRs),
+    findall(R-F, ( member(S, Set), member(K-R, KRs), nth1(K, S, F) ), RFs0),
+    msort(RFs0, RFs),
+    clumped(RFs, Counts),
+    forall(member((R-F)-C, Counts), format("~w:r~d|~d|@~w~n", [Id, R, C, F])).
 
 solution(Vs, Order, _Types, OI, S) :-
     copy_term(Vs-Order, S-Goals),

@@ -1,0 +1,6 @@
+step    1: family 0.127  rank 1.632  eps 0.103
+step   50: family 0.453  rank 1.575  eps 0.162
+step  100: family 0.485  rank 1.598  eps 0.181
+step  150: family 0.354  rank 1.691  eps 0.211
+step  200: family 0.381  rank 1.603  eps 0.231
+model: experimental_results/2026-12-25_growth_roles/r1_mdl20_inst/model.json

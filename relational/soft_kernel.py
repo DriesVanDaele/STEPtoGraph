@@ -8,7 +8,7 @@
     python -m relational.soft_kernel show relational/soft_kernel.json
 
 Phase 1 of the neural-SLP plan: the derivations stay symbolic
-(relational/patterns.pl), the predicates that compare them are learned.
+(relational/vocabulary.pl), the predicates that compare them are learned.
 Two parts are similar when their pattern instances unify; the hand-written
 kernel (relational/kernel.py) unifies numeric arguments through fixed log
 bins at three widths, or ignores them. Here every numeric argument k of

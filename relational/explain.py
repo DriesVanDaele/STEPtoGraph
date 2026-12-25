@@ -19,6 +19,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PATTERNS = ROOT / "relational" / "patterns.pl"
+ENTITIES = ROOT / "relational" / "entities.pl"
+# composed instances (relational/vocabulary.pl): name -> the patterns it is made of
+COMPOSED = {"surface": ["surface", "face_context"]}
 PRIMITIVES = ROOT / "relational" / "primitives.pl"
 EXPLAIN = ROOT / "relational" / "explain.pl"
 
@@ -102,12 +105,15 @@ def _clauses(text):
     return out
 
 
-def sources(path=PATTERNS, bk=PRIMITIVES):
+def sources(paths=(ENTITIES, PATTERNS), bk=PRIMITIVES):
     """{"patterns": {name: {"clauses": [text], "helpers": [predicate names],
                              "background": [predicate names]}},
         "defs": {predicate name: text of its clauses}}
-    helpers are defined in patterns.pl, background in primitives.pl."""
-    cl = _clauses(Path(path).read_text())
+    helpers are defined in entities.pl or patterns.pl, background in
+    primitives.pl. A composed instance (vocabulary.pl: surface = entities'
+    surface + patterns' face_context) lists the clauses of its parts."""
+    cl = [c for path in ([paths] if isinstance(paths, (str, Path)) else paths)
+          for c in _clauses(Path(path).read_text())]
     defs, in_bk = {}, set()
     for head, pat, text in cl:
         if head != "pattern":
@@ -135,6 +141,10 @@ def sources(path=PATTERNS, bk=PRIMITIVES):
                 continue
             p["helpers"].append(n)
             todo += [m for d in defs[n] for m in calls(d) if m not in p["helpers"]]
+    for name, parts in COMPOSED.items():
+        if all(q in pats for q in parts):
+            pats[name] = {"clauses": [c for q in parts for c in pats[q]["clauses"]],
+                          "helpers": list(dict.fromkeys(h for q in parts for h in pats[q]["helpers"]))}
     for p in pats.values():
         p["background"] = [h for h in p["helpers"] if h in in_bk]
         p["helpers"] = [h for h in p["helpers"] if h not in in_bk]

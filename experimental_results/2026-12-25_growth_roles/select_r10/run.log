@@ -1,0 +1,13 @@
+1223 classes over 440 parts; selectors ['random', 'mdl', 'fl', 'pairs', 'cover', 'all']
+parts     random       natural [[None, None, None, None, None], [None, None, None, None, None], [None, None, None, None, None], [None, None, None, None, None], [None, None, None, None, None]]  acc 0.941  map 0.739  p1 0.929  rho 0.280  (0.0 s)
+parts     mdl          natural [[7], [7], [7], [7], [7]]  acc 0.841  map 0.753  p1 0.836  rho 0.115  (138.4 s)
+parts     fl           natural [[None], [None], [None], [None], [None]]  acc 0.961  map 0.766  p1 0.952  rho 0.291  (4.5 s)
+parts     pairs        natural [[None], [None], [None], [None], [None]]  acc 0.961  map 0.812  p1 0.952  rho 0.280  (60.5 s)
+parts     cover        natural [[None], [None], [None], [None], [None]]  acc 0.961  map 0.782  p1 0.952  rho 0.289  (464.0 s)
+parts     all          natural [[1223], [1223], [1223], [1223], [1223]]  acc 0.961  map 0.761  p1 0.952  rho 0.287  (0.0 s)
+families  random       natural [[None, None, None, None, None]]  map 0.779  p1 0.999  rho 0.294  (0.0 s)
+families  mdl          natural [[6]]  map 0.645  p1 0.778  rho 0.187  (12.5 s)
+families  fl           natural [[None]]  map 0.750  p1 1.000  rho 0.299  (1.0 s)
+families  pairs        natural [[None]]  map 0.819  p1 1.000  rho 0.293  (9.9 s)
+families  cover        natural [[None]]  map 0.825  p1 1.000  rho 0.294  (99.8 s)
+families  all          natural [[1223]]  map 0.807  p1 1.000  rho 0.296  (0.0 s)

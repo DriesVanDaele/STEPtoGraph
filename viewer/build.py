@@ -37,7 +37,7 @@ parts instead of the number of pairs in one file. Writes viewer/data/:
   all/C/match/I.json  match explanations of the pairs (I, J), I < J: every pair
                       if there are at most 2000, else every model with its
                       --neighbours nearest neighbours under the match
-  logic/sources.json  every pattern's clauses as written in relational/patterns.pl
+  logic/sources.json  every pattern's clauses as written in relational/entities.pl and patterns.pl
   logic/C/G/M.json    per model the proof of every distinct pattern instance and,
                       for every feature pattern it lacks, why not
                       (relational/explain.py)
@@ -94,7 +94,7 @@ DESCRIPTIONS = {
     "types-canon": "histogram of node labels of the canonical graph",
     "wl3-canon": "Weisfeiler-Lehman (3 iterations) on the canonical graph",
     "wl2-canon": "Weisfeiler-Lehman (2 iterations) on the canonical graph",
-    "rel": "relational pattern kernel: shared pattern instances (relational/patterns.pl)",
+    "rel": "relational pattern kernel: shared pattern instances (relational/vocabulary.pl)",
     "rel-log": "relational pattern kernel, counts damped to log(1 + n)",
     "rel-block": "relational pattern kernel, each pattern weighted by pattern_weights.csv",
     "rel-log-block": "relational pattern kernel, log-damped counts, per-pattern weights",
