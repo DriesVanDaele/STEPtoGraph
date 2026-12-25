@@ -93,6 +93,15 @@ equally good matchings no longer adds to the score. The "marginals" become the
 0/1 choice: under --size-cost a chosen pair pays its size factor, under --joint
 an edge pair needs its faces to be paired in the best face matching.
 
+Attached patterns (--instances FILE, stored in the model; --no-base to leave
+out patterns.pl's instances): the output of relational/attach_measures.pl,
+the instances of mined patterns with the measurements their literals leave
+free, become pattern types like any other (one per pattern id, its values
+the measurements). A grouped line (*N) enters orbits as N identical
+instances. An undefined measurement (none) is the value 0 with a type of its
+own (none@k), so that it only meets other undefined ones. Explanations show
+such a group as one instance.
+
 Correspondence in explanations (joint): faces and edges pair under one
 objective, the score's own pair terms: choose a one-to-one face pairing that
 maximises
@@ -154,8 +163,8 @@ class Parts:
     or an orbit's copies)."""
 
     def __init__(self, fact_files, patterns=STRUCT, vocab=None, orbits=False, count_step=False, soft_sides=False,
-                 size_cost=False, joint=False, best=False):
-        derived = derive([str(f) for f in fact_files], support=True)
+                 size_cost=False, joint=False, best=False, instances=None, base=True):
+        derived = self.load_derived(fact_files, base, instances)
         rows = []
         self.members = []
         self.size_cost = size_cost
@@ -163,14 +172,17 @@ class Parts:
         self.best = best
         self.links = []                        # per part: {adjacency row: (surface row, surface row)}
         assert orbits or not joint, "--joint needs --orbits"
-        self.support = [[sup for _, sup in derived[str(f)]] for f in fact_files]
+        self.support = [[sup for _, sup, _, _ in derived[str(f)]] for f in fact_files]
         self.fact_files = [str(f) for f in fact_files]
         for f in fact_files:
-            inst, pos = [], []
-            for q, (d, _) in enumerate(derived[str(f)]):
+            inst, pos, mult = [], [], []
+            for q, (d, _, n, attached) in enumerate(derived[str(f)]):
                 name, args = d[0], d[1:]
-                if patterns is not None and name not in patterns:
+                if not attached and patterns is not None and name not in patterns:
                     continue
+                if attached:                   # an undefined measurement: value 0, and a type of its own
+                    undefined = tuple(f"none@{k}" for k, a in enumerate(args) if a == "none")
+                    args = tuple("0.0" if a == "none" else a for a in args)
                 vals = [round(v, 6) for v in (numeric(a) for a in args) if v is not None]
                 meas = [kind_of(a) == "real" for a in args if numeric(a) is not None]
                 sym, signs = [], []
@@ -183,14 +195,19 @@ class Parts:
                         signs.append(SIGN[k[2]])
                     else:
                         sym.append(a)
+                if attached:
+                    sym.extend(undefined)
                 if soft_sides and name == "surface" and signs and signs[0] < 0:
                     vals[1], vals[2] = vals[2], vals[1]          # edge counts relative to the face's side
-                inst.append((name, tuple(sym), vals + signs, meas + [False] * len(signs)))
-                pos.append([q])
+                copies = 1 if orbits else n
+                for _ in range(copies):
+                    inst.append((name, tuple(sym), vals + signs, meas + [False] * len(signs)))
+                    pos.append([q])
+                    mult.append(n if orbits else 1)
             sup = self.support[len(rows)]
             extra = self.edge_faces(inst, pos, sup) if joint else None
             if orbits:
-                inst, pos = self.orbits(inst, pos, count_step, extra)
+                inst, pos = self.orbits(inst, pos, count_step, extra, mult)
             if joint:
                 self.links.append(self.link_rows(inst, pos, sup, extra))
             rows.append(inst)
@@ -216,6 +233,26 @@ class Parts:
             self.groups.append({t: torch.tensor(v) for t, v in g.items()})
         self.types = types
         self.type_key = {t: k for k, t in types.items()}
+
+    @staticmethod
+    def load_derived(fact_files, base, instances):
+        """{fact file: [(instance, support, count, attached)]}: patterns.pl's instances (base)
+        followed by those of an attach_measures.pl output file (instances, grouped lines
+        with *N kept as one entry with count N)."""
+        files = [str(f) for f in fact_files]
+        out = {f: [] for f in files}
+        if base:
+            for f, lst in derive(files, support=True).items():
+                out[f] = [(d, sup, 1, False) for d, sup in lst]
+        if instances:
+            from relational.kernel import parse_instances
+            att = parse_instances(Path(instances).read_text(), support=True, counts=True)
+            att = {str(Path(k).resolve()): v for k, v in att.items()}
+            for f in files:
+                key = str(Path(f).resolve())
+                assert key in att, f"{f} has no entry in {instances}"
+                out[f] += [(d, sup, n, True) for d, sup, n in att[key]]
+        return out
 
     @staticmethod
     def face_key(sym, vals):
@@ -244,19 +281,21 @@ class Parts:
         return out
 
     @staticmethod
-    def orbits(inst, pos, count_step=False, extra=None):
+    def orbits(inst, pos, count_step=False, extra=None, mult=None):
         """Identical instances -> one, with log(1 + n) (and 10 n) appended to its values;
-        with extra ({derive pos: key}) instances also agree on their extra key."""
+        with extra ({derive pos: key}) instances also agree on their extra key; mult: how
+        many identical instances each entry stands for (default 1)."""
         groups = {}
-        for (name, sym, vals, meas), q in zip(inst, pos):
+        for i, ((name, sym, vals, meas), q) in enumerate(zip(inst, pos)):
             key = (name, sym, tuple(round(v, ORBIT_DIGITS) for v in vals), (extra or {}).get(q[0]))
-            groups.setdefault(key, ([], [], meas))
+            groups.setdefault(key, ([], [], meas, [0]))
             groups[key][0].append(vals)
             groups[key][1].extend(q)
+            groups[key][3][0] += mult[i] if mult else 1
         out, members = [], []
-        for (name, sym, _, _), (vs, qs, meas) in groups.items():
+        for (name, sym, _, _), (vs, qs, meas, (n,)) in groups.items():
             vals = list(vs[0])
-            counts = [round(math.log1p(len(vs)), 6)] + ([10.0 * len(vs)] if count_step else [])
+            counts = [round(math.log1p(n), 6)] + ([10.0 * n] if count_step else [])
             out.append((name, sym, vals + counts, meas + [False] * len(counts)))
             members.append(qs)
         return out, members
@@ -852,7 +891,10 @@ class Similarity:
 
 def parts_options(args, meta):
     """Parts options: from the command line, else as the model was trained."""
-    return {k: bool(getattr(args, k, False) or meta.get(k)) for k in PARTS_OPTIONS}
+    opts = {k: bool(getattr(args, k, False) or meta.get(k)) for k in PARTS_OPTIONS}
+    opts["instances"] = getattr(args, "instances", None) or meta.get("instances")
+    opts["base"] = not (getattr(args, "no_base", False) or meta.get("base") is False)
+    return opts
 
 
 def similarity(args):
@@ -963,6 +1005,8 @@ def main():
     s.add_argument("--size-cost", action="store_true", help="measurements cost on pairs, structure decides pairing")
     s.add_argument("--joint", action="store_true", help="edge pairs need their faces to pair (needs --orbits)")
     s.add_argument("--best", action="store_true", help="score the best matching, not the sum over matchings")
+    s.add_argument("--instances", default=None, help="attach_measures.pl output: extra pattern instances")
+    s.add_argument("--no-base", action="store_true", help="without patterns.pl's instances (only --instances)")
     s.set_defaults(func=similarity)
     x = sub.add_parser("explain")
     x.add_argument("--rule", default="match", choices=["match"])
@@ -976,6 +1020,8 @@ def main():
     x.add_argument("--size-cost", action="store_true", help="measurements cost on pairs, structure decides pairing")
     x.add_argument("--joint", action="store_true", help="edge pairs need their faces to pair (needs --orbits)")
     x.add_argument("--best", action="store_true", help="score the best matching, not the sum over matchings")
+    x.add_argument("--instances", default=None, help="attach_measures.pl output: extra pattern instances")
+    x.add_argument("--no-base", action="store_true", help="without patterns.pl's instances (only --instances)")
     x.set_defaults(func=explain)
     t = sub.add_parser("train")
     t.add_argument("--rule", default="match", choices=sorted(RULES))
@@ -992,6 +1038,8 @@ def main():
     t.add_argument("--size-cost", action="store_true", help="measurements cost on pairs, structure decides pairing")
     t.add_argument("--joint", action="store_true", help="edge pairs need their faces to pair (needs --orbits)")
     t.add_argument("--best", action="store_true", help="score the best matching, not the sum over matchings")
+    t.add_argument("--instances", default=None, help="attach_measures.pl output: extra pattern instances")
+    t.add_argument("--no-base", action="store_true", help="without patterns.pl's instances (only --instances)")
     t.set_defaults(func=train)
     w = sub.add_parser("show")
     w.add_argument("model")

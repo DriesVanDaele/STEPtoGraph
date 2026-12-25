@@ -1,0 +1,9 @@
+3068 classes over 440 parts; selectors ['lasso']
+    lasso: 63 classes with pi >= 0.6; q = 80 of p = 3068: E[V] <= 10.5
+    lasso: 65 classes with pi >= 0.6; q = 80 of p = 3068: E[V] <= 10.4
+    lasso: 68 classes with pi >= 0.6; q = 83 of p = 3068: E[V] <= 11.3
+    lasso: 63 classes with pi >= 0.6; q = 81 of p = 3068: E[V] <= 10.6
+    lasso: 67 classes with pi >= 0.6; q = 82 of p = 3068: E[V] <= 11.1
+parts     lasso        natural [[63], [65], [68], [63], [67]]  acc 0.964  map 0.780  p1 0.954  rho 0.250  (654.4 s)
+    lasso: 139 classes with pi >= 0.6; q = 156 of p = 3068: E[V] <= 39.5
+families  lasso        natural [[139]]  map 0.797  p1 0.981  rho 0.291  (59.8 s)

@@ -1,0 +1,157 @@
+{
+ "steps": 200,
+ "seed": 0,
+ "selection": "experimental_results/2026-12-25_pattern_selection/baselines/selection_mdl.json",
+ "selector": "mdl",
+ "k": 20,
+ "mode": "only",
+ "patterns": {
+  "c172": "?- perpendicular(F0, F1), side(F0, concave).",
+  "c473": "?- coaxial(F0, F1), side(F0, concave), smaller_radius(F2, F1).",
+  "c235": "?- convexity(E0, concave), curve(E1, circle), face_edge(F0, E0), face_edge(F0, E1).",
+  "c624": "?- congruent(F0, F1), parallel(F0, F2), same_area(F2, F3), surface(F0, cylinder), surface(F2, plane).",
+  "c1560": "?- side(F0, convex), smaller_radius(F0, F1).",
+  "c915": "?- coplanar(F0, F1).",
+  "c274": "?- coaxial(F0, F1).",
+  "c23": "?- side(F0, concave).",
+  "c3": "?- curve(E0, circle).",
+  "c54": "?- convexity(E0, concave).",
+  "c76": "?- convexity(E0, concave), equal_length(E0, E1).",
+  "c322": "?- coaxial(F0, F1), side(F0, convex).",
+  "c387": "?- coaxial(F0, F1), side(F0, concave).",
+  "c366": "?- coaxial(F0, F1), smaller_radius(F0, F2).",
+  "c826": "?- convexity(E0, concave), curve(E0, circle).",
+  "c1742": "?- adjacent(F0, F1, E0), smaller_radius(F0, F1).",
+  "c379": "?- coaxial(F0, F1), smaller_radius(F2, F0).",
+  "c133": "?- congruent(F0, F1), surface(F0, cylinder).",
+  "c161": "?- side(F0, convex).",
+  "c174": "?- smaller_radius(F0, F1)."
+ },
+ "attach_seconds": 20.3,
+ "instances": {
+  "c235": {
+   "total": 2016,
+   "max": 181,
+   "parts": 233
+  },
+  "c3": {
+   "total": 4445,
+   "max": 87,
+   "parts": 408
+  },
+  "c54": {
+   "total": 2177,
+   "max": 61,
+   "parts": 310
+  },
+  "c76": {
+   "total": 90061,
+   "max": 7141,
+   "parts": 282
+  },
+  "c826": {
+   "total": 223,
+   "max": 12,
+   "parts": 116
+  },
+  "c161": {
+   "total": 795,
+   "max": 34,
+   "parts": 253
+  },
+  "c274": {
+   "total": 3849,
+   "max": 595,
+   "parts": 224
+  },
+  "c322": {
+   "total": 6724,
+   "max": 1156,
+   "parts": 212
+  },
+  "c23": {
+   "total": 1625,
+   "max": 25,
+   "parts": 368
+  },
+  "c174": {
+   "total": 6383,
+   "max": 360,
+   "parts": 247
+  },
+  "c1560": {
+   "total": 306,
+   "max": 16,
+   "parts": 76
+  },
+  "c1742": {
+   "total": 584,
+   "max": 36,
+   "parts": 68
+  },
+  "c172": {
+   "total": 12222,
+   "max": 784,
+   "parts": 248
+  },
+  "c473": {
+   "total": 4304,
+   "max": 324,
+   "parts": 147
+  },
+  "c624": {
+   "total": 11080,
+   "max": 864,
+   "parts": 147
+  },
+  "c387": {
+   "total": 974,
+   "max": 49,
+   "parts": 195
+  },
+  "c366": {
+   "total": 5562,
+   "max": 561,
+   "parts": 134
+  },
+  "c379": {
+   "total": 71418,
+   "max": 10965,
+   "parts": 164
+  },
+  "c133": {
+   "total": 9912,
+   "max": 612,
+   "parts": 262
+  },
+  "c915": {
+   "total": 741,
+   "max": 36,
+   "parts": 108
+  }
+ },
+ "map": 0.8301593416317876,
+ "p1": 1.0,
+ "rho": 0.4204926276331847,
+ "per_family_map": {
+  "bolt": 0.9999999999999998,
+  "cam": 0.9220631143236444,
+  "gear": 0.6505278895559548,
+  "hex_nut": 0.8684485191989868,
+  "housing": 0.5726729221976775,
+  "l_bracket": 0.6275622877780386,
+  "pillow_block": 0.9999999999999998,
+  "z_bracket": 1.0
+ },
+ "per_family_rho": {
+  "bolt": 0.41482456140350876,
+  "cam": 0.35552631578947375,
+  "gear": 0.6449999999999999,
+  "hex_nut": 0.31114035087719294,
+  "housing": 0.3752568105391619,
+  "l_bracket": 0.3964035087719298,
+  "pillow_block": 0.46000000000000013,
+  "z_bracket": 0.4057894736842105
+ },
+ "train_seconds": 296.8
+}

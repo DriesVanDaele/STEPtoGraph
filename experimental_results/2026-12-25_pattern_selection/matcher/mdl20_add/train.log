@@ -1,0 +1,6 @@
+step    1: family 0.150  rank 1.607  eps 0.097
+step   50: family 0.442  rank 1.565  eps 0.151
+step  100: family 0.471  rank 1.601  eps 0.162
+step  150: family 0.406  rank 1.651  eps 0.18
+step  200: family 0.385  rank 1.605  eps 0.188
+model: experimental_results/2026-12-25_pattern_selection/matcher/mdl20_add/model.json

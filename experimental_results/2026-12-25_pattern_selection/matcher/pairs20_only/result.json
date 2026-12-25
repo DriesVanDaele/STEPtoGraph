@@ -1,0 +1,157 @@
+{
+ "steps": 200,
+ "seed": 0,
+ "selection": "experimental_results/2026-12-25_pattern_selection/selectors/selection_pairs.json",
+ "selector": "pairs",
+ "k": 20,
+ "mode": "only",
+ "patterns": {
+  "c80": "?- adjacent(F0, F1, E0), curve(E0, line), perpendicular(F0, F2), perpendicular(F1, F2).",
+  "c235": "?- convexity(E0, concave), curve(E1, circle), face_edge(F0, E0), face_edge(F0, E1).",
+  "c378": "?- curve(E0, circle), curve(E1, line), face_edge(F0, E0), face_edge(F0, E1), same_area(F0, F1).",
+  "c475": "?- congruent(F0, F1), congruent(F2, F3), parallel(F0, F2), same_radius(F0, F3).",
+  "c534": "?- congruent(F0, F1), parallel(F0, F2), same_radius(F2, F3), surface(F0, plane).",
+  "c157": "?- adjacent(F0, F1, E0), convexity(E0, convex), parallel(F0, F1), same_area(F0, F2), side(F1, concave).",
+  "c409": "?- parallel(F0, F1), parallel(F0, F2), parallel(F1, F2), perpendicular(F0, F3), side(F3, concave).",
+  "c335": "?- convexity(E0, concave), face_edge(F0, E0), same_area(F0, F1).",
+  "c592": "?- side(F0, concave), smaller_radius(F1, F0).",
+  "c111": "?- congruent(F0, F1), parallel(F0, F2), side(F2, concave), surface(F1, plane).",
+  "c479": "?- adjacent(F0, F1, E0), convexity(E0, convex), convexity(E1, concave), face_edge(F0, E1), surface(F1, cylinder).",
+  "c228": "?- curve(E0, line), face_edge(F0, E0), parallel(F0, F1), same_radius(F1, F2).",
+  "c114": "?- congruent(F0, F1), congruent(F0, F2), congruent(F1, F2).",
+  "c275": "?- curve(E0, line), face_edge(F0, E0), parallel(F0, F1), same_area(F0, F2), surface(F1, cylinder).",
+  "c813": "?- coaxial(F0, F1), same_radius(F0, F2).",
+  "c1265": "?- convexity(E0, concave), coplanar(F0, F1), face_edge(F0, E0).",
+  "c352": "?- adjacent(F0, F1, E0), curve(E0, circle), equal_length(E0, E1), face_edge(F0, E1), surface(F1, cylinder).",
+  "c259": "?- adjacent(F0, F1, E0), congruent(F0, F2), side(F1, concave), surface(F0, plane), surface(F1, cylinder).",
+  "c270": "?- adjacent(F0, F1, E0), convexity(E1, concave), curve(E0, circle), face_edge(F0, E1), surface(F1, cylinder).",
+  "c451": "?- adjacent(F0, F1, E0), coaxial(F0, F2), side(F0, concave), surface(F0, cylinder), surface(F1, plane)."
+ },
+ "attach_seconds": 314.4,
+ "instances": {
+  "c80": {
+   "total": 52132,
+   "max": 1456,
+   "parts": 280
+  },
+  "c235": {
+   "total": 2016,
+   "max": 181,
+   "parts": 233
+  },
+  "c114": {
+   "total": 410157,
+   "max": 42340,
+   "parts": 268
+  },
+  "c228": {
+   "total": 429382,
+   "max": 41616,
+   "parts": 234
+  },
+  "c157": {
+   "total": 9892,
+   "max": 1088,
+   "parts": 253
+  },
+  "c111": {
+   "total": 2774,
+   "max": 144,
+   "parts": 269
+  },
+  "c259": {
+   "total": 1324,
+   "max": 24,
+   "parts": 228
+  },
+  "c378": {
+   "total": 34292,
+   "max": 2176,
+   "parts": 197
+  },
+  "c534": {
+   "total": 17712,
+   "max": 1104,
+   "parts": 165
+  },
+  "c409": {
+   "total": 107601,
+   "max": 8820,
+   "parts": 190
+  },
+  "c592": {
+   "total": 1250,
+   "max": 64,
+   "parts": 151
+  },
+  "c275": {
+   "total": 351070,
+   "max": 42840,
+   "parts": 223
+  },
+  "c451": {
+   "total": 1276,
+   "max": 68,
+   "parts": 180
+  },
+  "c475": {
+   "total": 1059804,
+   "max": 146880,
+   "parts": 154
+  },
+  "c479": {
+   "total": 1257,
+   "max": 72,
+   "parts": 175
+  },
+  "c352": {
+   "total": 17440,
+   "max": 1088,
+   "parts": 204
+  },
+  "c270": {
+   "total": 1626,
+   "max": 156,
+   "parts": 183
+  },
+  "c813": {
+   "total": 57050,
+   "max": 8976,
+   "parts": 88
+  },
+  "c335": {
+   "total": 63939,
+   "max": 5280,
+   "parts": 210
+  },
+  "c1265": {
+   "total": 1846,
+   "max": 92,
+   "parts": 88
+  }
+ },
+ "map": 0.8581276897550205,
+ "p1": 0.99375,
+ "rho": 0.4222753609105549,
+ "per_family_map": {
+  "bolt": 0.9546910755148741,
+  "cam": 0.9999999999999998,
+  "gear": 0.6416216220065438,
+  "hex_nut": 0.903164392113698,
+  "housing": 0.5675919002638065,
+  "l_bracket": 0.7979525281412425,
+  "pillow_block": 1.0,
+  "z_bracket": 0.9999999999999997
+ },
+ "per_family_rho": {
+  "bolt": 0.4476724947409087,
+  "cam": 0.5066666666666666,
+  "gear": 0.5010898545785402,
+  "hex_nut": 0.3297368421052631,
+  "housing": 0.3428615905965694,
+  "l_bracket": 0.3196491228070175,
+  "pillow_block": 0.4299122807017544,
+  "z_bracket": 0.5006140350877193
+ },
+ "train_seconds": 125.6
+}

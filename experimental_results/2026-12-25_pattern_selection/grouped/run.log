@@ -1,0 +1,21 @@
+1906 classes over 440 parts; selectors ['random', 'mdl', 'fl', 'pairs', 'cover', 'lasso', 'all']
+parts     random       natural [[None, None, None, None, None], [None, None, None, None, None], [None, None, None, None, None], [None, None, None, None, None], [None, None, None, None, None]]  acc 0.940  map 0.742  p1 0.930  rho 0.286  (0.0 s)
+parts     mdl          natural [[7], [7], [8], [7], [9]]  acc 0.868  map 0.773  p1 0.857  rho 0.104  (190.3 s)
+parts     fl           natural [[None], [None], [None], [None], [None]]  acc 0.964  map 0.767  p1 0.954  rho 0.294  (9.6 s)
+parts     pairs        natural [[None], [None], [None], [None], [None]]  acc 0.964  map 0.820  p1 0.954  rho 0.283  (61.7 s)
+parts     cover        natural [[None], [None], [None], [None], [None]]  acc 0.961  map 0.770  p1 0.952  rho 0.295  (398.4 s)
+    lasso: 43 classes with pi >= 0.6; q = 53 of p = 1906: E[V] <= 7.3
+    lasso: 46 classes with pi >= 0.6; q = 54 of p = 1906: E[V] <= 7.6
+    lasso: 47 classes with pi >= 0.6; q = 55 of p = 1906: E[V] <= 7.9
+    lasso: 43 classes with pi >= 0.6; q = 56 of p = 1906: E[V] <= 8.3
+    lasso: 50 classes with pi >= 0.6; q = 57 of p = 1906: E[V] <= 8.4
+parts     lasso        natural [[43], [46], [47], [43], [50]]  acc 0.964  map 0.781  p1 0.954  rho 0.252  (377.7 s)
+parts     all          natural [[1906], [1906], [1906], [1906], [1906]]  acc 0.964  map 0.769  p1 0.954  rho 0.298  (0.0 s)
+families  random       natural [[None, None, None, None, None]]  map 0.789  p1 0.996  rho 0.293  (0.0 s)
+families  mdl          natural [[6]]  map 0.600  p1 0.704  rho 0.181  (18.4 s)
+families  fl           natural [[None]]  map 0.751  p1 1.000  rho 0.296  (1.6 s)
+families  pairs        natural [[None]]  map 0.825  p1 1.000  rho 0.289  (6.5 s)
+families  cover        natural [[None]]  map 0.830  p1 1.000  rho 0.297  (102.7 s)
+    lasso: 81 classes with pi >= 0.6; q = 89 of p = 1906: E[V] <= 20.9
+families  lasso        natural [[81]]  map 0.795  p1 0.994  rho 0.283  (42.7 s)
+families  all          natural [[1906]]  map 0.821  p1 1.000  rho 0.296  (0.0 s)
