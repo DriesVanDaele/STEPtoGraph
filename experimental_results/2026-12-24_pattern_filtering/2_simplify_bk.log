@@ -1,0 +1,2 @@
+{'classes': 3068, 'rules': 1801, 'axioms': 635, 'closed_checked': 27394, 'literals_closed': 136969, 'literals_reduced': 129661, 'literals_core': 126796, 'closed_with_reduction': 6914, 'closed_with_core_reduction': 9096, 'explained_classes': 1713, 'explained_closed': 16383, 'representatives_changed': 0, 'chase_timeouts': 1069, 'seconds': 4101}
+4103.99 s 330452 KB
