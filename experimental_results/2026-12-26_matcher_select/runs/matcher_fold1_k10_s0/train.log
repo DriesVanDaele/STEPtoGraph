@@ -1,0 +1,6 @@
+step    1: family 0.199  rank 1.976  eps 0.103
+step   50: family 0.901  rank 1.565  eps 0.155
+step  100: family 0.659  rank 1.609  eps 0.131
+step  150: family 0.674  rank 1.572  eps 0.124
+step  200: family 0.715  rank 1.649  eps 0.116
+model: /home/driesvd/Downloads/STEPtoGraph/experimental_results/2026-12-26_matcher_select/runs/matcher_fold1_k10_s0/model.json

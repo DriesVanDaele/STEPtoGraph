@@ -1,0 +1,32 @@
+{
+ "fold": 1,
+ "families": [
+  "hinge",
+  "profile",
+  "ribbed_plate",
+  "shaft"
+ ],
+ "seed": 0,
+ "sources": "entities,experimental_results/2026-12-26_role_selection/diagnostics/drop_one/programs/only_plane_gap.pl",
+ "roles": null,
+ "role_measures": false,
+ "instances": null,
+ "eval_split": "cv1-val",
+ "train_split": "cv1-fit",
+ "map": 0.9620922651982635,
+ "p1": 1.0,
+ "rho": 0.5149342105263158,
+ "per_family_map": {
+  "hinge": 0.9999999999999997,
+  "profile": 0.8812622688507193,
+  "ribbed_plate": 0.985620959002711,
+  "shaft": 0.9814858329396241
+ },
+ "per_family_rho": {
+  "hinge": 0.5212280701754386,
+  "profile": 0.4996491228070177,
+  "ribbed_plate": 0.4171929824561403,
+  "shaft": 0.6216666666666666
+ },
+ "train_seconds": 748.4
+}

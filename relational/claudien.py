@@ -49,7 +49,8 @@ convexity/2, curve/2; relations face_edge/2, adjacent/3, coaxial/2,
 parallel/2, perpendicular/2, coplanar/2, concentric/2, congruent/2 and the
 size comparisons same_radius/2, smaller_radius/2, same_area/2, equal_length/2
 (between distinct entities); head-only the defined predicates of B. With
---with between also Hilbert's order between/3 (EXTRA_REL). Not in
+--with between,consecutive also Hilbert's order between/3 and its
+neighbour relation consecutive/2 (EXTRA_REL). Not in
 the bias: smaller_area/2 and shorter/2 (dense orders, half of all pairs) and
 numbers of their own (counts, values).
 """
@@ -91,6 +92,7 @@ REL = {                                     # predicate: (types, symmetry; see s
 }
 EXTRA_REL = {                               # optional relations (--with)
     "between": (("face", "face", "face"), (2, 1, 0)),   # symmetric in the outer planes
+    "consecutive": (("face", "face"), True),            # parallel planes, none between
 }
 PREFIX = {"face": "F", "edge": "E"}       # type: variable prefix (one capital letter)
 TYPE_OF = {v: t for t, v in PREFIX.items()}

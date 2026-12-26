@@ -1,0 +1,6 @@
+step    1: family 0.164  rank 2.005  eps 0.103
+step   50: family 0.502  rank 1.593  eps 0.15
+step  100: family 0.617  rank 1.687  eps 0.161
+step  150: family 0.572  rank 1.612  eps 0.179
+step  200: family 0.626  rank 1.573  eps 0.186
+model: experimental_results/2026-12-26_encoding_cv/description/fold2/model.json

@@ -1,0 +1,29 @@
+{
+ "fold": 3,
+ "families": [
+  "flange",
+  "pulley",
+  "tube"
+ ],
+ "seed": 0,
+ "sources": "entities,experimental_results/2026-12-26_role_selection/diagnostics/drop_one/programs/only_plane_gap.pl",
+ "roles": null,
+ "role_measures": false,
+ "instances": null,
+ "eval_split": "cv3-val",
+ "train_split": "cv3-fit",
+ "map": 0.7885989545072711,
+ "p1": 1.0,
+ "rho": 0.46216374269005844,
+ "per_family_map": {
+  "flange": 0.6715112307404439,
+  "pulley": 0.9999999999999998,
+  "tube": 0.6942856327813691
+ },
+ "per_family_rho": {
+  "flange": 0.4355263157894737,
+  "pulley": 0.46763157894736845,
+  "tube": 0.4833333333333334
+ },
+ "train_seconds": 598.5
+}

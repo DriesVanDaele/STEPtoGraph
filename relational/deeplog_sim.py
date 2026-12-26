@@ -111,7 +111,10 @@ hand-written face context does in the vocabulary, instead of being matched
 as instances of their own. With --role-measures (stored too) each role also
 brings the means of the pattern's values over the entity's instances in that
 role, as measurements (charged by the size term, as an instance's): roles
-then say how, not only how often, an entity takes part in a pattern. An
+then say how, not only how often, an entity takes part in a pattern. With
+--role-counts-measured (stored too) the counts are measurements as well:
+they are charged by the size term and no longer decide which rows pair.
+An
 entity without the role, or a value undefined in its instances, gets the
 floor value (log 1e-4) that every such entity shares.
 
@@ -191,7 +194,7 @@ class Parts:
 
     def __init__(self, fact_files, patterns=STRUCT, vocab=None, orbits=False, count_step=False, soft_sides=False,
                  size_cost=False, joint=False, best=False, instances=None, base=True, sources=None, roles=None,
-                 role_measures=False, role_columns=None):
+                 role_measures=False, role_columns=None, role_counts_measured=False):
         sources = ("vocabulary",) if sources is None else tuple(sources)
         derived = self.load_derived(fact_files, sources if base else (), instances)
         role_of, face_roles, edge_roles, width = self.load_roles(fact_files, roles, role_columns)
@@ -258,7 +261,7 @@ class Parts:
                     names = face_roles if name == "surface" else edge_roles
                     have = ents.get(dsup[0], {})
                     vals = vals + [round(math.log1p(have.get(r, (0, []))[0]), 6) for r in names]
-                    meas = meas + [False] * len(names)
+                    meas = meas + [role_counts_measured] * len(names)
                     cols = cols + [f"role {r}: instances" for r in names]
                     if role_measures:
                         # and the means of the pattern's values over those instances, as measurements
@@ -1029,6 +1032,7 @@ def parts_options(args, meta):
     opts["roles"] = getattr(args, "roles", None) or meta.get("roles")
     opts["role_measures"] = bool(getattr(args, "role_measures", False) or meta.get("role_measures", False))
     opts["role_columns"] = meta.get("role_columns")
+    opts["role_counts_measured"] = bool(getattr(args, "role_counts_measured", False) or meta.get("role_counts_measured", False))
     return opts
 
 
@@ -1148,6 +1152,8 @@ def main():
                      help="attach_measures.pl --roles output: faces and edges described by their roles in mined patterns")
     s.add_argument("--role-measures", action="store_true",
                      help="with --roles, also the means of the patterns' values per role, as measurements")
+    s.add_argument("--role-counts-measured", action="store_true",
+                     help="with --roles, the role counts as measurements (size term) instead of structure")
     s.add_argument("--sources", default=None,
                      help="instance programs, comma separated: vocabulary (default; the frozen vocabulary), "
                           "entities (faces and edges), patterns (hand-written, context as its own instance)")
@@ -1170,6 +1176,8 @@ def main():
                      help="attach_measures.pl --roles output: faces and edges described by their roles in mined patterns")
     x.add_argument("--role-measures", action="store_true",
                      help="with --roles, also the means of the patterns' values per role, as measurements")
+    x.add_argument("--role-counts-measured", action="store_true",
+                     help="with --roles, the role counts as measurements (size term) instead of structure")
     x.add_argument("--sources", default=None,
                      help="instance programs, comma separated: vocabulary (default; the frozen vocabulary), "
                           "entities (faces and edges), patterns (hand-written, context as its own instance)")
@@ -1182,7 +1190,7 @@ def main():
     t.add_argument("--l2", type=float, default=1e-3)
     t.add_argument("--lr", type=float, default=0.03)
     t.add_argument("--seed", type=int, default=0)
-    t.add_argument("--train-split", default="train", choices=["train", "fit"],
+    t.add_argument("--train-split", default="train", choices=["train", "fit"] + [f"cv{k}-fit" for k in range(4)],
                    help="families to train on: the 14 training families, or the 10 'fit' families "
                         "(simbench.families.data.VAL_FAMILIES held out for validation)")
     t.add_argument("--out", required=True)
@@ -1198,6 +1206,8 @@ def main():
                      help="attach_measures.pl --roles output: faces and edges described by their roles in mined patterns")
     t.add_argument("--role-measures", action="store_true",
                      help="with --roles, also the means of the patterns' values per role, as measurements")
+    t.add_argument("--role-counts-measured", action="store_true",
+                     help="with --roles, the role counts as measurements (size term) instead of structure")
     t.add_argument("--sources", default=None,
                      help="instance programs, comma separated: vocabulary (default; the frozen vocabulary), "
                           "entities (faces and edges), patterns (hand-written, context as its own instance)")

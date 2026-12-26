@@ -1,0 +1,6 @@
+step    1: family 0.167  rank 1.799  eps 0.103
+step   50: family 0.353  rank 1.598  eps 0.148
+step  100: family 0.389  rank 1.649  eps 0.184
+step  150: family 0.410  rank 1.582  eps 0.218
+step  200: family 0.384  rank 1.558  eps 0.233
+model: experimental_results/2026-12-26_encoding_cv/vocabulary/fold2/model.json

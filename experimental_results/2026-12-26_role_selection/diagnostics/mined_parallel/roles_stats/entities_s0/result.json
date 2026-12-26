@@ -1,0 +1,22 @@
+{
+ "seed": 0,
+ "roles": "experimental_results/2026-12-26_role_selection/diagnostics/mined_parallel/roles_stats/roles.txt",
+ "eval_split": "val",
+ "train_split": "fit",
+ "map": 0.9591959354845905,
+ "p1": 1.0,
+ "rho": 0.47791666666666666,
+ "per_family_map": {
+  "collar": 0.9999999999999997,
+  "pocket_plate": 0.857075046210617,
+  "u_channel": 0.9999999999999997,
+  "washer": 0.9797086957277454
+ },
+ "per_family_rho": {
+  "collar": 0.2657017543859649,
+  "pocket_plate": 0.4182456140350877,
+  "u_channel": 0.7035964912280701,
+  "washer": 0.5241228070175439
+ },
+ "train_seconds": 266.2
+}

@@ -1,0 +1,8 @@
+random fold 0 k=10 s=0: mAP 0.963 rho 0.406
+random fold 0 k=50 s=0: mAP 0.964 rho 0.421
+random fold 1 k=10 s=0: mAP 0.973 rho 0.468
+random fold 1 k=50 s=0: mAP 0.943 rho 0.480
+random fold 2 k=10 s=0: mAP 1.000 rho 0.438
+random fold 2 k=50 s=0: mAP 0.955 rho 0.452
+random fold 3 k=10 s=0: mAP 0.771 rho 0.466
+random fold 3 k=50 s=0: mAP 0.743 rho 0.452

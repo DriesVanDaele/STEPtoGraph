@@ -1,0 +1,33 @@
+{
+ "fold": 0,
+ "families": [
+  "collar",
+  "pocket_plate",
+  "u_channel",
+  "washer"
+ ],
+ "seed": 0,
+ "sources": "entities",
+ "roles": "experimental_results/2026-12-26_encoding_cv/par_cons/roles.txt",
+ "role_measures": true,
+ "role_counts_measured": true,
+ "instances": null,
+ "eval_split": "cv0-val",
+ "train_split": "cv0-fit",
+ "map": 0.9589371518935185,
+ "p1": 1.0,
+ "rho": 0.45622807017543854,
+ "per_family_map": {
+  "collar": 0.9999999999999997,
+  "pocket_plate": 0.857075046210617,
+  "u_channel": 0.9999999999999997,
+  "washer": 0.9786735613634573
+ },
+ "per_family_rho": {
+  "collar": 0.26947368421052625,
+  "pocket_plate": 0.4487719298245613,
+  "u_channel": 0.5850000000000001,
+  "washer": 0.5216666666666667
+ },
+ "train_seconds": 487.7
+}

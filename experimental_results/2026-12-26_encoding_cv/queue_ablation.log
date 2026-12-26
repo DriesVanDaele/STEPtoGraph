@@ -1,0 +1,6 @@
+hw_patterns: CV over 14 families: mAP 0.938 rho 0.489
+hw_without_plane_gap: CV over 14 families: mAP 0.943 rho 0.455
+hw_without_holes: CV over 14 families: mAP 0.930 rho 0.486
+hw_without_coaxial: CV over 14 families: mAP 0.939 rho 0.489
+hw_without_repetition: CV over 14 families: mAP 0.937 rho 0.491
+done

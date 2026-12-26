@@ -1,0 +1,29 @@
+{
+ "fold": 2,
+ "families": [
+  "hole_plate",
+  "knob",
+  "lid"
+ ],
+ "seed": 0,
+ "sources": "entities",
+ "roles": "experimental_results/2026-12-26_role_selection/diagnostics/mined_parallel/roles_mean/roles.txt",
+ "role_measures": true,
+ "instances": null,
+ "eval_split": "cv2-val",
+ "train_split": "cv2-fit",
+ "map": 0.9999999999999999,
+ "p1": 1.0,
+ "rho": 0.4310526315789474,
+ "per_family_map": {
+  "hole_plate": 0.9999999999999998,
+  "knob": 0.9999999999999998,
+  "lid": 0.9999999999999998
+ },
+ "per_family_rho": {
+  "hole_plate": 0.5602631578947368,
+  "knob": 0.41561403508771927,
+  "lid": 0.31728070175438605
+ },
+ "train_seconds": 837.8
+}

@@ -1,0 +1,6 @@
+step    1: family 0.228  rank 1.802  eps 0.103
+step   50: family 0.378  rank 1.602  eps 0.137
+step  100: family 0.435  rank 1.655  eps 0.164
+step  150: family 0.462  rank 1.586  eps 0.197
+step  200: family 0.435  rank 1.550  eps 0.216
+model: experimental_results/2026-12-26_encoding_cv/hw_without_coaxial/fold2/model.json

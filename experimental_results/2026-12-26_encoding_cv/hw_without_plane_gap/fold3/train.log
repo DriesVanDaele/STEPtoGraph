@@ -1,0 +1,6 @@
+step    1: family 0.235  rank 1.633  eps 0.097
+step   50: family 0.281  rank 1.615  eps 0.132
+step  100: family 0.364  rank 1.511  eps 0.14
+step  150: family 0.261  rank 1.641  eps 0.157
+step  200: family 0.330  rank 1.761  eps 0.161
+model: experimental_results/2026-12-26_encoding_cv/hw_without_plane_gap/fold3/model.json

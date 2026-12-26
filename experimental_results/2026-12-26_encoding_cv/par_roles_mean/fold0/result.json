@@ -1,0 +1,32 @@
+{
+ "fold": 0,
+ "families": [
+  "collar",
+  "pocket_plate",
+  "u_channel",
+  "washer"
+ ],
+ "seed": 0,
+ "sources": "entities",
+ "roles": "experimental_results/2026-12-26_role_selection/diagnostics/mined_parallel/roles_mean/roles.txt",
+ "role_measures": true,
+ "instances": null,
+ "eval_split": "cv0-val",
+ "train_split": "cv0-fit",
+ "map": 0.9597498722837216,
+ "p1": 1.0,
+ "rho": 0.46504385964912276,
+ "per_family_map": {
+  "collar": 0.9999999999999997,
+  "pocket_plate": 0.857075046210617,
+  "u_channel": 0.9999999999999998,
+  "washer": 0.9819244429242694
+ },
+ "per_family_rho": {
+  "collar": 0.27315789473684216,
+  "pocket_plate": 0.38763157894736844,
+  "u_channel": 0.673859649122807,
+  "washer": 0.5255263157894736
+ },
+ "train_seconds": 442.3
+}

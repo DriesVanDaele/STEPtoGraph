@@ -1,0 +1,29 @@
+{
+ "fold": 2,
+ "families": [
+  "hole_plate",
+  "knob",
+  "lid"
+ ],
+ "seed": 0,
+ "sources": "entities,experimental_results/2026-12-26_role_selection/diagnostics/drop_one/programs/without_holes.pl",
+ "roles": null,
+ "role_measures": false,
+ "instances": null,
+ "eval_split": "cv2-val",
+ "train_split": "cv2-fit",
+ "map": 0.9999999999999999,
+ "p1": 1.0,
+ "rho": 0.46394736842105266,
+ "per_family_map": {
+  "hole_plate": 0.9999999999999998,
+  "knob": 0.9999999999999998,
+  "lid": 0.9999999999999998
+ },
+ "per_family_rho": {
+  "hole_plate": 0.5591228070175438,
+  "knob": 0.42815789473684207,
+  "lid": 0.4045614035087719
+ },
+ "train_seconds": 426.9
+}

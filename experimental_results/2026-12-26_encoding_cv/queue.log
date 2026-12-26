@@ -1,0 +1,7 @@
+description: CV over 14 families: mAP 0.938 rho 0.435
+vocabulary: CV over 14 families: mAP 0.942 rho 0.488
+par_roles_mean: CV over 14 families: mAP 0.940 rho 0.466
+par_roles_stats: CV over 14 families: mAP 0.940 rho 0.471
+plane_gap: CV over 14 families: mAP 0.933 rho 0.475
+par_instances: CV over 14 families: mAP 0.939 rho 0.461
+done

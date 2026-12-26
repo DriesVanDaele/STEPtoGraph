@@ -1,0 +1,32 @@
+{
+ "fold": 1,
+ "families": [
+  "hinge",
+  "profile",
+  "ribbed_plate",
+  "shaft"
+ ],
+ "seed": 0,
+ "sources": "entities",
+ "roles": null,
+ "role_measures": false,
+ "instances": "experimental_results/2026-12-26_role_selection/diagnostics/mined_parallel/instances.txt",
+ "eval_split": "cv1-val",
+ "train_split": "cv1-fit",
+ "map": 0.982161396537486,
+ "p1": 1.0,
+ "rho": 0.4874561403508772,
+ "per_family_map": {
+  "hinge": 0.9999999999999997,
+  "profile": 0.9706769487126812,
+  "ribbed_plate": 0.9917365208999636,
+  "shaft": 0.9662321165372992
+ },
+ "per_family_rho": {
+  "hinge": 0.522017543859649,
+  "profile": 0.5370175438596492,
+  "ribbed_plate": 0.44763157894736844,
+  "shaft": 0.44315789473684203
+ },
+ "train_seconds": 732.7
+}

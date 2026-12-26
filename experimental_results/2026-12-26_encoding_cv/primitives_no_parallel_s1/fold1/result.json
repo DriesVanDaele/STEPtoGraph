@@ -1,0 +1,33 @@
+{
+ "fold": 1,
+ "families": [
+  "hinge",
+  "profile",
+  "ribbed_plate",
+  "shaft"
+ ],
+ "seed": 1,
+ "sources": "entities",
+ "roles": "experimental_results/2026-12-26_encoding_cv/primitives/roles_no_parallel.txt",
+ "role_measures": true,
+ "role_counts_measured": false,
+ "instances": null,
+ "eval_split": "cv1-val",
+ "train_split": "cv1-fit",
+ "map": 0.9953615069409885,
+ "p1": 1.0,
+ "rho": 0.49664473684210525,
+ "per_family_map": {
+  "hinge": 0.9999999999999997,
+  "profile": 0.9998684210526315,
+  "ribbed_plate": 0.9853130520440226,
+  "shaft": 0.9962645546673004
+ },
+ "per_family_rho": {
+  "hinge": 0.47929824561403506,
+  "profile": 0.5649122807017544,
+  "ribbed_plate": 0.4964912280701754,
+  "shaft": 0.4458771929824561
+ },
+ "train_seconds": 226.4
+}

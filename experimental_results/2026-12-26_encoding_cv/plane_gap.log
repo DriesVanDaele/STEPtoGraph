@@ -1,0 +1,5 @@
+fold 0 (collar, pocket_plate, u_channel, washer): mAP 0.963 rho 0.461
+fold 1 (hinge, profile, ribbed_plate, shaft): mAP 0.962 rho 0.515
+fold 2 (hole_plate, knob, lid): mAP 1.000 rho 0.452
+fold 3 (flange, pulley, tube): mAP 0.789 rho 0.462
+CV over 14 families: mAP 0.933 rho 0.475

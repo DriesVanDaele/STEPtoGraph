@@ -1,0 +1,29 @@
+{
+ "fold": 3,
+ "families": [
+  "flange",
+  "pulley",
+  "tube"
+ ],
+ "seed": 0,
+ "sources": "entities",
+ "roles": "experimental_results/2026-12-26_encoding_cv/primitives/roles_no_eqlen.txt",
+ "role_measures": true,
+ "instances": null,
+ "eval_split": "cv3-val",
+ "train_split": "cv3-fit",
+ "map": 0.764909216404644,
+ "p1": 1.0,
+ "rho": 0.5146783625730994,
+ "per_family_map": {
+  "flange": 0.619027445589741,
+  "pulley": 0.9999999999999998,
+  "tube": 0.6757002036241911
+ },
+ "per_family_rho": {
+  "flange": 0.3884210526315789,
+  "pulley": 0.6126315789473684,
+  "tube": 0.5429824561403509
+ },
+ "train_seconds": 433.3
+}

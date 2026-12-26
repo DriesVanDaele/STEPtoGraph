@@ -1,0 +1,30 @@
+{
+ "fold": 3,
+ "families": [
+  "flange",
+  "pulley",
+  "tube"
+ ],
+ "seed": 1,
+ "sources": "vocabulary",
+ "roles": null,
+ "role_measures": false,
+ "role_counts_measured": false,
+ "instances": null,
+ "eval_split": "cv3-val",
+ "train_split": "cv3-fit",
+ "map": 0.7828778907072197,
+ "p1": 1.0,
+ "rho": 0.45517543859649123,
+ "per_family_map": {
+  "flange": 0.7423136020915304,
+  "pulley": 0.9996052631578947,
+  "tube": 0.6067148068722339
+ },
+ "per_family_rho": {
+  "flange": 0.4076315789473684,
+  "pulley": 0.4098245614035088,
+  "tube": 0.5480701754385965
+ },
+ "train_seconds": 683.8
+}

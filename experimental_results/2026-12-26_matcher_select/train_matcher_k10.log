@@ -1,0 +1,3 @@
+matcher fold 1 k=10 s=0: mAP 0.964 rho 0.457
+matcher fold 2 k=10 s=0: mAP 1.000 rho 0.466
+matcher fold 3 k=10 s=0: mAP 0.743 rho 0.441

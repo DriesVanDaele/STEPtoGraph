@@ -1,0 +1,32 @@
+{
+ "fold": 1,
+ "families": [
+  "hinge",
+  "profile",
+  "ribbed_plate",
+  "shaft"
+ ],
+ "seed": 0,
+ "sources": "entities,experimental_results/2026-12-26_role_selection/diagnostics/drop_one/programs/without_holes.pl",
+ "roles": null,
+ "role_measures": false,
+ "instances": null,
+ "eval_split": "cv1-val",
+ "train_split": "cv1-fit",
+ "map": 0.9546185685686053,
+ "p1": 1.0,
+ "rho": 0.540109649122807,
+ "per_family_map": {
+  "hinge": 0.9999999999999997,
+  "profile": 0.8596132990779539,
+  "ribbed_plate": 0.9606344305740417,
+  "shaft": 0.9982265446224252
+ },
+ "per_family_rho": {
+  "hinge": 0.5250877192982457,
+  "profile": 0.5112280701754386,
+  "ribbed_plate": 0.4262280701754385,
+  "shaft": 0.6978947368421053
+ },
+ "train_seconds": 495.3
+}

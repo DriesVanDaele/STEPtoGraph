@@ -1,0 +1,29 @@
+{
+ "fold": 3,
+ "families": [
+  "flange",
+  "pulley",
+  "tube"
+ ],
+ "seed": 0,
+ "sources": "entities",
+ "roles": "experimental_results/2026-12-26_role_selection/diagnostics/mined_parallel/roles_mean/roles.txt",
+ "role_measures": true,
+ "instances": null,
+ "eval_split": "cv3-val",
+ "train_split": "cv3-fit",
+ "map": 0.7897056976671533,
+ "p1": 1.0,
+ "rho": 0.4661988304093568,
+ "per_family_map": {
+  "flange": 0.6698207850050715,
+  "pulley": 0.9999999999999998,
+  "tube": 0.699296307996388
+ },
+ "per_family_rho": {
+  "flange": 0.4069298245614035,
+  "pulley": 0.4476315789473685,
+  "tube": 0.5440350877192981
+ },
+ "train_seconds": 1051.8
+}

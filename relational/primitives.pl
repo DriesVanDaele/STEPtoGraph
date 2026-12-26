@@ -32,7 +32,8 @@ the geometric tolerance 1e-4 L.
                     orientation/2
     Relations       coaxial/2 coplanar/2 concentric/2 parallel/2
                     perpendicular/2 congruent/2
-    Order           between/3 (Hilbert's betweenness, for parallel planes)
+    Order           between/3 (Hilbert's betweenness, for parallel planes),
+                    consecutive/2 (neighbours in that order)
     Sizes           same_radius/2 smaller_radius/2 same_area/2 smaller_area/2
                     equal_length/2 shorter/2 (scale free: equal within the
                     tolerance, or smaller beyond it)
@@ -59,7 +60,7 @@ those apart).
     shell_face/2, body_shell/2, outer/1, inner/1, body_kind/2,
     axis_of/2, plane_of/2, centre_of/2, direction_of/2, orientation/2,
     coaxial/2, coplanar/2, concentric/2, parallel/2, perpendicular/2, congruent/2,
-    between/3,
+    between/3, consecutive/2,
     same_radius/2, smaller_radius/2, same_area/2, smaller_area/2, equal_length/2, shorter/2,
     edge_count/3, total_area/1,
     classes/3,
@@ -192,6 +193,16 @@ between(X, Y, Z) :-
     direction_of(R, D), plane(R), R \== P, R \== Q, offset(R, OZ),
     ( OX < OY, OY < OZ ; OX > OY, OY > OZ ),
     plane_of(Y, Q), plane_of(Z, R).
+
+%   consecutive(X, Y): X's and Y's planes are distinct and parallel and no plane
+%   of the part lies between them: neighbours in the order of between/3, as
+%   adjacent/3 makes faces neighbours along an edge. Symmetric.
+consecutive(X, Y) :-
+    plane_of(X, P), direction_of(P, D), offset(P, OX),
+    direction_of(Q, D), plane(Q), Q \== P, offset(Q, OY),
+    \+ ( direction_of(R, D), plane(R), R \== P, R \== Q, offset(R, O),
+          ( OX < O, O < OY ; OY < O, O < OX ), plane_of(_, R) ),
+    plane_of(Y, Q).
 
 %   same kind, area (relative 1e-4) and, if any, radius
 congruent(F, G) :-

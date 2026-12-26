@@ -1,0 +1,29 @@
+{
+ "fold": 2,
+ "families": [
+  "hole_plate",
+  "knob",
+  "lid"
+ ],
+ "seed": 0,
+ "sources": "vocabulary",
+ "roles": null,
+ "role_measures": false,
+ "instances": null,
+ "eval_split": "cv2-val",
+ "train_split": "cv2-fit",
+ "map": 0.9951219116593503,
+ "p1": 1.0,
+ "rho": 0.4736842105263158,
+ "per_family_map": {
+  "hole_plate": 0.9856288928727878,
+  "knob": 0.9999999999999998,
+  "lid": 0.9997368421052629
+ },
+ "per_family_rho": {
+  "hole_plate": 0.5364912280701755,
+  "knob": 0.42938596491228065,
+  "lid": 0.45517543859649123
+ },
+ "train_seconds": 726.6
+}

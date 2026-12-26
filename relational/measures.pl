@@ -71,7 +71,8 @@ counterpart(side, [curvature_radius]).
 counterpart(convexity, [dihedral]).
 counterpart(face_edge, []).
 counterpart(adjacent, []).
-counterpart(between, []).                  % order only: the gaps are parallel/2's
+counterpart(between, []).
+counterpart(consecutive, [separation]).                  % order only: the gaps are parallel/2's
 counterpart(coaxial, [separation, radius_ratio]).
 counterpart(parallel, [separation]).
 counterpart(perpendicular, []).
@@ -92,6 +93,8 @@ measure(convexity(E, C), [V]) :- !,
 measure(coaxial(F, G), [S, R]) :- !,
     ( axis_of(F, A), axis_of(G, A), direction_of(A, D) -> separation(F, G, D, S) ; S = none ),
     sym_ratio(axial_radius, F, G, R).
+measure(consecutive(F, G), [S]) :- !,
+    ( orientation(F, D), orientation(G, D) -> separation(F, G, D, S) ; S = none ).
 measure(parallel(F, G), [S]) :- !,
     ( orientation(F, D), orientation(G, D) -> separation(F, G, D, S) ; S = none ).
 measure(concentric(F, G), [R]) :- !, sym_ratio(axial_radius, F, G, R).
@@ -134,6 +137,7 @@ bias(curve, [edge, const]).
 bias(face_edge, [face, edge]).
 bias(adjacent, [face, face, edge]).
 bias(between, [face, face, face]).
+bias(consecutive, [face, face]).
 bias(coaxial, [face, face]).
 bias(parallel, [face, face]).
 bias(perpendicular, [face, face]).
@@ -163,6 +167,7 @@ symmetric(same_area, [2, 1]).
 symmetric(equal_length, [2, 1]).
 symmetric(adjacent, [2, 1, 3]).
 symmetric(between, [3, 2, 1]).
+symmetric(consecutive, [2, 1]).
 
 main :-
     current_prolog_flag(argv, Parts),

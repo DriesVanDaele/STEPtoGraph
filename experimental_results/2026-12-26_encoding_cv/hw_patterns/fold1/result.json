@@ -1,0 +1,32 @@
+{
+ "fold": 1,
+ "families": [
+  "hinge",
+  "profile",
+  "ribbed_plate",
+  "shaft"
+ ],
+ "seed": 0,
+ "sources": "entities,experimental_results/2026-12-26_role_selection/diagnostics/patterns_no_context/patterns_no_context.pl",
+ "roles": null,
+ "role_measures": false,
+ "instances": null,
+ "eval_split": "cv1-val",
+ "train_split": "cv1-fit",
+ "map": 0.9817611859579003,
+ "p1": 1.0,
+ "rho": 0.5422368421052631,
+ "per_family_map": {
+  "hinge": 0.9999999999999997,
+  "profile": 0.9434350002326173,
+  "ribbed_plate": 0.9836097435989835,
+  "shaft": 0.9999999999999997
+ },
+ "per_family_rho": {
+  "hinge": 0.5298245614035088,
+  "profile": 0.519122807017544,
+  "ribbed_plate": 0.4211403508771929,
+  "shaft": 0.698859649122807
+ },
+ "train_seconds": 700.6
+}

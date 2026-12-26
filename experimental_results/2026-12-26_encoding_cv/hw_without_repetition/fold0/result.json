@@ -1,0 +1,33 @@
+{
+ "fold": 0,
+ "families": [
+  "collar",
+  "pocket_plate",
+  "u_channel",
+  "washer"
+ ],
+ "seed": 0,
+ "sources": "entities,experimental_results/2026-12-26_role_selection/diagnostics/drop_one/programs/without_repetition.pl",
+ "roles": null,
+ "role_measures": false,
+ "role_counts_measured": false,
+ "instances": null,
+ "eval_split": "cv0-val",
+ "train_split": "cv0-fit",
+ "map": 0.9638373946739186,
+ "p1": 1.0,
+ "rho": 0.48057017543859654,
+ "per_family_map": {
+  "collar": 0.9999999999999997,
+  "pocket_plate": 0.857075046210617,
+  "u_channel": 0.9999999999999997,
+  "washer": 0.9982745324850585
+ },
+ "per_family_rho": {
+  "collar": 0.24850877192982454,
+  "pocket_plate": 0.4814035087719299,
+  "u_channel": 0.6768421052631579,
+  "washer": 0.5155263157894736
+ },
+ "train_seconds": 541.5
+}

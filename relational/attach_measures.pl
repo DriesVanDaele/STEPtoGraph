@@ -45,6 +45,11 @@ part (relational/filter_growth.py).
 --limit=N (with --roles or --clauses): a pattern whose roles on a part take
 more than N inferences gets the line "Id|>" there instead.
 
+--role-stats (with --roles or --clauses): instead of each value's mean, its
+minimum, median and maximum over the instances (three fields per value):
+the distribution of the values, summarised, where the mean averages e.g. a
+face's separations to its several parallel partners into one number.
+
 --roles writes instead, per pattern and entity, "Id:rK|N|mean...|@entity":
 the face or edge plays role K in N of the pattern's instances, and each of
 the pattern's values (as above) averages to mean over those instances, read
@@ -100,6 +105,7 @@ main :-
     (   member(O, Opts), atom_concat('--limit=', L, O) -> atom_number(L, Limit)
     ;   Limit = inf ),
     nb_setval(role_limit, Limit),
+    ( memberchk('--role-stats', Opts) -> nb_setval(role_stats, true) ; nb_setval(role_stats, false) ),
     (   memberchk('--clauses', Opts)
     ->  read_clauses(PatFile, Cls),
         forall(member(F, Parts), clause_roles_part(F, Cls))
@@ -321,7 +327,7 @@ roles_pattern(p(Id, Lits, Vs, Types, Order, Auts, _, Masks), OI) :-
     keysort(RV0, RV),
     group_pairs_by_key(RV, Groups),
     forall(member((R-F)-C, Counts),
-           ( memberchk((R-F)-Valss, Groups), mean_columns(Valss, Means),
+           ( memberchk((R-F)-Valss, Groups), summary_columns(Valss, Means),
              maplist(mean_text, Means, Ts),
              atomic_list_concat([Id, ':r', R], Role),
              atom_concat('@', F, At),
@@ -335,6 +341,25 @@ mean_columns(Rows, [M|Ms]) :-
     include(number, Col, Nums),
     ( Nums == [] -> M = none ; sum_list(Nums, Sum), length(Nums, L), M is Sum / L ),
     mean_columns(Rest, Ms).
+
+%   per value: its mean, or with --role-stats its minimum, median and maximum
+summary_columns(Rows, Out) :-
+    (   nb_getval(role_stats, true)
+    ->  stat_columns(Rows, Out)
+    ;   mean_columns(Rows, Out) ).
+
+stat_columns([[]|_], []) :- !.
+stat_columns(Rows, Out) :-
+    maplist([[X|Xs], X, Xs]>>true, Rows, Col, Rest),
+    include(number, Col, Nums0), msort(Nums0, Nums),
+    (   Nums == [] -> Out = [none, none, none|Ms]
+    ;   Nums = [Min|_], last(Nums, Max), median(Nums, Med), Out = [Min, Med, Max|Ms] ),
+    stat_columns(Rest, Ms).
+
+median(Sorted, M) :-
+    length(Sorted, L), H is L // 2,
+    (   L mod 2 =:= 1 -> nth0(H, Sorted, M)
+    ;   H1 is H - 1, nth0(H1, Sorted, A), nth0(H, Sorted, B), M is (A + B) / 2 ).
 
 mean_text(none, none) :- !.
 mean_text(X, T) :- value_text(X, T).
@@ -448,7 +473,7 @@ clause_roles(cl(Id, Lits, Vs, Types, Order, Auts, Masks, Head, Defs)) :-
     keysort(RV0, RV),
     group_pairs_by_key(RV, Groups),
     forall(member((R-St-F)-C, Counts),
-           ( memberchk((R-St-F)-Valss, Groups), mean_columns(Valss, Means),
+           ( memberchk((R-St-F)-Valss, Groups), summary_columns(Valss, Means),
              maplist(mean_text, Means, Ts),
              atomic_list_concat([Id, ':r', R, ':', St], Role),
              atom_concat('@', F, At),

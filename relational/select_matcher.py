@@ -91,13 +91,14 @@ def attach(patterns, out, timeout):
     return secs, {p: {"total": sum(v.values()), "max": max(v.values()), "parts": len(v)} for p, v in counts.items()}
 
 
-def attach_roles(patterns, out, timeout):
-    """attach_measures.pl --roles over all 440 parts -> DIR/roles.txt."""
+def attach_roles(patterns, out, timeout, options=()):
+    """attach_measures.pl --roles over all 440 parts -> DIR/roles.txt (options: more of its
+    options, e.g. --role-stats)."""
     _, files = fact_files("all")
     t0 = time.time()
     with open(out / "roles.txt", "w") as fh:
         subprocess.run(["swipl", str(REPO / "relational" / "attach_measures.pl"), "--", str(patterns), "--roles",
-                        *map(str, files)], stdout=fh, check=True, timeout=timeout, preexec_fn=limit)
+                        *options, *map(str, files)], stdout=fh, check=True, timeout=timeout, preexec_fn=limit)
     return time.time() - t0
 
 
@@ -122,6 +123,8 @@ def run(args, out):
     extra = ["--sources", args.sources] if args.sources else []
     if args.roles:
         extra += ["--roles", str(args.roles)] + (["--role-measures"] if args.role_measures else [])
+        if getattr(args, "role_counts_measured", False):
+            extra += ["--role-counts-measured"]
     if args.instances:
         extra += ["--instances", str(args.instances)]
         if args.mode == "only":
@@ -162,9 +165,9 @@ def main():
                          "instances: none, those with one face variable, all")
     ap.add_argument("--role-measures", action="store_true",
                     help="with --refine: roles also carry the means of the patterns' values (deeplog_sim --role-measures)")
-    ap.add_argument("--train-split", default="train", choices=["train", "fit"],
+    ap.add_argument("--train-split", default="train", choices=["train", "fit"] + [f"cv{k}-fit" for k in range(4)],
                     help="train on the 14 training families or the 10 'fit' families")
-    ap.add_argument("--eval-split", default="test", choices=["test", "val"],
+    ap.add_argument("--eval-split", default="test", choices=["test", "val"] + [f"cv{k}-val" for k in range(4)],
                     help="evaluate on the 8 test families or the 4 validation families")
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--seed", type=int, default=0)
