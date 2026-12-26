@@ -1,0 +1,16 @@
+family            presence (all)         no between        minima only no between, minima
+collar                     0.206              0.206              0.245              0.245
+flange                     0.392              0.391              0.390              0.391
+hinge                      0.428              0.428              0.465              0.465
+hole_plate                 0.542              0.542              0.513              0.513
+knob                       0.427              0.427              0.420              0.420
+lid                        0.344              0.388              0.336              0.381
+pocket_plate               0.462              0.462              0.472              0.472
+profile                    0.560              0.522              0.549              0.518
+pulley                     0.558              0.558              0.522              0.522
+ribbed_plate               0.437              0.461              0.447              0.429
+shaft                      0.491              0.461              0.490              0.506
+tube                       0.516              0.516              0.533              0.536
+u_channel                  0.607              0.607              0.502              0.502
+washer                     0.492              0.492              0.502              0.502
+mean                       0.461              0.462              0.456              0.457

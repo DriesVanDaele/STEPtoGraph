@@ -125,6 +125,10 @@ def run(args, out):
         extra += ["--roles", str(args.roles)] + (["--role-measures"] if args.role_measures else [])
         if getattr(args, "role_counts_measured", False):
             extra += ["--role-counts-measured"]
+        if getattr(args, "role_encoding", None):
+            extra += ["--role-encoding", args.role_encoding]
+        if getattr(args, "role_values", False):
+            extra += ["--role-values"]
     if args.instances:
         extra += ["--instances", str(args.instances)]
         if args.mode == "only":

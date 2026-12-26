@@ -114,6 +114,17 @@ role, as measurements (charged by the size term, as an instance's): roles
 then say how, not only how often, an entity takes part in a pattern. With
 --role-counts-measured (stored too) the counts are measurements as well:
 they are charged by the size term and no longer decide which rows pair.
+--role-encoding (stored too): count (default, log(1 + instances) as above),
+presence (whether the entity takes part, as structure, and log(1 + instances)
+as a measurement: a count that grows with the design, e.g. a shaft's number
+of steps, then costs gradually instead of splitting the pairing), fraction
+(instances over the part's entities of the type, as structure).
+--role-values (stored too; with --role-measures, on attach_measures.pl
+--role-values output): instead of a summary, each role's whole list of
+values (one row per instance) is compared by a nested match (nested_size):
+the best non-crossing alignment of the two sorted lists, aligned values
+charged by the columns' unify factors, a value without partner by the
+factor's floor lambda.
 An
 entity without the role, or a value undefined in its instances, gets the
 floor value (log 1e-4) that every such entity shares.
@@ -147,7 +158,7 @@ import argparse
 import json
 import math
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -194,7 +205,8 @@ class Parts:
 
     def __init__(self, fact_files, patterns=STRUCT, vocab=None, orbits=False, count_step=False, soft_sides=False,
                  size_cost=False, joint=False, best=False, instances=None, base=True, sources=None, roles=None,
-                 role_measures=False, role_columns=None, role_counts_measured=False):
+                 role_measures=False, role_columns=None, role_counts_measured=False, role_encoding="count",
+                 role_values=False):
         sources = ("vocabulary",) if sources is None else tuple(sources)
         derived = self.load_derived(fact_files, sources if base else (), instances)
         role_of, face_roles, edge_roles, width = self.load_roles(fact_files, roles, role_columns)
@@ -211,9 +223,12 @@ class Parts:
         assert orbits or not joint, "--joint needs --orbits"
         self.support = [[sup for _, sup, _, _ in derived[str(f)]] for f in fact_files]
         self.fact_files = [str(f) for f in fact_files]
+        self.list_table = {((), ()): 0} if role_values else None   # (role, value rows) -> list id (0: empty)
+        layout = {}                            # (name, sym) -> [[value positions of one role's lists]]
         for f in fact_files:
             inst, pos, mult = [], [], []
             ents = role_of.get(str(f), {})
+            n_of = Counter(d[0] for d, _, _, attached in derived[str(f)] if not attached)   # entities per type
             for q, (d, dsup, n, attached) in enumerate(derived[str(f)]):
                 name, args = d[0], d[1:]
                 if not attached and patterns is not None and name not in patterns:
@@ -260,10 +275,44 @@ class Parts:
                     # the entity's roles in the mined patterns: log(1 + instances it takes part in)
                     names = face_roles if name == "surface" else edge_roles
                     have = ents.get(dsup[0], {})
-                    vals = vals + [round(math.log1p(have.get(r, (0, []))[0]), 6) for r in names]
-                    meas = meas + [role_counts_measured] * len(names)
-                    cols = cols + [f"role {r}: instances" for r in names]
-                    if role_measures:
+                    cnt = [have.get(r, (0, []))[0] for r in names]
+                    if role_encoding == "presence":
+                        # whether the entity takes part (structure: decides the pairing) and how
+                        # often (a measurement: charged by the size term, never a veto)
+                        vals = vals + [float(c > 0) for c in cnt] + [round(math.log1p(c), 6) for c in cnt]
+                        meas = meas + [False] * len(names) + [True] * len(names)
+                        cols = cols + [f"role {r}: takes part" for r in names] + \
+                            [f"role {r}: log(1 + instances)" for r in names]
+                    elif role_encoding == "fraction":
+                        # instances over the part's entities of this type (scale free in number)
+                        tot = max(n_of[name], 1)
+                        vals = vals + [round(c / tot, 6) for c in cnt]
+                        meas = meas + [role_counts_measured] * len(names)
+                        cols = cols + [f"role {r}: instances / entities of the part" for r in names]
+                    else:
+                        vals = vals + [round(math.log1p(c), 6) for c in cnt]
+                        meas = meas + [role_counts_measured] * len(names)
+                        cols = cols + [f"role {r}: instances" for r in names]
+                    if role_measures and role_values:
+                        # all the pattern's values over those instances (one row per instance, sorted on
+                        # the first value), as a list compared by the nested match (nested_size): one
+                        # placeholder value per column, holding the list's id
+                        groups = []
+                        for r in names:
+                            if not width[r]:
+                                continue
+                            ms = have.get(r, (0, []))[1]
+                            cols_ = [m.split(";") for m in ms] if ms else []
+                            rows_ = tuple(zip(*[[math.log(max(float(x), 1e-4)) if x != "none" else math.log(1e-4)
+                                                 for x in c] for c in cols_])) if cols_ else ()
+                            key = (r, tuple(tuple(round(v, 6) for v in row) for row in rows_)) if rows_ else ((), ())
+                            lid = self.list_table.setdefault(key, len(self.list_table))
+                            groups.append(list(range(len(vals), len(vals) + width[r])))
+                            vals += [float(lid)] * width[r]
+                            meas += [True] * width[r]
+                            cols += [f"role {r}: values {j + 1} (nested match)" for j in range(width[r])]
+                        layout[(name, tuple(sym))] = groups
+                    elif role_measures:
                         # and the means of the pattern's values over those instances, as measurements
                         # (a role the entity lacks, or a value undefined there: the floor, log 1e-4)
                         for r in names:
@@ -310,6 +359,20 @@ class Parts:
             self.groups.append({t: torch.tensor(v) for t, v in g.items()})
         self.types = types
         self.type_key = {t: k for k, t in types.items()}
+        self.list_groups = {}                  # type id -> [[value columns of one role's lists]]
+        if role_values:
+            for (name, sym), t in types.items():
+                if layout.get((name, sym)):
+                    self.list_groups[t] = layout[(name, sym)]
+            rows_of = sorted(self.list_table.items(), key=lambda x: x[1])
+            L = max([len(k[1]) for k, _ in rows_of] + [1])
+            w = max([len(k[1][0]) for k, _ in rows_of if k[1]] + [1])
+            self.lists = torch.zeros(len(rows_of), L, w)
+            self.list_len = torch.zeros(len(rows_of), dtype=torch.long)
+            for (_, rws), i in rows_of:
+                if rws:
+                    self.lists[i, :len(rws), :len(rws[0])] = torch.tensor(rws)
+                    self.list_len[i] = len(rws)
 
     @staticmethod
     def load_roles(fact_files, roles, columns=None):
@@ -593,14 +656,62 @@ def explains_sim(model, parts, idx):
     return (L + L.T) / 2
 
 
-def structure_size(model, parts, xa, xb, meas):
+def structure_size(model, parts, xa, xb, meas, groups=None):
     """Unify of all pairs of rows xa (..., n, F), xb (..., m, F) of one type, split
-    into (structure, size) when parts.size_cost (size None otherwise)."""
+    into (structure, size) when parts.size_cost (size None otherwise). groups: the
+    type's list columns (--role-values), compared by nested_size instead."""
     f = model.factors(xa[..., :, None, :], xb[..., None, :, :])            # (..., n, m, arity)
+    nested = None
+    if groups:
+        cols = [c for g in groups for c in g]
+        keep = torch.ones(f.shape[-1], dtype=torch.bool)
+        keep[cols] = False
+        f = torch.where(keep, f, torch.ones_like(f))
+        nested = torch.exp(sum(nested_size(model, parts, xa, xb, g) for g in groups))
     if not parts.size_cost:
-        return f.prod(-1), None
+        return f.prod(-1) * (nested if nested is not None else 1.0), None
     mk = meas[..., :, None, :]
-    return torch.where(mk, torch.ones_like(f), f).prod(-1), torch.where(mk, f, torch.ones_like(f)).prod(-1)
+    size = torch.where(mk, f, torch.ones_like(f)).prod(-1)
+    return torch.where(mk, torch.ones_like(f), f).prod(-1), size * nested if nested is not None else size
+
+
+NEG = -1e9
+
+
+def nested_size(model, parts, xa, xb, cols):
+    """The nested match of one role's value lists (--role-values), log of a factor in
+    (0, 1] per pair of rows xa (B, n, F), xb (B, m, F): the best non-crossing alignment
+    of the two lists (each sorted on its first value), an aligned pair of values
+    weighing the columns' unify factors lambda + (1 - lambda) exp(-d^2 / 2 sigma^2),
+    a value left without a partner the factors' floor lambda, as a value unlike any
+    other. Identical lists weigh 1; a list one value longer than an otherwise
+    identical one, lambda. Exact: dynamic programming over the rows of the first
+    list, each step a cumulative maximum over the second's."""
+    c0 = cols[0]
+    ia = xa[..., 3 + c0].long()                                             # (B, n) list ids
+    ib = xb[..., 3 + c0].long()
+    p = xa[:, 0, 1].long()                                                  # (B,) pattern (one per batch item)
+    lam = torch.sigmoid(model.lam[p][:, cols])                              # (B, w)
+    sig = torch.exp(model.sig[p][:, cols])
+    la, lb = parts.list_len[ia], parts.list_len[ib]                         # (B, n), (B, m)
+    La, Lb = max(int(la.max()), 1), max(int(lb.max()), 1)
+    w = len(cols)
+    A = parts.lists[ia][..., :La, :w]                                       # (B, n, La, w)
+    Bv = parts.lists[ib][..., :Lb, :w]                                      # (B, m, Lb, w)
+    log_floor = torch.log(lam).sum(-1)                                      # (B,)
+    lam_, sig_ = lam[:, None, None, None, None, :], sig[:, None, None, None, None, :]
+    d = A[:, :, None, :, None, :] - Bv[:, None, :, None, :, :]              # (B, n, m, La, Lb, w)
+    g = torch.log(lam_ + (1 - lam_) * torch.exp(-d ** 2 / (2 * sig_ ** 2))).sum(-1) \
+        - 2 * log_floor[:, None, None, None, None]                          # gain of aligning over leaving both
+    ok = (torch.arange(La)[None, None, :] < la[..., None])[:, :, None, :, None] & \
+         (torch.arange(Lb)[None, None, :] < lb[..., None])[:, None, :, None, :]
+    g = torch.where(ok, g, torch.full_like(g, NEG))
+    D = torch.zeros(g.shape[:3] + (Lb + 1,))                                # best gain, first i rows x first j
+    for i in range(La):
+        E = torch.cat([D[..., :1], torch.maximum(D[..., 1:], D[..., :-1] + g[..., i, :])], -1)
+        D = torch.cummax(E, -1)[0]
+    unmatched = (la[:, :, None] + lb[:, None, :]).to(D.dtype)
+    return unmatched * log_floor[:, None, None] + D[..., -1]
 
 
 def logz_matchings(lv, n, m):
@@ -703,16 +814,17 @@ def match_logz(model, parts, pairs):
             if len(ra) > len(rb):
                 ra, rb, pa, pb = rb, ra, b, a
             phase = 0 if parts.joint and parts.type_key[t][0] == "surface" else 1
-            jobs[(phase, len(ra), len(rb))].append((k, pa, ra, pb, rb, t))
+            lay = tuple(map(tuple, parts.list_groups.get(t, []))) if getattr(parts, "list_groups", None) else ()
+            jobs[(phase, len(ra), len(rb), lay)].append((k, pa, ra, pb, rb, t))
         out[k] = out[k] + lone * log_eps
     fms = [{} for _ in pairs]                   # joint: face marginals per pair, oriented (a, b)
-    for (phase, n, m), js in sorted(jobs.items(), key=lambda x: x[0][0]):
+    for (phase, n, m, lay), js in sorted(jobs.items(), key=lambda x: x[0][0]):
         ks = torch.tensor([j[0] for j in js])
         xa = torch.stack([parts.tok[j[1], j[2]] for j in js])               # (B, n, F)
         xb = torch.stack([parts.tok[j[3], j[4]] for j in js])               # (B, m, F)
         ma = torch.stack([parts.meas[j[1], j[2]] for j in js])              # (B, n, arity)
         with torch.enable_grad():
-            st, size = structure_size(model, parts, xa, xb, ma)
+            st, size = structure_size(model, parts, xa, xb, ma, [list(g) for g in lay])
             lv = torch.log(st.clamp(min=1e-300)) - 2 * log_eps              # log(u / eps^2)
             if parts.joint and phase == 1:
                 lv = lv + torch.stack([edge_factor(parts, j[5], j[1], j[2], j[3], j[4], oriented(fms[j[0]], j[1] != pairs[j[0]][0]),
@@ -791,7 +903,8 @@ def group_logz(model, parts, a, b, t, grad=False, fm=None):
     pa, pb = (b, a) if flip else (a, b)
     n, m = len(ra), len(rb)
     with torch.no_grad():
-        st, size = structure_size(model, parts, parts.tok[pa, ra][None], parts.tok[pb, rb][None], parts.meas[pa, ra][None])
+        st, size = structure_size(model, parts, parts.tok[pa, ra][None], parts.tok[pb, rb][None], parts.meas[pa, ra][None],
+                                  getattr(parts, "list_groups", {}).get(t))
     lv = torch.log(st.clamp(min=1e-300)) - 2 * log_eps
     if parts.joint and fm is not None:
         lv = lv + edge_factor(parts, t, pa, ra, pb, rb, oriented(fm, flip), log_eps)
@@ -1033,6 +1146,8 @@ def parts_options(args, meta):
     opts["role_measures"] = bool(getattr(args, "role_measures", False) or meta.get("role_measures", False))
     opts["role_columns"] = meta.get("role_columns")
     opts["role_counts_measured"] = bool(getattr(args, "role_counts_measured", False) or meta.get("role_counts_measured", False))
+    opts["role_encoding"] = getattr(args, "role_encoding", None) or meta.get("role_encoding", "count")
+    opts["role_values"] = bool(getattr(args, "role_values", False) or meta.get("role_values", False))
     return opts
 
 
@@ -1154,6 +1269,10 @@ def main():
                      help="with --roles, also the means of the patterns' values per role, as measurements")
     s.add_argument("--role-counts-measured", action="store_true",
                      help="with --roles, the role counts as measurements (size term) instead of structure")
+    s.add_argument("--role-encoding", default=None, choices=["count", "presence", "fraction"],
+                     help="with --roles: how role counts enter (default count)")
+    s.add_argument("--role-values", action="store_true",
+                     help="with --roles --role-measures: whole value lists per role, compared by a nested match")
     s.add_argument("--sources", default=None,
                      help="instance programs, comma separated: vocabulary (default; the frozen vocabulary), "
                           "entities (faces and edges), patterns (hand-written, context as its own instance)")
@@ -1178,6 +1297,10 @@ def main():
                      help="with --roles, also the means of the patterns' values per role, as measurements")
     x.add_argument("--role-counts-measured", action="store_true",
                      help="with --roles, the role counts as measurements (size term) instead of structure")
+    x.add_argument("--role-encoding", default=None, choices=["count", "presence", "fraction"],
+                     help="with --roles: how role counts enter (default count)")
+    x.add_argument("--role-values", action="store_true",
+                     help="with --roles --role-measures: whole value lists per role, compared by a nested match")
     x.add_argument("--sources", default=None,
                      help="instance programs, comma separated: vocabulary (default; the frozen vocabulary), "
                           "entities (faces and edges), patterns (hand-written, context as its own instance)")
@@ -1208,6 +1331,10 @@ def main():
                      help="with --roles, also the means of the patterns' values per role, as measurements")
     t.add_argument("--role-counts-measured", action="store_true",
                      help="with --roles, the role counts as measurements (size term) instead of structure")
+    t.add_argument("--role-encoding", default=None, choices=["count", "presence", "fraction"],
+                     help="with --roles: how role counts enter (default count)")
+    t.add_argument("--role-values", action="store_true",
+                     help="with --roles --role-measures: whole value lists per role, compared by a nested match")
     t.add_argument("--sources", default=None,
                      help="instance programs, comma separated: vocabulary (default; the frozen vocabulary), "
                           "entities (faces and edges), patterns (hand-written, context as its own instance)")

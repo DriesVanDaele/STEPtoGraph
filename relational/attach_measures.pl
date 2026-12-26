@@ -106,6 +106,7 @@ main :-
     ;   Limit = inf ),
     nb_setval(role_limit, Limit),
     ( memberchk('--role-stats', Opts) -> nb_setval(role_stats, true) ; nb_setval(role_stats, false) ),
+    ( memberchk('--role-values', Opts) -> nb_setval(role_values, true) ; nb_setval(role_values, false) ),
     (   memberchk('--clauses', Opts)
     ->  read_clauses(PatFile, Cls),
         forall(member(F, Parts), clause_roles_part(F, Cls))
@@ -342,11 +343,23 @@ mean_columns(Rows, [M|Ms]) :-
     ( Nums == [] -> M = none ; sum_list(Nums, Sum), length(Nums, L), M is Sum / L ),
     mean_columns(Rest, Ms).
 
-%   per value: its mean, or with --role-stats its minimum, median and maximum
+%   per value: its mean, or with --role-stats its minimum, median and maximum, or
+%   with --role-values all its values, one per instance, joined by ';' (the
+%   instances in the standard order of their value rows: sorted on the first value;
+%   column k of every field belongs to the same instance)
 summary_columns(Rows, Out) :-
-    (   nb_getval(role_stats, true)
+    (   nb_getval(role_values, true)
+    ->  msort(Rows, Sorted), list_columns(Sorted, Out)
+    ;   nb_getval(role_stats, true)
     ->  stat_columns(Rows, Out)
     ;   mean_columns(Rows, Out) ).
+
+list_columns([[]|_], []) :- !.
+list_columns(Rows, [values(L)|Ls]) :-
+    maplist([[X|Xs], X, Xs]>>true, Rows, Col, Rest),
+    maplist(mean_text, Col, Ts),
+    atomic_list_concat(Ts, ';', L),
+    list_columns(Rest, Ls).
 
 stat_columns([[]|_], []) :- !.
 stat_columns(Rows, Out) :-
@@ -362,6 +375,7 @@ median(Sorted, M) :-
     ;   H1 is H - 1, nth0(H1, Sorted, A), nth0(H, Sorted, B), M is (A + B) / 2 ).
 
 mean_text(none, none) :- !.
+mean_text(values(L), L) :- !.
 mean_text(X, T) :- value_text(X, T).
 
 % --------------------------------------------------------------------------

@@ -25,7 +25,8 @@ from simbench.families.data import CV_FOLDS
 
 
 def cross_validate(out, sources="entities", roles=None, role_measures=False, instances=None,
-                   seed=0, steps=200, folds=range(len(CV_FOLDS)), log=print, role_counts_measured=False):
+                   seed=0, steps=200, folds=range(len(CV_FOLDS)), log=print, role_counts_measured=False,
+                   role_encoding=None, role_values=False):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     per_map, per_rho, fold_res = {}, {}, {}
@@ -37,11 +38,12 @@ def cross_validate(out, sources="entities", roles=None, role_measures=False, ins
             res = json.loads(rf.read_text())
         else:
             a = Namespace(sources=sources, roles=roles, role_measures=role_measures, instances=instances,
-                          role_counts_measured=role_counts_measured,
+                          role_counts_measured=role_counts_measured, role_encoding=role_encoding,
+                          role_values=role_values,
                           mode="add", steps=steps, seed=seed, train_split=f"cv{k}-fit", eval_split=f"cv{k}-val")
             res = {"fold": k, "families": list(CV_FOLDS[k]), "seed": seed, "sources": sources,
                    "roles": str(roles) if roles else None, "role_measures": role_measures,
-                   "role_counts_measured": role_counts_measured, "instances": str(instances) if instances else None}
+                   "role_counts_measured": role_counts_measured, "role_encoding": role_encoding, "role_values": role_values, "instances": str(instances) if instances else None}
             res.update(run(a, d))
             rf.write_text(json.dumps(res, indent=1))
         log(f"fold {k} ({', '.join(CV_FOLDS[k])}): mAP {res['map']:.3f} rho {res['rho']:.3f}")
@@ -53,6 +55,7 @@ def cross_validate(out, sources="entities", roles=None, role_measures=False, ins
                "per_family_map": per_map, "per_family_rho": per_rho,
                "setting": {"sources": sources, "roles": str(roles) if roles else None,
                            "role_measures": role_measures, "role_counts_measured": role_counts_measured,
+                           "role_encoding": role_encoding, "role_values": role_values,
                            "instances": str(instances) if instances else None,
                            "seed": seed, "steps": steps}}
     (out / "cv.json").write_text(json.dumps(summary, indent=1))
@@ -68,13 +71,16 @@ def main():
     ap.add_argument("--role-measures", action="store_true")
     ap.add_argument("--instances", default=None)
     ap.add_argument("--role-counts-measured", action="store_true")
+    ap.add_argument("--role-encoding", default=None, choices=["count", "presence", "fraction"])
+    ap.add_argument("--role-values", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--folds", default="0,1,2,3")
     a = ap.parse_args()
     cross_validate(a.out, a.sources, a.roles, a.role_measures, a.instances, a.seed, a.steps,
                    [int(k) for k in a.folds.split(",")], log=lambda s: print(s, flush=True),
-                   role_counts_measured=a.role_counts_measured)
+                   role_counts_measured=a.role_counts_measured, role_encoding=a.role_encoding,
+                   role_values=a.role_values)
 
 
 if __name__ == "__main__":

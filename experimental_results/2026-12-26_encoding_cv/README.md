@@ -102,3 +102,11 @@ Per fold (ρ): primitives 0.466 / 0.488 / 0.462 / 0.515; vocabulary 0.460 / 0.55
 | primitives without parallel/2 (`primitives_no_parallel`) | 0.487 | 0.486 | 0.486 |
 
 Seeds differ by up to 0.007 here (more than on the single split). Dropping parallel/2 was tried *after* seeing these folds (to test the shaft hypothesis, which it refuted); its 0.486 is therefore an exploratory number chosen on the evaluation families, not a validated improvement. In Hilbert's foundations parallelism is a defined notion rather than a primitive (incidence, order, congruence are), which would be the principled argument for leaving it out, but that argument came after the result.
+
+### Option D (presence as structure, count as measurement): see presence/README.md
+
+Untrained screen: presence is mean-neutral (0.461 vs count 0.467) and does **not** recover shaft. The cause is not the counts but **global** quantities: parallel's median/maximum separation and between/3 (in any encoding); nearest separations and consecutive are harmless. Removing the global quantities helps shaft, hinge, collar and costs u_channel, pulley, profile: no mean gain.
+
+### Nested match of the value lists: see nested/README.md
+
+Exact best non-crossing alignment of each role's value lists (attach_measures/deeplog_sim --role-values), learned through the matcher's own factors. CV ρ 0.479, the same as the min/median/max summary (0.479 over two seeds), mAP 0.930 vs 0.938, ~6× slower. Hinge +0.09, knob +0.04, pulley −0.10; shaft unchanged (0.468). The summary stays.

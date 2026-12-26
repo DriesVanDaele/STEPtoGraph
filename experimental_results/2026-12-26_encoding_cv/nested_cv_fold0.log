@@ -1,0 +1,2 @@
+fold 0 (collar, pocket_plate, u_channel, washer): mAP 0.964 rho 0.458
+CV over 4 families: mAP 0.964 rho 0.458

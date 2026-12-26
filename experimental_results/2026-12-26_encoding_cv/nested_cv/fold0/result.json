@@ -1,0 +1,35 @@
+{
+ "fold": 0,
+ "families": [
+  "collar",
+  "pocket_plate",
+  "u_channel",
+  "washer"
+ ],
+ "seed": 0,
+ "sources": "entities",
+ "roles": "experimental_results/2026-12-26_encoding_cv/nested/roles_values.txt",
+ "role_measures": true,
+ "role_counts_measured": false,
+ "role_encoding": null,
+ "role_values": true,
+ "instances": null,
+ "eval_split": "cv0-val",
+ "train_split": "cv0-fit",
+ "map": 0.9642687615526541,
+ "p1": 1.0,
+ "rho": 0.4582456140350876,
+ "per_family_map": {
+  "collar": 0.9999999999999997,
+  "pocket_plate": 0.857075046210617,
+  "u_channel": 0.9999999999999998,
+  "washer": 0.9999999999999998
+ },
+ "per_family_rho": {
+  "collar": 0.19438596491228072,
+  "pocket_plate": 0.426578947368421,
+  "u_channel": 0.6861403508771929,
+  "washer": 0.525877192982456
+ },
+ "train_seconds": 3573.9
+}

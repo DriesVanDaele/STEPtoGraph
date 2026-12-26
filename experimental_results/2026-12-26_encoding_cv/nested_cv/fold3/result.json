@@ -1,0 +1,32 @@
+{
+ "fold": 3,
+ "families": [
+  "flange",
+  "pulley",
+  "tube"
+ ],
+ "seed": 0,
+ "sources": "entities",
+ "roles": "experimental_results/2026-12-26_encoding_cv/nested/roles_values.txt",
+ "role_measures": true,
+ "role_counts_measured": false,
+ "role_encoding": null,
+ "role_values": true,
+ "instances": null,
+ "eval_split": "cv3-val",
+ "train_split": "cv3-fit",
+ "map": 0.732736274541247,
+ "p1": 1.0,
+ "rho": 0.48078947368421054,
+ "per_family_map": {
+  "flange": 0.5766535354658144,
+  "pulley": 0.9999999999999998,
+  "tube": 0.6215552881579266
+ },
+ "per_family_rho": {
+  "flange": 0.3961403508771929,
+  "pulley": 0.5135087719298246,
+  "tube": 0.532719298245614
+ },
+ "train_seconds": 1876.7
+}

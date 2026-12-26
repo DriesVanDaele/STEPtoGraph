@@ -1,0 +1,6 @@
+step    1: family 0.089  rank 1.676  eps 0.103
+step   50: family 0.330  rank 1.614  eps 0.133
+step  100: family 0.422  rank 1.511  eps 0.133
+step  150: family 0.291  rank 1.644  eps 0.138
+step  200: family 0.312  rank 1.760  eps 0.137
+model: experimental_results/2026-12-26_encoding_cv/nested_cv/fold3/model.json

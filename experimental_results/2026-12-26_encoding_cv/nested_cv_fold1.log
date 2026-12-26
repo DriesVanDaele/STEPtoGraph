@@ -1,0 +1,2 @@
+fold 1 (hinge, profile, ribbed_plate, shaft): mAP 0.992 rho 0.504
+CV over 4 families: mAP 0.992 rho 0.504

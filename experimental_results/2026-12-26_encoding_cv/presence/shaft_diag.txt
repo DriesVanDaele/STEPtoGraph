@@ -1,0 +1,13 @@
+shaft, untrained                 count+stats  presence+stats      count only   presence only
+consecutive                            0.552           0.552           0.540           0.546
+between                                0.416           0.402           0.416           0.402
+parallel                               0.476           0.471           0.542           0.551
+between+consecutive                    0.425           0.426           0.414           0.402
+consecutive+parallel                   0.462           0.485           0.554           0.556
+
+consecutive + parallel, presence, parallel separation summary restricted to:
+  min        0.542
+  median     0.481
+  max        0.484
+  min+max    0.482
+  all three  0.485

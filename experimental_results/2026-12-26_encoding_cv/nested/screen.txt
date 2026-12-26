@@ -1,0 +1,17 @@
+shaft only: nested 0.485 (3s)
+stats mean 0.467 (21s)
+nested mean 0.449 (125s)
+collar           0.206    0.171
+flange           0.379    0.346
+hinge            0.458    0.472
+hole_plate       0.530    0.492
+knob             0.426    0.470
+lid              0.435    0.458
+pocket_plate     0.460    0.453
+profile          0.545    0.532
+pulley           0.546    0.404
+ribbed_plate     0.482    0.459
+shaft            0.487    0.477
+tube             0.516    0.484
+u_channel        0.577    0.535
+washer           0.489    0.527
