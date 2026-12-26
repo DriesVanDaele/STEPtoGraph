@@ -1,0 +1,27 @@
+{
+ "seed": 2,
+ "roles": "experimental_results/2026-12-26_role_selection/diagnostics/face_context/roles.txt",
+ "patterns": [
+  "w26",
+  "w27",
+  "w101"
+ ],
+ "eval_split": "val",
+ "train_split": "fit",
+ "map": 0.9642687615526542,
+ "p1": 1.0,
+ "rho": 0.39899122807017545,
+ "per_family_map": {
+  "collar": 0.9999999999999997,
+  "pocket_plate": 0.8570750462106173,
+  "u_channel": 0.9999999999999998,
+  "washer": 0.9999999999999998
+ },
+ "per_family_rho": {
+  "collar": 0.13552631578947366,
+  "pocket_plate": 0.4302631578947368,
+  "u_channel": 0.5614912280701754,
+  "washer": 0.46868421052631576
+ },
+ "train_seconds": 235.5
+}

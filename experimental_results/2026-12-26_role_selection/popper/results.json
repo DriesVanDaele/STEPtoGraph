@@ -1,0 +1,291 @@
+{
+ "flange": {
+  "program": "fam(V0):- part_face(V0,V1),congruent(V1,V2),surface_cone(V1).",
+  "score": [
+   3,
+   3,
+   54,
+   0
+  ],
+  "seconds": 602.2,
+  "pi": false,
+  "noisy": false,
+  "timeout": 600.0,
+  "max_vars": 6,
+  "max_body": 6,
+  "per_family": 6,
+  "learn": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 3,
+   "precision": 1.0,
+   "recall": 0.5
+  },
+  "held_out": {
+   "tp": 5,
+   "fp": 0,
+   "fn": 9,
+   "precision": 1.0,
+   "recall": 0.35714285714285715
+  }
+ },
+ "hinge": {
+  "program": "fam(V0):- perpendicular(V1,V2),smaller_radius(V1,V2),part_face(V0,V1).",
+  "score": [
+   6,
+   0,
+   54,
+   0
+  ],
+  "seconds": 7.0,
+  "pi": false,
+  "noisy": false,
+  "timeout": 600.0,
+  "max_vars": 6,
+  "max_body": 6,
+  "per_family": 6,
+  "learn": {
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "held_out": {
+   "tp": 14,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  }
+ },
+ "hole_plate": {
+  "program": "fam(V0):- side_convex(V1),congruent(V1,V3),perpendicular(V1,V2),part_face(V0,V1).",
+  "score": [
+   2,
+   4,
+   54,
+   0
+  ],
+  "seconds": 601.4,
+  "pi": false,
+  "noisy": false,
+  "timeout": 600.0,
+  "max_vars": 6,
+  "max_body": 6,
+  "per_family": 6,
+  "learn": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 4,
+   "precision": 1.0,
+   "recall": 0.3333333333333333
+  },
+  "held_out": {
+   "tp": 5,
+   "fp": 0,
+   "fn": 9,
+   "precision": 1.0,
+   "recall": 0.35714285714285715
+  }
+ },
+ "knob": {
+  "program": "fam(V0):- adjacent(V1,V2,V4),smaller_radius(V2,V1),part_face(V0,V1),congruent(V2,V3).",
+  "score": [
+   6,
+   0,
+   54,
+   0
+  ],
+  "seconds": 5.9,
+  "pi": false,
+  "noisy": false,
+  "timeout": 600.0,
+  "max_vars": 6,
+  "max_body": 6,
+  "per_family": 6,
+  "learn": {
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "held_out": {
+   "tp": 14,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  }
+ },
+ "lid": {
+  "program": "fam(V0):- parallel(V2,V3),coplanar(V2,V4),adjacent(V2,V3,V1),part_edge(V0,V1).",
+  "score": [
+   6,
+   0,
+   54,
+   0
+  ],
+  "seconds": 6.0,
+  "pi": false,
+  "noisy": false,
+  "timeout": 600.0,
+  "max_vars": 6,
+  "max_body": 6,
+  "per_family": 6,
+  "learn": {
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "held_out": {
+   "tp": 14,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  }
+ },
+ "profile": {
+  "program": "fam(V0):- convexity_convex(V1),part_edge(V0,V1),coplanar(V2,V3),coplanar(V4,V5),adjacent(V3,V4,V1).",
+  "score": [
+   6,
+   0,
+   54,
+   0
+  ],
+  "seconds": 56.9,
+  "pi": false,
+  "noisy": false,
+  "timeout": 600.0,
+  "max_vars": 6,
+  "max_body": 6,
+  "per_family": 6,
+  "learn": {
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "over_limit": []
+  },
+  "held_out": {
+   "tp": 14,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "over_limit": []
+  }
+ },
+ "pulley": {
+  "program": "fam(V0):- part_face(V0,V1),smaller_radius(V1,V2),same_area(V1,V2).",
+  "score": [
+   6,
+   0,
+   54,
+   0
+  ],
+  "seconds": 3.0,
+  "pi": false,
+  "noisy": false,
+  "timeout": 600.0,
+  "max_vars": 6,
+  "max_body": 6,
+  "per_family": 6,
+  "learn": {
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "over_limit": []
+  },
+  "held_out": {
+   "tp": 14,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "over_limit": []
+  }
+ },
+ "ribbed_plate": {
+  "program": "fam(V0):- coplanar(V1,V3),part_face(V0,V1),congruent(V1,V2),coplanar(V2,V3).",
+  "score": [
+   6,
+   0,
+   54,
+   0
+  ],
+  "seconds": 4.7,
+  "pi": false,
+  "noisy": false,
+  "timeout": 600.0,
+  "max_vars": 6,
+  "max_body": 6,
+  "per_family": 6,
+  "learn": {
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "over_limit": []
+  },
+  "held_out": {
+   "tp": 14,
+   "fp": 2,
+   "fn": 0,
+   "precision": 0.875,
+   "recall": 1.0,
+   "over_limit": []
+  }
+ },
+ "shaft": {
+  "program": "fam(V0):- smaller_radius(V2,V1),smaller_radius(V1,V3),part_face(V0,V1),side_convex(V2).\nfam(V0):- adjacent(V1,V3,V2),surface_plane(V3),adjacent(V1,V5,V4),convexity_concave(V2),side_convex(V5),part_face(V0,V1).",
+  "score": [
+   6,
+   0,
+   54,
+   0
+  ],
+  "seconds": 601.2,
+  "pi": false,
+  "noisy": false,
+  "timeout": 600.0,
+  "max_vars": 6,
+  "max_body": 6,
+  "per_family": 6,
+  "learn": {
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "over_limit": []
+  },
+  "held_out": {
+   "tp": 13,
+   "fp": 0,
+   "fn": 1,
+   "precision": 1.0,
+   "recall": 0.9285714285714286,
+   "over_limit": []
+  }
+ },
+ "tube": {
+  "program": null,
+  "score": null,
+  "seconds": 602.4,
+  "pi": false,
+  "noisy": false,
+  "timeout": 600.0,
+  "max_vars": 6,
+  "max_body": 6,
+  "per_family": 6
+ }
+}

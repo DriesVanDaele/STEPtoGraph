@@ -1,0 +1,7 @@
+Warning: /home/driesvd/Downloads/STEPtoGraph/relational/attach_measures.pl:475:
+Warning:    Clauses of permuted/3 are not together in the source-file
+Warning:    Earlier definition at /home/driesvd/Downloads/STEPtoGraph/relational/attach_measures.pl:236
+Warning:    Current predicate: representative/6
+Warning:    Use :- discontiguous permuted/3. to suppress this message
+attach 3.1 {'par': {'total': 7881, 'max': 183, 'parts': 440}}
+mAP 0.963 rho 0.456 collar: 1.00/0.25 pocket_plate: 0.86/0.44 u_channel: 1.00/0.63 washer: 0.99/0.51

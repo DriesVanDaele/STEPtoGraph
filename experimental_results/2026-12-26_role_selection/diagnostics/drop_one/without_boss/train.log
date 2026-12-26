@@ -1,0 +1,6 @@
+step    1: family 0.313  rank 1.876  eps 0.103
+step   50: family 0.419  rank 1.555  eps 0.133
+step  100: family 0.389  rank 1.506  eps 0.165
+step  150: family 0.555  rank 1.617  eps 0.198
+step  200: family 0.334  rank 1.613  eps 0.183
+model: experimental_results/2026-12-26_role_selection/diagnostics/drop_one/without_boss/model.json

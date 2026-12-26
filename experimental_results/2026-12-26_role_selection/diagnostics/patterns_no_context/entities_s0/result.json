@@ -1,0 +1,24 @@
+{
+ "steps": 200,
+ "seed": 0,
+ "sources": "entities,experimental_results/2026-12-26_role_selection/diagnostics/patterns_no_context/patterns_no_context.pl",
+ "base": true,
+ "eval_split": "val",
+ "train_split": "fit",
+ "map": 0.9639313796363247,
+ "p1": 1.0,
+ "rho": 0.4778289473684211,
+ "per_family_map": {
+  "collar": 0.9999999999999997,
+  "pocket_plate": 0.857075046210617,
+  "u_channel": 0.9999999999999997,
+  "washer": 0.9986504723346826
+ },
+ "per_family_rho": {
+  "collar": 0.24605263157894736,
+  "pocket_plate": 0.4832456140350877,
+  "u_channel": 0.6667543859649123,
+  "washer": 0.5152631578947369
+ },
+ "train_seconds": 301.1
+}

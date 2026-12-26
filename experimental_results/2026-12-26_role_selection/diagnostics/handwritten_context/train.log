@@ -1,0 +1,3 @@
+seed 0: mAP 0.962 P@1 1.000 rho 0.389  collar: 1.00/0.13 pocket_plate: 0.86/0.41 u_channel: 1.00/0.54 washer: 0.99/0.47
+seed 1: mAP 0.962 P@1 1.000 rho 0.392  collar: 1.00/0.13 pocket_plate: 0.86/0.43 u_channel: 1.00/0.54 washer: 0.99/0.47
+seed 2: mAP 0.962 P@1 1.000 rho 0.388  collar: 1.00/0.13 pocket_plate: 0.86/0.42 u_channel: 1.00/0.53 washer: 0.99/0.47

@@ -1,0 +1,24 @@
+{
+ "steps": 200,
+ "seed": 1,
+ "sources": "vocabulary",
+ "base": true,
+ "eval_split": "val",
+ "train_split": "fit",
+ "map": 0.9645895687291318,
+ "p1": 1.0,
+ "rho": 0.4631798245614035,
+ "per_family_map": {
+  "collar": 0.9999999999999997,
+  "pocket_plate": 0.8596740643902118,
+  "u_channel": 0.9999999999999997,
+  "washer": 0.9986842105263154
+ },
+ "per_family_rho": {
+  "collar": 0.256578947368421,
+  "pocket_plate": 0.4819298245614034,
+  "u_channel": 0.5946491228070174,
+  "washer": 0.5195614035087719
+ },
+ "train_seconds": 369.1
+}

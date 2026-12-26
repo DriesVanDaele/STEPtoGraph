@@ -1,0 +1,3339 @@
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_00.pl
+par|0.585469|@f4+f5
+par|1.462008|*3|@f1+f2+f3+f6+f7+f8
+par|2.366823|@f10+f5
+par|2.952292|@f10+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_01.pl
+par|0.443334|@f11+f3
+par|0.867297|*3|@f10+f5+f6+f7+f8+f9
+par|2.708159|@f3+f4
+par|3.151493|@f11+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_02.pl
+par|0.568700|@f4+f5
+par|1.599548|*3|@f1+f2+f3+f6+f7+f8
+par|2.332567|@f10+f5
+par|2.901267|@f10+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_03.pl
+par|0.689439|@f11+f3
+par|1.676546|*3|@f10+f5+f6+f7+f8+f9
+par|2.246917|@f3+f4
+par|2.936356|@f11+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_04.pl
+par|0.468523|@f4+f5
+par|1.367769|*3|@f1+f2+f3+f6+f7+f8
+par|2.506748|@f10+f5
+par|2.975271|@f10+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_05.pl
+par|0.407312|@f11+f3
+par|1.028975|*3|@f10+f5+f6+f7+f8+f9
+par|2.691901|@f3+f4
+par|3.099213|@f11+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_06.pl
+par|0.595393|@f4+f5
+par|1.420172|*3|@f1+f2+f3+f6+f7+f8
+par|2.381572|@f10+f5
+par|2.976964|@f10+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_07.pl
+par|0.377376|@f11+f3
+par|1.014643|*3|@f10+f5+f6+f7+f8+f9
+par|2.713852|@f3+f4
+par|3.091228|@f11+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_08.pl
+par|0.414945|@f4+f5
+par|0.870558|*3|@f1+f2+f3+f6+f7+f8
+par|2.704726|@f10+f5
+par|3.119672|@f10+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_09.pl
+par|0.686101|@f4+f5
+par|1.527046|*3|@f1+f2+f3+f6+f7+f8
+par|2.276722|@f10+f5
+par|2.962823|@f10+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_10.pl
+par|0.627375|@f4+f5
+par|1.743137|*3|@f1+f2+f3+f6+f7+f8
+par|2.216082|@f10+f5
+par|2.843457|@f10+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_11.pl
+par|0.474984|@f11+f3
+par|1.320029|*3|@f10+f5+f6+f7+f8+f9
+par|2.549315|@f3+f4
+par|3.024299|@f11+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_12.pl
+par|0.366607|@f11+f3
+par|0.896333|*3|@f10+f5+f6+f7+f8+f9
+par|2.777148|@f3+f4
+par|3.143754|@f11+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_13.pl
+par|0.389766|@f11+f3
+par|1.045906|*3|@f10+f5+f6+f7+f8+f9
+par|2.694595|@f3+f4
+par|3.084360|@f11+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_14.pl
+par|0.651541|@f4+f5
+par|1.447802|*3|@f1+f2+f3+f6+f7+f8
+par|2.340341|@f10+f5
+par|2.991882|@f10+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_15.pl
+par|0.379606|@f4+f5
+par|0.997980|*3|@f1+f2+f3+f6+f7+f8
+par|2.708225|@f10+f5
+par|3.087830|@f10+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_16.pl
+par|0.551779|@f4+f5
+par|1.259032|*3|@f1+f2+f3+f6+f7+f8
+par|2.477672|@f10+f5
+par|3.029452|@f10+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_17.pl
+par|0.711145|@f11+f3
+par|1.754753|*3|@f10+f5+f6+f7+f8+f9
+par|2.176669|@f3+f4
+par|2.887813|@f11+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_18.pl
+par|0.408869|@f4+f5
+par|1.054292|*3|@f1+f2+f3+f6+f7+f8
+par|2.667095|@f10+f5
+par|3.075963|@f10+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/bolt/bolt_19.pl
+par|0.357035|@f11+f3
+par|0.925311|*3|@f10+f5+f6+f7+f8+f9
+par|2.776582|@f3+f4
+par|3.133617|@f11+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_00.pl
+par|0.438304|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_01.pl
+par|0.184103|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_02.pl
+par|0.379907|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_03.pl
+par|0.424843|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_04.pl
+par|0.464756|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_05.pl
+par|0.902569|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_06.pl
+par|0.521353|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_07.pl
+par|0.853440|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_08.pl
+par|0.740172|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_09.pl
+par|0.557190|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_10.pl
+par|0.652220|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_11.pl
+par|0.520849|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_12.pl
+par|0.602835|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_13.pl
+par|0.185705|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_14.pl
+par|0.462672|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_15.pl
+par|0.500297|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_16.pl
+par|0.490506|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_17.pl
+par|0.377784|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_18.pl
+par|0.355097|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/cam/cam_19.pl
+par|0.472159|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_00.pl
+par|0.097333|@f3+f4
+par|0.498547|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_01.pl
+par|0.124554|@f3+f4
+par|0.733856|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_02.pl
+par|0.069956|@f3+f4
+par|0.767840|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_03.pl
+par|0.117035|@f3+f4
+par|0.772138|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_04.pl
+par|0.096917|@f3+f4
+par|0.935090|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_05.pl
+par|0.107995|@f3+f4
+par|0.864449|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_06.pl
+par|0.085043|@f3+f4
+par|0.632065|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_07.pl
+par|0.098039|@f3+f4
+par|0.599399|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_08.pl
+par|0.059194|@f3+f4
+par|0.873107|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_09.pl
+par|0.083124|@f3+f4
+par|0.935141|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_10.pl
+par|0.072477|@f3+f4
+par|0.641708|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_11.pl
+par|0.073996|@f3+f4
+par|0.824809|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_12.pl
+par|0.076163|@f3+f4
+par|0.682043|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_13.pl
+par|0.124896|@f3+f4
+par|0.600150|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_14.pl
+par|0.096243|@f3+f4
+par|0.613498|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_15.pl
+par|0.123112|@f3+f4
+par|0.873423|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_16.pl
+par|0.086546|@f3+f4
+par|0.619334|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_17.pl
+par|0.083691|@f3+f4
+par|0.872126|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_18.pl
+par|0.122710|@f3+f4
+par|0.930241|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/collar/collar_19.pl
+par|0.122474|@f3+f4
+par|0.660787|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_00.pl
+par|0.285488|@f2+f3
+par|0.487471|@f13+f3
+par|0.772959|@f13+f2
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_01.pl
+par|0.247120|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_02.pl
+par|0.425045|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_03.pl
+par|0.452459|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_04.pl
+par|0.210657|@f1+f9
+par|0.426580|@f10+f9
+par|0.637237|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_05.pl
+par|0.371482|@f1+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_06.pl
+par|0.528653|@f2+f3
+par|0.708846|@f13+f3
+par|1.237499|@f13+f2
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_07.pl
+par|0.381978|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_08.pl
+par|0.179544|@f1+f11
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_09.pl
+par|0.260196|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_10.pl
+par|0.424490|@f2+f3
+par|0.425723|@f11+f3
+par|0.850213|@f11+f2
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_11.pl
+par|0.152586|@f2+f3
+par|0.181857|@f11+f3
+par|0.334443|@f11+f2
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_12.pl
+par|0.217702|@f1+f13
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_13.pl
+par|0.468672|@f1+f9
+par|0.539163|@f10+f9
+par|1.007834|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_14.pl
+par|0.229040|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_15.pl
+par|0.589635|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_16.pl
+par|0.182581|@f3+f9
+par|0.232992|@f2+f3
+par|0.415573|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_17.pl
+par|0.312400|@f2+f3
+par|0.393342|@f10+f3
+par|0.705741|@f10+f2
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_18.pl
+par|0.220782|@f2+f3
+par|0.262282|@f3+f9
+par|0.483064|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/flange/flange_19.pl
+par|0.279411|@f2+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_00.pl
+par|0.212387|@f4+f5
+par|0.220090|@f117+f5
+par|0.432477|@f117+f4
+par|0.579533|*28|@f1+f10+f102+f103+f106+f107+f11+f110+f111+f114+f14+f15+f18+f19+f22+f23+f26+f27+f30+f31+f34+f35+f38+f39+f42+f43+f46+f47+f50+f51+f54+f55+f58+f59+f6+f62+f63+f66+f67+f7+f70+f71+f74+f75+f78+f79+f82+f83+f86+f87+f90+f91+f94+f95+f98+f99
+par|2.635125|*14|@f100+f105+f108+f113+f12+f17+f2+f20+f25+f28+f33+f36+f41+f44+f49+f52+f57+f60+f65+f68+f73+f76+f81+f84+f89+f9+f92+f97
+par|3.101514|*14|@f101+f104+f109+f112+f13+f16+f21+f24+f29+f3+f32+f37+f40+f45+f48+f53+f56+f61+f64+f69+f72+f77+f8+f80+f85+f88+f93+f96
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_01.pl
+par|0.269560|@f125+f5
+par|0.296516|@f4+f5
+par|0.566076|@f125+f4
+par|0.572888|*30|@f1+f10+f102+f103+f106+f107+f11+f110+f111+f114+f115+f118+f119+f122+f14+f15+f18+f19+f22+f23+f26+f27+f30+f31+f34+f35+f38+f39+f42+f43+f46+f47+f50+f51+f54+f55+f58+f59+f6+f62+f63+f66+f67+f7+f70+f71+f74+f75+f78+f79+f82+f83+f86+f87+f90+f91+f94+f95+f98+f99
+par|2.616925|*15|@f100+f105+f108+f113+f116+f12+f121+f17+f2+f20+f25+f28+f33+f36+f41+f44+f49+f52+f57+f60+f65+f68+f73+f76+f81+f84+f89+f9+f92+f97
+par|3.046319|*15|@f101+f104+f109+f112+f117+f120+f13+f16+f21+f24+f29+f3+f32+f37+f40+f45+f48+f53+f56+f61+f64+f69+f72+f77+f8+f80+f85+f88+f93+f96
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_02.pl
+par|0.431924|@f4+f5
+par|0.517218|*12|@f1+f10+f11+f14+f15+f18+f19+f22+f23+f26+f27+f30+f31+f34+f35+f38+f39+f42+f43+f46+f47+f50+f6+f7
+par|0.533239|@f5+f57
+par|0.965163|@f4+f57
+par|2.149556|*6|@f12+f17+f2+f20+f25+f28+f33+f36+f41+f44+f49+f9
+par|3.175397|*6|@f13+f16+f21+f24+f29+f3+f32+f37+f40+f45+f48+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_03.pl
+par|0.500777|*12|@f1+f10+f11+f14+f15+f18+f19+f22+f23+f26+f27+f30+f31+f34+f35+f38+f39+f42+f43+f46+f47+f50+f6+f7
+par|0.808754|@f4+f5
+par|2.081226|*6|@f12+f17+f2+f20+f25+f28+f33+f36+f41+f44+f49+f9
+par|3.074457|*6|@f13+f16+f21+f24+f29+f3+f32+f37+f40+f45+f48+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_04.pl
+par|0.263678|@f115+f5
+par|0.402549|@f4+f5
+par|0.551921|*26|@f1+f10+f102+f103+f106+f11+f14+f15+f18+f19+f22+f23+f26+f27+f30+f31+f34+f35+f38+f39+f42+f43+f46+f47+f50+f51+f54+f55+f58+f59+f6+f62+f63+f66+f67+f7+f70+f71+f74+f75+f78+f79+f82+f83+f86+f87+f90+f91+f94+f95+f98+f99
+par|0.666228|@f115+f4
+par|2.496314|*13|@f100+f105+f12+f17+f2+f20+f25+f28+f33+f36+f41+f44+f49+f52+f57+f60+f65+f68+f73+f76+f81+f84+f89+f9+f92+f97
+par|2.975853|*13|@f101+f104+f13+f16+f21+f24+f29+f3+f32+f37+f40+f45+f48+f53+f56+f61+f64+f69+f72+f77+f8+f80+f85+f88+f93+f96
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_05.pl
+par|0.536387|*28|@f1+f10+f102+f103+f106+f107+f11+f110+f111+f114+f14+f15+f18+f19+f22+f23+f26+f27+f30+f31+f34+f35+f38+f39+f42+f43+f46+f47+f50+f51+f54+f55+f58+f59+f6+f62+f63+f66+f67+f7+f70+f71+f74+f75+f78+f79+f82+f83+f86+f87+f90+f91+f94+f95+f98+f99
+par|0.542334|@f4+f5
+par|2.438938|*14|@f100+f105+f108+f113+f12+f17+f2+f20+f25+f28+f33+f36+f41+f44+f49+f52+f57+f60+f65+f68+f73+f76+f81+f84+f89+f9+f92+f97
+par|2.870604|*14|@f101+f104+f109+f112+f13+f16+f21+f24+f29+f3+f32+f37+f40+f45+f48+f53+f56+f61+f64+f69+f72+f77+f8+f80+f85+f88+f93+f96
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_06.pl
+par|0.649466|@f4+f5
+par|2.638843|*13|@f12+f13+f16+f17+f2+f20+f21+f24+f25+f28+f29+f3+f32+f33+f36+f37+f40+f41+f44+f45+f48+f49+f52+f53+f8+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_07.pl
+par|0.265960|@f101+f5
+par|0.502665|@f4+f5
+par|0.558941|*24|@f1+f10+f11+f14+f15+f18+f19+f22+f23+f26+f27+f30+f31+f34+f35+f38+f39+f42+f43+f46+f47+f50+f51+f54+f55+f58+f59+f6+f62+f63+f66+f67+f7+f70+f71+f74+f75+f78+f79+f82+f83+f86+f87+f90+f91+f94+f95+f98
+par|0.768626|@f101+f4
+par|2.512538|*12|@f12+f17+f2+f20+f25+f28+f33+f36+f41+f44+f49+f52+f57+f60+f65+f68+f73+f76+f81+f84+f89+f9+f92+f97
+par|3.040242|*12|@f13+f16+f21+f24+f29+f3+f32+f37+f40+f45+f48+f53+f56+f61+f64+f69+f72+f77+f8+f80+f85+f88+f93+f96
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_08.pl
+par|0.508652|@f4+f5
+par|0.543864|*22|@f1+f10+f11+f14+f15+f18+f19+f22+f23+f26+f27+f30+f31+f34+f35+f38+f39+f42+f43+f46+f47+f50+f51+f54+f55+f58+f59+f6+f62+f63+f66+f67+f7+f70+f71+f74+f75+f78+f79+f82+f83+f86+f87+f90
+par|1.222725|*22|@f1+f11+f13+f14+f16+f19+f21+f22+f24+f27+f29+f3+f30+f32+f35+f37+f38+f40+f45+f48+f53+f55+f56+f58+f6+f61+f63+f64+f66+f69+f7+f71+f72+f74+f77+f79+f8+f80+f82+f85+f86+f87+f88+f90
+par|1.766589|*22|@f1+f11+f13+f14+f16+f19+f21+f22+f24+f27+f29+f3+f30+f32+f35+f37+f38+f40+f45+f48+f53+f55+f56+f58+f6+f61+f63+f64+f66+f69+f7+f71+f72+f74+f77+f79+f8+f80+f82+f85+f86+f87+f88+f90
+par|2.427093|*11|@f12+f17+f2+f20+f25+f28+f33+f36+f41+f44+f49+f52+f57+f60+f65+f68+f73+f76+f81+f84+f89+f9
+par|2.989314|*11|@f13+f16+f21+f24+f29+f3+f32+f37+f40+f45+f48+f53+f56+f61+f64+f69+f72+f77+f8+f80+f85+f88
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_09.pl
+par|0.261761|@f4+f5
+par|0.554597|*26|@f1+f10+f102+f103+f106+f11+f14+f15+f18+f19+f22+f23+f26+f27+f30+f31+f34+f35+f38+f39+f42+f43+f46+f47+f50+f51+f54+f55+f58+f59+f6+f62+f63+f66+f67+f7+f70+f71+f74+f75+f78+f79+f82+f83+f86+f87+f90+f91+f94+f95+f98+f99
+par|2.508416|*13|@f100+f105+f12+f17+f2+f20+f25+f28+f33+f36+f41+f44+f49+f52+f57+f60+f65+f68+f73+f76+f81+f84+f89+f9+f92+f97
+par|2.990280|*13|@f101+f104+f13+f16+f21+f24+f29+f3+f32+f37+f40+f45+f48+f53+f56+f61+f64+f69+f72+f77+f8+f80+f85+f88+f93+f96
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_10.pl
+par|0.560224|@f5+f81
+par|0.931839|@f4+f5
+par|1.492062|@f4+f81
+par|2.639191|*19|@f12+f13+f16+f17+f2+f20+f21+f24+f25+f28+f29+f3+f32+f33+f36+f37+f40+f41+f44+f45+f48+f49+f52+f53+f56+f57+f60+f61+f64+f65+f68+f69+f72+f73+f76+f77+f8+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_11.pl
+par|0.423737|@f4+f5
+par|2.700449|*19|@f12+f13+f16+f17+f2+f20+f21+f24+f25+f28+f29+f3+f32+f33+f36+f37+f40+f41+f44+f45+f48+f49+f52+f53+f56+f57+f60+f61+f64+f65+f68+f69+f72+f73+f76+f77+f8+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_12.pl
+par|0.533318|*28|@f1+f10+f102+f103+f106+f107+f11+f110+f111+f114+f14+f15+f18+f19+f22+f23+f26+f27+f30+f31+f34+f35+f38+f39+f42+f43+f46+f47+f50+f51+f54+f55+f58+f59+f6+f62+f63+f66+f67+f7+f70+f71+f74+f75+f78+f79+f82+f83+f86+f87+f90+f91+f94+f95+f98+f99
+par|0.597572|@f4+f5
+par|2.424984|*14|@f100+f105+f108+f113+f12+f17+f2+f20+f25+f28+f33+f36+f41+f44+f49+f52+f57+f60+f65+f68+f73+f76+f81+f84+f89+f9+f92+f97
+par|2.854181|*14|@f101+f104+f109+f112+f13+f16+f21+f24+f29+f3+f32+f37+f40+f45+f48+f53+f56+f61+f64+f69+f72+f77+f8+f80+f85+f88+f93+f96
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_13.pl
+par|0.685006|@f4+f5
+par|2.672110|*19|@f12+f13+f16+f17+f2+f20+f21+f24+f25+f28+f29+f3+f32+f33+f36+f37+f40+f41+f44+f45+f48+f49+f52+f53+f56+f57+f60+f61+f64+f65+f68+f69+f72+f73+f76+f77+f8+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_14.pl
+par|0.465047|*10|@f1+f10+f11+f14+f15+f18+f19+f22+f23+f26+f27+f30+f31+f34+f35+f38+f39+f42+f6+f7
+par|1.147469|@f4+f5
+par|1.874404|*5|@f12+f17+f2+f20+f25+f28+f33+f36+f41+f9
+par|3.009467|*5|@f13+f16+f21+f24+f29+f3+f32+f37+f40+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_15.pl
+par|0.445061|@f4+f5
+par|0.504795|@f5+f87
+par|0.949856|@f4+f87
+par|2.787538|*19|@f12+f13+f16+f17+f2+f20+f21+f24+f25+f28+f29+f3+f32+f33+f36+f37+f40+f41+f44+f45+f48+f49+f52+f53+f56+f57+f60+f61+f64+f65+f68+f69+f72+f73+f76+f77+f8+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_16.pl
+par|0.425932|@f4+f5
+par|0.546660|*22|@f1+f10+f11+f14+f15+f18+f19+f22+f23+f26+f27+f30+f31+f34+f35+f38+f39+f42+f43+f46+f47+f50+f51+f54+f55+f58+f59+f6+f62+f63+f66+f67+f7+f70+f71+f74+f75+f78+f79+f82+f83+f86+f87+f90
+par|1.229010|*22|@f1+f11+f13+f14+f16+f19+f21+f22+f24+f27+f29+f3+f30+f32+f35+f37+f38+f40+f45+f48+f53+f55+f56+f58+f6+f61+f63+f64+f66+f69+f7+f71+f72+f74+f77+f79+f8+f80+f82+f85+f86+f87+f88+f90
+par|1.775670|*22|@f1+f11+f13+f14+f16+f19+f21+f22+f24+f27+f29+f3+f30+f32+f35+f37+f38+f40+f45+f48+f53+f55+f56+f58+f6+f61+f63+f64+f66+f69+f7+f71+f72+f74+f77+f79+f8+f80+f82+f85+f86+f87+f88+f90
+par|2.439569|*11|@f12+f17+f2+f20+f25+f28+f33+f36+f41+f44+f49+f52+f57+f60+f65+f68+f73+f76+f81+f84+f89+f9
+par|3.004679|*11|@f13+f16+f21+f24+f29+f3+f32+f37+f40+f45+f48+f53+f56+f61+f64+f69+f72+f77+f8+f80+f85+f88
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_17.pl
+par|0.485671|@f4+f5
+par|2.734160|*29|@f100+f101+f104+f105+f108+f109+f112+f113+f116+f117+f12+f13+f16+f17+f2+f20+f21+f24+f25+f28+f29+f3+f32+f33+f36+f37+f40+f41+f44+f45+f48+f49+f52+f53+f56+f57+f60+f61+f64+f65+f68+f69+f72+f73+f76+f77+f8+f80+f81+f84+f85+f88+f89+f9+f92+f93+f96+f97
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_18.pl
+par|0.395385|@f4+f5
+par|2.766482|*25|@f100+f101+f12+f13+f16+f17+f2+f20+f21+f24+f25+f28+f29+f3+f32+f33+f36+f37+f40+f41+f44+f45+f48+f49+f52+f53+f56+f57+f60+f61+f64+f65+f68+f69+f72+f73+f76+f77+f8+f80+f81+f84+f85+f88+f89+f9+f92+f93+f96+f97
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/gear/gear_19.pl
+par|0.491551|@f4+f5
+par|0.533050|*24|@f1+f10+f11+f14+f15+f18+f19+f22+f23+f26+f27+f30+f31+f34+f35+f38+f39+f42+f43+f46+f47+f50+f51+f54+f55+f58+f59+f6+f62+f63+f66+f67+f7+f70+f71+f74+f75+f78+f79+f82+f83+f86+f87+f90+f91+f94+f95+f98
+par|2.396156|*12|@f12+f17+f2+f20+f25+f28+f33+f36+f41+f44+f49+f52+f57+f60+f65+f68+f73+f76+f81+f84+f89+f9+f92+f97
+par|2.899417|*12|@f13+f16+f21+f24+f29+f3+f32+f37+f40+f45+f48+f53+f56+f61+f64+f69+f72+f77+f8+f80+f85+f88+f93+f96
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_00.pl
+par|1.357939|@f1+f10
+par|2.122323|*3|@f3+f4+f5+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_01.pl
+par|1.706664|@f4+f5
+par|2.107803|*3|@f1+f2+f3+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_02.pl
+par|1.687417|@f1+f10
+par|2.083292|*3|@f3+f4+f5+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_03.pl
+par|1.207718|@f1+f10
+par|2.195204|*3|@f3+f4+f5+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_04.pl
+par|1.497074|@f4+f5
+par|2.168457|*3|@f1+f2+f3+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_05.pl
+par|1.521806|@f4+f5
+par|2.143257|*3|@f1+f2+f3+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_06.pl
+par|1.458650|@f1+f10
+par|2.144980|*3|@f3+f4+f5+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_07.pl
+par|1.135151|@f4+f5
+par|2.271114|*3|@f1+f2+f3+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_08.pl
+par|1.258136|@f4+f5
+par|2.170172|*3|@f1+f2+f3+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_09.pl
+par|1.601792|@f1+f10
+par|2.081276|*3|@f3+f4+f5+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_10.pl
+par|1.119980|@f1+f10
+par|2.196607|*3|@f3+f4+f5+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_11.pl
+par|1.359114|@f1+f10
+par|2.156855|*3|@f3+f4+f5+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_12.pl
+par|1.810791|@f1+f10
+par|2.034969|@f3+f8
+par|2.034970|*2|@f4+f5+f6+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_13.pl
+par|1.671549|@f1+f10
+par|2.089437|*3|@f3+f4+f5+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_14.pl
+par|1.656513|@f4+f5
+par|2.045535|*3|@f1+f2+f3+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_15.pl
+par|1.144426|@f1+f10
+par|2.245286|*3|@f3+f4+f5+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_16.pl
+par|1.795017|@f4+f5
+par|2.040256|*3|@f1+f2+f3+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_17.pl
+par|1.698800|@f4+f5
+par|2.046350|*3|@f1+f2+f3+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_18.pl
+par|1.376523|@f1+f10
+par|2.116635|*3|@f3+f4+f5+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hex_nut/hex_nut_19.pl
+par|1.265708|@f4+f5
+par|2.220689|*3|@f1+f2+f3+f6+f7+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_00.pl
+par|0.114104|@f3+f4
+par|2.573250|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_01.pl
+par|0.108545|@f3+f4
+par|2.864871|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_02.pl
+par|0.106051|@f3+f4
+par|2.939870|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_03.pl
+par|0.180164|@f3+f4
+par|2.307958|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_04.pl
+par|0.164185|@f3+f4
+par|2.693973|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_05.pl
+par|0.171832|@f3+f4
+par|3.173685|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_06.pl
+par|0.146811|@f3+f4
+par|2.626110|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_07.pl
+par|0.125378|@f3+f4
+par|3.111879|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_08.pl
+par|0.168025|@f3+f4
+par|3.037075|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_09.pl
+par|0.153701|@f3+f4
+par|2.440494|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_10.pl
+par|0.178917|@f3+f4
+par|2.551892|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_11.pl
+par|0.105306|@f3+f4
+par|3.007628|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_12.pl
+par|0.102489|@f3+f4
+par|2.829538|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_13.pl
+par|0.173989|@f3+f4
+par|2.610793|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_14.pl
+par|0.088696|@f3+f4
+par|2.864833|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_15.pl
+par|0.070992|@f3+f4
+par|2.959849|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_16.pl
+par|0.195740|@f3+f4
+par|2.719392|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_17.pl
+par|0.136495|@f3+f4
+par|2.936021|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_18.pl
+par|0.107048|@f3+f4
+par|3.064182|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hinge/hinge_19.pl
+par|0.204793|@f3+f4
+par|2.813535|@f1+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_00.pl
+par|0.308831|@f3+f5
+par|2.332412|@f2+f4
+par|2.537973|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_01.pl
+par|0.209794|@f2+f5
+par|1.913300|@f6+f7
+par|2.907106|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_02.pl
+par|0.132427|@f2+f5
+par|2.191523|@f6+f7
+par|2.703642|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_03.pl
+par|0.285849|@f3+f5
+par|1.453067|@f2+f4
+par|3.114374|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_04.pl
+par|0.305291|@f3+f5
+par|1.505910|@f2+f4
+par|3.093038|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_05.pl
+par|0.238233|@f3+f5
+par|2.045733|@f1+f6
+par|2.784741|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_06.pl
+par|0.133031|@f2+f5
+par|2.432569|@f6+f7
+par|2.503370|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_07.pl
+par|0.289132|@f3+f5
+par|1.967535|@f1+f6
+par|2.834530|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_08.pl
+par|0.167007|@f2+f5
+par|2.002798|@f6+f7
+par|2.838092|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_09.pl
+par|0.213656|@f2+f5
+par|1.918032|@f6+f7
+par|2.899725|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_10.pl
+par|0.391356|@f3+f5
+par|2.169285|@f2+f4
+par|2.651028|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_11.pl
+par|0.192043|@f3+f5
+par|1.556195|@f2+f4
+par|3.072975|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_12.pl
+par|0.210664|@f3+f5
+par|2.148395|@f2+f4
+par|2.701350|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_13.pl
+par|0.109121|@f3+f5
+par|2.115373|@f2+f4
+par|2.740369|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_14.pl
+par|0.190714|@f3+f5
+par|2.146264|@f2+f4
+par|2.709309|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_15.pl
+par|0.212928|@f3+f5
+par|2.197696|@f1+f6
+par|2.655453|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_16.pl
+par|0.303960|@f2+f5
+par|1.660225|@f6+f7
+par|3.039597|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_17.pl
+par|0.217763|@f3+f5
+par|1.729156|@f2+f4
+par|2.978056|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_18.pl
+par|0.184896|@f3+f5
+par|1.659645|@f2+f4
+par|3.021525|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/hole_plate/hole_plate_19.pl
+par|0.213632|@f2+f5
+par|2.456141|@f1+f10
+par|2.460722|@f6+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_00.pl
+par|0.115072|*5|@f1+f10+f11+f2+f3+f4+f5+f7+f8+f9
+par|1.313431|@f11+f6
+par|1.428503|@f5+f6
+par|1.434542|@f10+f8
+par|1.549614|*2|@f10+f2+f4+f8
+par|1.605640|@f7+f9
+par|1.664686|@f2+f4
+par|1.720712|*2|@f1+f3+f7+f9
+par|1.835784|@f1+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_01.pl
+par|0.099224|*5|@f1+f10+f11+f2+f3+f4+f5+f7+f8+f9
+par|1.224653|@f10+f8
+par|1.323877|*2|@f10+f2+f4+f8
+par|1.423101|@f2+f4
+par|1.424706|@f11+f6
+par|1.523930|@f5+f6
+par|1.765972|@f7+f9
+par|1.865196|*2|@f1+f3+f7+f9
+par|1.964420|@f1+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_02.pl
+par|0.077267|*5|@f1+f10+f11+f2+f3+f4+f5+f7+f8+f9
+par|0.984715|@f11+f6
+par|1.061981|@f5+f6
+par|1.233839|@f7+f9
+par|1.311105|*2|@f1+f3+f7+f9
+par|1.388372|@f1+f3
+par|2.105599|@f10+f8
+par|2.182866|*2|@f10+f2+f4+f8
+par|2.260132|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_03.pl
+par|0.000000|*22|@f11+f12+f13+f14+f15+f20+f21+f22+f23+f28+f29+f30+f31
+par|0.027145|*20|@f11+f12+f13+f14+f15+f28+f29+f30+f31
+par|0.054289|*4|@f20+f21+f22+f23+f3
+par|0.058632|*9|@f1+f10+f11+f12+f13+f14+f15+f2+f4+f5+f6+f7+f8+f9
+par|0.085777|*4|@f28+f29+f30+f31+f5
+par|0.936488|@f10+f8
+par|0.995121|*2|@f10+f2+f4+f8
+par|1.053753|@f2+f4
+par|1.230736|*16|@f20+f21+f22+f23+f28+f29+f30+f31
+par|1.257880|*20|@f11+f12+f13+f14+f15+f20+f21+f22+f23
+par|1.285025|*4|@f28+f29+f3+f30+f31
+par|1.312170|*5|@f11+f12+f13+f14+f15+f3
+par|1.316513|*4|@f20+f21+f22+f23+f5
+par|1.370802|@f3+f5
+par|2.115650|@f7+f9
+par|2.174282|*2|@f1+f6+f7+f9
+par|2.232914|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_04.pl
+par|0.000000|*22|@f11+f12+f13+f14+f15+f20+f21+f22+f23+f28+f29+f30+f31
+par|0.032349|*20|@f11+f12+f13+f14+f15+f28+f29+f30+f31
+par|0.064697|*4|@f20+f21+f22+f23+f3
+par|0.126483|*9|@f1+f10+f11+f12+f13+f14+f15+f2+f4+f5+f6+f7+f8+f9
+par|0.158832|*4|@f28+f29+f30+f31+f5
+par|1.280036|*16|@f20+f21+f22+f23+f28+f29+f30+f31
+par|1.312385|*20|@f11+f12+f13+f14+f15+f20+f21+f22+f23
+par|1.323384|@f10+f8
+par|1.344734|*4|@f28+f29+f3+f30+f31
+par|1.377082|*5|@f11+f12+f13+f14+f15+f3
+par|1.438868|*4|@f20+f21+f22+f23+f5
+par|1.449867|*2|@f10+f2+f4+f8
+par|1.503566|@f3+f5
+par|1.576350|@f2+f4
+par|1.644606|@f7+f9
+par|1.771089|*2|@f1+f6+f7+f9
+par|1.897572|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_05.pl
+par|0.093306|*5|@f1+f10+f11+f2+f3+f4+f5+f7+f8+f9
+par|0.889812|@f11+f6
+par|0.983118|@f5+f6
+par|1.301814|@f10+f8
+par|1.395120|*2|@f10+f2+f4+f8
+par|1.488425|@f2+f4
+par|2.068942|@f7+f9
+par|2.162248|*2|@f1+f3+f7+f9
+par|2.255553|@f1+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_06.pl
+par|0.000000|*22|@f11+f12+f13+f14+f15+f20+f21+f22+f23+f28+f29+f30+f31
+par|0.039130|*20|@f11+f12+f13+f14+f15+f28+f29+f30+f31
+par|0.078259|*13|@f1+f10+f11+f12+f13+f14+f15+f2+f20+f21+f22+f23+f3+f4+f5+f6+f7+f8+f9
+par|0.117389|*4|@f28+f29+f30+f31+f5
+par|1.159412|@f10+f8
+par|1.237671|*2|@f10+f2+f4+f8
+par|1.315930|@f2+f4
+par|1.447014|@f7+f9
+par|1.525274|*2|@f1+f6+f7+f9
+par|1.603533|@f1+f6
+par|1.913440|*16|@f20+f21+f22+f23+f28+f29+f30+f31
+par|1.952570|*20|@f11+f12+f13+f14+f15+f20+f21+f22+f23
+par|1.991699|*4|@f28+f29+f3+f30+f31
+par|2.030829|*9|@f11+f12+f13+f14+f15+f20+f21+f22+f23+f3+f5
+par|2.109088|@f3+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_07.pl
+par|0.041445|*5|@f1+f10+f11+f2+f3+f4+f5+f7+f8+f9
+par|1.324174|@f11+f6
+par|1.365619|@f5+f6
+par|1.414317|@f7+f9
+par|1.455762|*2|@f1+f3+f7+f9
+par|1.497208|@f1+f3
+par|1.801053|@f10+f8
+par|1.842498|*2|@f10+f2+f4+f8
+par|1.883943|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_08.pl
+par|0.150532|*5|@f1+f10+f11+f2+f3+f4+f5+f7+f8+f9
+par|1.124229|@f11+f6
+par|1.274761|@f5+f6
+par|1.506614|@f10+f8
+par|1.576689|@f7+f9
+par|1.657146|*2|@f10+f2+f4+f8
+par|1.727221|*2|@f1+f3+f7+f9
+par|1.807677|@f2+f4
+par|1.877752|@f1+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_09.pl
+par|0.062582|*5|@f1+f10+f11+f2+f3+f4+f5+f7+f8+f9
+par|0.878194|@f10+f8
+par|0.940776|*2|@f10+f2+f4+f8
+par|1.003358|@f2+f4
+par|1.122380|@f11+f6
+par|1.184962|@f5+f6
+par|2.354718|@f7+f9
+par|2.417300|*2|@f1+f3+f7+f9
+par|2.479882|@f1+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_10.pl
+par|0.000000|*22|@f11+f12+f13+f14+f15+f20+f21+f22+f23+f28+f29+f30+f31
+par|0.022233|*20|@f11+f12+f13+f14+f15+f28+f29+f30+f31
+par|0.044466|*4|@f20+f21+f22+f23+f3
+par|0.073592|*9|@f1+f10+f11+f12+f13+f14+f15+f2+f4+f5+f6+f7+f8+f9
+par|0.095825|*4|@f28+f29+f30+f31+f5
+par|0.709239|*16|@f20+f21+f22+f23+f28+f29+f30+f31
+par|0.731472|*20|@f11+f12+f13+f14+f15+f20+f21+f22+f23
+par|0.753705|*4|@f28+f29+f3+f30+f31
+par|0.775938|*5|@f11+f12+f13+f14+f15+f3
+par|0.805064|*4|@f20+f21+f22+f23+f5
+par|0.849530|@f3+f5
+par|1.506299|@f10+f8
+par|1.579890|*2|@f10+f2+f4+f8
+par|1.653482|@f2+f4
+par|1.956965|@f7+f9
+par|2.030557|*2|@f1+f6+f7+f9
+par|2.104149|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_11.pl
+par|0.070091|*5|@f1+f10+f11+f2+f3+f4+f5+f7+f8+f9
+par|1.202079|@f11+f6
+par|1.271947|@f10+f8
+par|1.272171|@f5+f6
+par|1.342038|*2|@f10+f2+f4+f8
+par|1.412130|@f2+f4
+par|1.948676|@f7+f9
+par|2.018768|*2|@f1+f3+f7+f9
+par|2.088859|@f1+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_12.pl
+par|0.000000|*22|@f11+f12+f13+f14+f15+f20+f21+f22+f23+f28+f29+f30+f31
+par|0.028697|*20|@f11+f12+f13+f14+f15+f28+f29+f30+f31
+par|0.057394|*4|@f20+f21+f22+f23+f3
+par|0.103022|*9|@f1+f10+f11+f12+f13+f14+f15+f2+f4+f5+f6+f7+f8+f9
+par|0.131719|*4|@f28+f29+f30+f31+f5
+par|0.975411|@f7+f9
+par|1.078433|*2|@f1+f6+f7+f9
+par|1.181455|@f1+f6
+par|1.396395|*16|@f20+f21+f22+f23+f28+f29+f30+f31
+par|1.425092|*20|@f11+f12+f13+f14+f15+f20+f21+f22+f23
+par|1.453789|*4|@f28+f29+f3+f30+f31
+par|1.482486|*5|@f11+f12+f13+f14+f15+f3
+par|1.528115|*4|@f20+f21+f22+f23+f5
+par|1.585509|@f3+f5
+par|1.927864|@f10+f8
+par|2.030886|*2|@f10+f2+f4+f8
+par|2.133908|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_13.pl
+par|0.090172|*5|@f1+f10+f11+f2+f3+f4+f5+f7+f8+f9
+par|0.937398|@f11+f6
+par|1.027570|@f5+f6
+par|1.670665|@f10+f8
+par|1.702474|@f7+f9
+par|1.760836|*2|@f10+f2+f4+f8
+par|1.792645|*2|@f1+f3+f7+f9
+par|1.851008|@f2+f4
+par|1.882817|@f1+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_14.pl
+par|0.080278|*5|@f1+f10+f11+f2+f3+f4+f5+f7+f8+f9
+par|0.857419|@f10+f8
+par|0.937697|*2|@f10+f2+f4+f8
+par|1.017975|@f2+f4
+par|1.058114|@f11+f6
+par|1.138392|@f5+f6
+par|2.368197|@f7+f9
+par|2.448475|*2|@f1+f3+f7+f9
+par|2.528753|@f1+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_15.pl
+par|0.000000|*22|@f11+f12+f13+f14+f15+f20+f21+f22+f23+f28+f29+f30+f31
+par|0.027516|*20|@f11+f12+f13+f14+f15+f28+f29+f30+f31
+par|0.055033|*4|@f20+f21+f22+f23+f3
+par|0.079247|*9|@f1+f10+f11+f12+f13+f14+f15+f2+f4+f5+f6+f7+f8+f9
+par|0.106764|*4|@f28+f29+f30+f31+f5
+par|1.047000|@f7+f9
+par|1.126248|*2|@f1+f6+f7+f9
+par|1.205495|@f1+f6
+par|1.278138|*16|@f20+f21+f22+f23+f28+f29+f30+f31
+par|1.305655|*20|@f11+f12+f13+f14+f15+f20+f21+f22+f23
+par|1.333171|*4|@f28+f29+f3+f30+f31
+par|1.360688|*5|@f11+f12+f13+f14+f15+f3
+par|1.384902|*4|@f20+f21+f22+f23+f5
+par|1.439935|@f3+f5
+par|1.983935|@f10+f8
+par|2.063182|*2|@f10+f2+f4+f8
+par|2.142429|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_16.pl
+par|0.100298|*5|@f1+f10+f11+f2+f3+f4+f5+f7+f8+f9
+par|0.879537|@f11+f6
+par|0.979835|@f5+f6
+par|1.052616|@f10+f8
+par|1.152914|*2|@f10+f2+f4+f8
+par|1.253212|@f2+f4
+par|2.266737|@f7+f9
+par|2.367035|*2|@f1+f3+f7+f9
+par|2.467333|@f1+f3
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_17.pl
+par|0.000000|*22|@f11+f12+f13+f14+f15+f20+f21+f22+f23+f28+f29+f30+f31
+par|0.027218|*20|@f11+f12+f13+f14+f15+f28+f29+f30+f31
+par|0.054436|*4|@f20+f21+f22+f23+f3
+par|0.103155|*9|@f1+f10+f11+f12+f13+f14+f15+f2+f4+f5+f6+f7+f8+f9
+par|0.130373|*4|@f28+f29+f30+f31+f5
+par|0.758015|*16|@f20+f21+f22+f23+f28+f29+f30+f31
+par|0.785232|*20|@f11+f12+f13+f14+f15+f20+f21+f22+f23
+par|0.812450|*4|@f28+f29+f3+f30+f31
+par|0.839668|*5|@f11+f12+f13+f14+f15+f3
+par|0.888388|*4|@f20+f21+f22+f23+f5
+par|0.942823|@f3+f5
+par|1.386473|@f10+f8
+par|1.489628|*2|@f10+f2+f4+f8
+par|1.592783|@f2+f4
+par|1.973832|@f7+f9
+par|2.076987|*2|@f1+f6+f7+f9
+par|2.180142|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_18.pl
+par|0.000000|*22|@f11+f12+f13+f14+f15+f20+f21+f22+f23+f28+f29+f30+f31
+par|0.040164|*20|@f11+f12+f13+f14+f15+f28+f29+f30+f31
+par|0.065066|*9|@f1+f10+f11+f12+f13+f14+f15+f2+f4+f5+f6+f7+f8+f9
+par|0.080329|*4|@f20+f21+f22+f23+f3
+par|0.105231|*4|@f28+f29+f30+f31+f5
+par|1.376838|@f10+f8
+par|1.441904|*2|@f10+f2+f4+f8
+par|1.506971|@f2+f4
+par|1.547537|*16|@f20+f21+f22+f23+f28+f29+f30+f31
+par|1.558783|@f7+f9
+par|1.587701|*20|@f11+f12+f13+f14+f15+f20+f21+f22+f23
+par|1.623849|*2|@f1+f6+f7+f9
+par|1.627866|*4|@f28+f29+f3+f30+f31
+par|1.652768|*4|@f20+f21+f22+f23+f5
+par|1.668030|*5|@f11+f12+f13+f14+f15+f3
+par|1.688916|@f1+f6
+par|1.733097|@f3+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/housing/housing_19.pl
+par|0.088786|*5|@f1+f10+f11+f2+f3+f4+f5+f7+f8+f9
+par|1.160960|@f7+f9
+par|1.249746|*2|@f1+f3+f7+f9
+par|1.338532|@f1+f3
+par|1.364381|@f11+f6
+par|1.453167|@f5+f6
+par|1.894006|@f10+f8
+par|1.982792|*2|@f10+f2+f4+f8
+par|2.071577|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_00.pl
+par|0.402912|@f17+f6
+par|0.564977|@f17+f4
+par|0.967890|@f4+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_01.pl
+par|0.553163|@f49+f6
+par|1.060027|@f4+f49
+par|1.613189|@f4+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_02.pl
+par|0.400025|@f31+f6
+par|0.742412|@f31+f4
+par|1.142436|@f4+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_03.pl
+par|0.374858|@f38+f4
+par|0.671823|@f2+f38
+par|1.046681|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_04.pl
+par|0.342753|@f20+f4
+par|0.568714|@f2+f20
+par|0.911467|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_05.pl
+par|0.563098|@f31+f6
+par|0.919734|@f31+f4
+par|1.482832|@f4+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_06.pl
+par|0.437892|@f41+f6
+par|0.704228|@f4+f41
+par|1.142121|@f4+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_07.pl
+par|0.505666|@f27+f6
+par|0.980319|@f27+f4
+par|1.485985|@f4+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_08.pl
+par|0.508140|@f22+f4
+par|0.851841|@f2+f22
+par|1.359981|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_09.pl
+par|0.376252|@f34+f4
+par|0.583997|@f2+f34
+par|0.960249|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_10.pl
+par|0.500587|@f20+f4
+par|0.844158|@f2+f20
+par|1.344745|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_11.pl
+par|0.391607|@f28+f4
+par|0.565469|@f2+f28
+par|0.957076|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_12.pl
+par|0.544005|@f55+f6
+par|1.053650|@f4+f55
+par|1.597655|@f4+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_13.pl
+par|0.558354|@f49+f6
+par|1.095011|@f4+f49
+par|1.653365|@f4+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_14.pl
+par|0.420410|@f27+f6
+par|0.791096|@f27+f4
+par|1.211506|@f4+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_15.pl
+par|0.383048|@f34+f4
+par|0.685792|@f2+f34
+par|1.068840|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_16.pl
+par|0.433342|@f26+f4
+par|0.800536|@f2+f26
+par|1.233879|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_17.pl
+par|0.486285|@f24+f4
+par|0.889103|@f2+f24
+par|1.375388|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_18.pl
+par|0.322021|@f28+f4
+par|0.524111|@f2+f28
+par|0.846133|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/knob/knob_19.pl
+par|0.402203|@f36+f4
+par|0.740412|@f2+f36
+par|1.142615|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_00.pl
+par|0.149098|*2|@f2+f5+f6+f8
+par|1.530596|@f1+f9
+par|1.777181|@f2+f7
+par|1.926278|@f6+f7
+par|1.971112|@f4+f5
+par|2.120209|@f4+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_01.pl
+par|0.158610|*2|@f2+f5+f6+f8
+par|1.078545|@f1+f9
+par|1.918485|@f2+f7
+par|2.075256|@f4+f5
+par|2.077095|@f6+f7
+par|2.233865|@f4+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_02.pl
+par|0.107432|*3|@f1+f10+f12+f14+f7+f8
+par|0.706777|*2|@f12+f14+f2+f5
+par|0.814209|*2|@f12+f14+f2+f5
+par|1.480236|@f8+f9
+par|1.520987|@f2+f5
+par|1.587669|@f1+f9
+par|2.295769|@f10+f4
+par|2.403201|@f4+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_03.pl
+par|0.124973|*3|@f1+f10+f12+f14+f7+f8
+par|0.775211|*2|@f12+f14+f2+f5
+par|0.900184|*2|@f12+f14+f2+f5
+par|1.675395|@f2+f5
+par|1.868307|@f10+f4
+par|1.951762|@f8+f9
+par|1.993280|@f4+f7
+par|2.076735|@f1+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_04.pl
+par|0.164031|*2|@f2+f5+f6+f8
+par|1.259471|@f1+f9
+par|1.361218|@f2+f7
+par|1.525249|@f6+f7
+par|2.383439|@f4+f5
+par|2.547470|@f4+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_05.pl
+par|0.283342|*2|@f1+f10+f2+f9
+par|1.348454|@f10+f5
+par|1.616883|@f7+f9
+par|1.631796|@f2+f5
+par|1.900225|@f1+f7
+par|2.259851|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_06.pl
+par|0.269459|*2|@f2+f5+f6+f8
+par|1.120209|@f4+f5
+par|1.375542|@f1+f9
+par|1.389667|@f4+f8
+par|2.373517|@f2+f7
+par|2.642976|@f6+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_07.pl
+par|0.271828|*3|@f1+f10+f14+f3+f4+f8
+par|0.511121|*2|@f10+f11+f13+f8
+par|0.782949|*2|@f10+f11+f13+f8
+par|0.886853|@f1+f6
+par|1.158681|@f3+f6
+par|1.294070|@f11+f13
+par|2.505752|@f12+f14
+par|2.777580|@f12+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_08.pl
+par|0.276473|*2|@f2+f5+f6+f8
+par|1.569900|@f1+f9
+par|1.658331|@f2+f7
+par|1.911934|@f4+f5
+par|1.934804|@f6+f7
+par|2.188407|@f4+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_09.pl
+par|0.189997|*3|@f1+f11+f12+f13+f15+f2
+par|0.667268|*2|@f13+f15+f3+f4
+par|0.857265|*2|@f13+f15+f3+f4
+par|1.524533|@f3+f4
+par|1.881726|@f12+f5
+par|1.960765|@f11+f8
+par|2.071723|@f2+f5
+par|2.150761|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_10.pl
+par|0.441733|*3|@f1+f10+f11+f12+f14+f2
+par|1.003503|*2|@f12+f14+f3+f4
+par|1.158257|@f10+f7
+par|1.407194|@f11+f5
+par|1.445236|*2|@f12+f14+f3+f4
+par|1.599991|@f1+f7
+par|1.848927|@f2+f5
+par|2.448739|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_11.pl
+par|0.132075|*3|@f1+f11+f12+f13+f15+f2
+par|0.453750|*2|@f13+f15+f3+f4
+par|0.585825|*2|@f13+f15+f3+f4
+par|1.039575|@f3+f4
+par|1.707315|@f12+f5
+par|1.839391|@f2+f5
+par|2.383799|@f11+f9
+par|2.515874|@f1+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_12.pl
+par|0.154911|*2|@f2+f5+f6+f8
+par|1.366563|@f4+f5
+par|1.521475|@f4+f8
+par|1.643604|@f2+f7
+par|1.798515|@f6+f7
+par|2.332671|@f1+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_13.pl
+par|0.203958|*3|@f1+f10+f12+f14+f7+f8
+par|0.710258|*2|@f12+f14+f2+f5
+par|0.914217|*2|@f12+f14+f2+f5
+par|1.624475|@f2+f5
+par|1.735445|@f10+f4
+par|1.939404|@f4+f7
+par|1.990778|@f8+f9
+par|2.194737|@f1+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_14.pl
+par|0.290963|*2|@f1+f10+f2+f9
+par|0.981747|@f10+f5
+par|1.215230|@f3+f4
+par|1.272710|@f2+f5
+par|2.495062|@f8+f9
+par|2.786025|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_15.pl
+par|0.198549|*2|@f2+f5+f6+f8
+par|1.215070|@f1+f9
+par|1.723925|@f2+f7
+par|1.922473|@f6+f7
+par|2.139450|@f4+f5
+par|2.337998|@f4+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_16.pl
+par|0.229703|*2|@f2+f5+f6+f8
+par|1.430703|@f1+f9
+par|1.438201|@f4+f5
+par|1.667904|@f4+f8
+par|2.209104|@f2+f7
+par|2.438807|@f6+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_17.pl
+par|0.174241|*2|@f2+f5+f6+f8
+par|1.467321|@f2+f7
+par|1.611994|@f1+f9
+par|1.641562|@f6+f7
+par|2.149501|@f4+f5
+par|2.323742|@f4+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_18.pl
+par|0.267360|*2|@f2+f5+f6+f8
+par|1.452397|@f1+f9
+par|1.663439|@f2+f7
+par|1.930798|@f6+f7
+par|1.964589|@f4+f5
+par|2.231948|@f4+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/l_bracket/l_bracket_19.pl
+par|0.121831|*2|@f1+f12+f13+f2
+par|1.026583|@f3+f4
+par|1.870662|@f12+f9
+par|1.992493|@f1+f9
+par|2.151213|@f13+f5
+par|2.273043|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_00.pl
+par|0.000000|*3|@f13+f14+f16+f17+f24+f5
+par|0.048126|*6|@f13+f14+f15+f16+f17+f18+f20+f21+f22+f23
+par|0.069722|*2|@f24+f3+f5
+par|0.088849|*2|@f19+f24+f5
+par|0.096253|*6|@f1+f13+f14+f15+f16+f17+f18+f2+f4+f6
+par|0.144379|*4|@f1+f2+f20+f21+f22+f23+f4+f6
+par|0.158570|@f19+f3
+par|2.089180|@f21+f22
+par|2.122499|@f20+f23
+par|2.137307|*4|@f13+f14+f16+f17+f21+f22
+par|2.170625|*2|@f15+f18+f20+f23
+par|2.185433|*4|@f13+f14+f16+f17
+par|2.218752|@f15+f18
+par|2.233560|*2|@f2+f21+f22+f4
+par|2.266878|*2|@f1+f20+f23+f6
+par|2.281686|*4|@f13+f14+f16+f17+f2+f4
+par|2.315004|*2|@f1+f15+f18+f6
+par|2.377939|@f2+f4
+par|2.411257|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_01.pl
+par|0.000000|@f20+f5
+par|0.059683|*4|@f11+f12+f13+f14+f16+f17+f18+f19
+par|0.098208|*2|@f15+f20+f5
+par|0.119366|*4|@f1+f11+f12+f13+f14+f2+f4+f6
+par|0.138944|*2|@f20+f3+f5
+par|0.179049|*4|@f1+f16+f17+f18+f19+f2+f4+f6
+par|0.237153|@f15+f3
+par|1.299131|@f17+f19
+par|1.358814|*2|@f12+f13+f17+f19
+par|1.418497|@f12+f13
+par|1.478180|*2|@f17+f19+f2+f4
+par|1.537863|*2|@f12+f13+f2+f4
+par|1.657229|@f2+f4
+par|2.648471|@f16+f18
+par|2.708154|*2|@f11+f14+f16+f18
+par|2.767837|@f11+f14
+par|2.827520|*2|@f1+f16+f18+f6
+par|2.887203|*2|@f1+f11+f14+f6
+par|3.006569|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_02.pl
+par|0.000000|@f24+f5
+par|0.114655|*4|@f15+f16+f17+f18+f20+f21+f22+f23
+par|0.134963|*2|@f19+f24+f5
+par|0.163732|*2|@f24+f3+f5
+par|0.229309|*4|@f1+f15+f16+f17+f18+f2+f4+f6
+par|0.298695|@f19+f3
+par|0.343964|*4|@f1+f2+f20+f21+f22+f23+f4+f6
+par|0.871545|@f21+f23
+par|0.986200|*2|@f16+f17+f21+f23
+par|1.100855|@f16+f17
+par|1.215509|*2|@f2+f21+f23+f4
+par|1.330164|*2|@f16+f17+f2+f4
+par|1.559474|@f2+f4
+par|2.414096|@f20+f22
+par|2.528750|*2|@f15+f18+f20+f22
+par|2.643405|@f15+f18
+par|2.758060|*2|@f1+f20+f22+f6
+par|2.872715|*2|@f1+f15+f18+f6
+par|3.102024|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_03.pl
+par|0.000000|@f20+f5
+par|0.094080|*4|@f11+f12+f13+f14+f16+f17+f18+f19
+par|0.099571|*2|@f15+f20+f5
+par|0.170954|*2|@f20+f3+f5
+par|0.188160|*4|@f1+f11+f12+f13+f14+f2+f4+f6
+par|0.270525|@f15+f3
+par|0.282240|*4|@f1+f16+f17+f18+f19+f2+f4+f6
+par|0.867951|@f17+f19
+par|0.962030|*2|@f12+f13+f17+f19
+par|1.056110|@f12+f13
+par|1.150190|*2|@f17+f19+f2+f4
+par|1.244270|*2|@f12+f13+f2+f4
+par|1.432430|@f2+f4
+par|2.587379|@f16+f18
+par|2.681458|*2|@f11+f14+f16+f18
+par|2.775538|@f11+f14
+par|2.869618|*2|@f1+f16+f18+f6
+par|2.963698|*2|@f1+f11+f14+f6
+par|3.151858|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_04.pl
+par|0.000000|@f20+f5
+par|0.055320|*4|@f11+f12+f13+f14+f16+f17+f18+f19
+par|0.097821|*2|@f15+f20+f5
+par|0.110639|*4|@f1+f11+f12+f13+f14+f2+f4+f6
+par|0.162923|*2|@f20+f3+f5
+par|0.165959|*4|@f1+f16+f17+f18+f19+f2+f4+f6
+par|0.260744|@f15+f3
+par|0.896244|@f17+f19
+par|0.951564|*2|@f12+f13+f17+f19
+par|1.006883|@f12+f13
+par|1.062203|*2|@f17+f19+f2+f4
+par|1.117522|*2|@f12+f13+f2+f4
+par|1.228161|@f2+f4
+par|2.893144|@f16+f18
+par|2.948464|*2|@f11+f14+f16+f18
+par|3.003784|@f11+f14
+par|3.059103|*2|@f1+f16+f18+f6
+par|3.114423|*2|@f1+f11+f14+f6
+par|3.225062|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_05.pl
+par|0.000000|@f22+f5
+par|0.090222|*4|@f13+f14+f15+f16+f18+f19+f20+f21
+par|0.105082|*2|@f22+f3+f5
+par|0.145770|*2|@f17+f22+f5
+par|0.180443|*4|@f1+f13+f14+f15+f16+f2+f4+f6
+par|0.250852|@f17+f3
+par|0.270665|*4|@f1+f18+f19+f2+f20+f21+f4+f6
+par|0.804566|@f19+f21
+par|0.894787|*2|@f14+f15+f19+f21
+par|0.985009|@f14+f15
+par|1.075231|*2|@f19+f2+f21+f4
+par|1.165453|*2|@f14+f15+f2+f4
+par|1.345896|@f2+f4
+par|2.624922|@f18+f20
+par|2.715144|*2|@f13+f16+f18+f20
+par|2.805365|@f13+f16
+par|2.895587|*2|@f1+f18+f20+f6
+par|2.985809|*2|@f1+f13+f16+f6
+par|3.166252|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_06.pl
+par|0.000000|@f20+f5
+par|0.098275|*4|@f11+f12+f13+f14+f16+f17+f18+f19
+par|0.109045|*2|@f20+f3+f5
+par|0.196551|*4|@f1+f11+f12+f13+f14+f2+f4+f6
+par|0.208218|*2|@f15+f20+f5
+par|0.294826|*4|@f1+f16+f17+f18+f19+f2+f4+f6
+par|0.317264|@f15+f3
+par|1.210717|@f16+f18
+par|1.308993|*2|@f11+f14+f16+f18
+par|1.407268|@f11+f14
+par|1.505544|*2|@f1+f16+f18+f6
+par|1.603819|*2|@f1+f11+f14+f6
+par|1.800370|@f1+f6
+par|2.304312|@f17+f19
+par|2.402588|*2|@f12+f13+f17+f19
+par|2.500863|@f12+f13
+par|2.599139|*2|@f17+f19+f2+f4
+par|2.697414|*2|@f12+f13+f2+f4
+par|2.893965|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_07.pl
+par|0.000000|*7|@f15+f16+f17+f19+f20+f21+f28+f5
+par|0.106800|*2|@f23+f28+f5
+par|0.124335|*8|@f15+f16+f17+f18+f19+f20+f21+f22+f24+f25+f26+f27
+par|0.164717|*2|@f28+f3+f5
+par|0.248670|*8|@f1+f15+f16+f17+f18+f19+f2+f20+f21+f22+f4+f6
+par|0.271518|@f23+f3
+par|0.373005|*4|@f1+f2+f24+f25+f26+f27+f4+f6
+par|1.418692|@f24+f27
+par|1.543027|*2|@f18+f22+f24+f27
+par|1.667362|@f18+f22
+par|1.791697|*2|@f1+f24+f27+f6
+par|1.916032|*2|@f1+f18+f22+f6
+par|2.036116|@f25+f26
+par|2.160451|*6|@f15+f16+f17+f19+f20+f21+f25+f26
+par|2.164701|@f1+f6
+par|2.284786|*9|@f15+f16+f17+f19+f20+f21
+par|2.409120|*2|@f2+f25+f26+f4
+par|2.533455|*6|@f15+f16+f17+f19+f2+f20+f21+f4
+par|2.782125|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_08.pl
+par|0.000000|@f24+f5
+par|0.096335|*4|@f15+f16+f17+f18+f20+f21+f22+f23
+par|0.097968|*2|@f19+f24+f5
+par|0.129971|*2|@f24+f3+f5
+par|0.192670|*4|@f1+f15+f16+f17+f18+f2+f4+f6
+par|0.227939|@f19+f3
+par|0.289005|*4|@f1+f2+f20+f21+f22+f23+f4+f6
+par|0.786682|@f21+f23
+par|0.883017|*2|@f16+f17+f21+f23
+par|0.979352|@f16+f17
+par|1.075687|*2|@f2+f21+f23+f4
+par|1.172022|*2|@f16+f17+f2+f4
+par|1.364692|@f2+f4
+par|2.599414|@f20+f22
+par|2.695749|*2|@f15+f18+f20+f22
+par|2.792084|@f15+f18
+par|2.888419|*2|@f1+f20+f22+f6
+par|2.984754|*2|@f1+f15+f18+f6
+par|3.177424|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_09.pl
+par|0.000000|@f20+f5
+par|0.095485|*4|@f11+f12+f13+f14+f16+f17+f18+f19
+par|0.190971|*4|@f1+f11+f12+f13+f14+f2+f4+f6
+par|0.219616|*2|@f20+f3+f5
+par|0.244892|*2|@f15+f20+f5
+par|0.286456|*4|@f1+f16+f17+f18+f19+f2+f4+f6
+par|0.464508|@f15+f3
+par|1.244679|@f17+f19
+par|1.340164|*2|@f12+f13+f17+f19
+par|1.435649|@f12+f13
+par|1.531134|*2|@f17+f19+f2+f4
+par|1.626620|*2|@f12+f13+f2+f4
+par|1.817590|@f2+f4
+par|2.328156|@f16+f18
+par|2.423641|*2|@f11+f14+f16+f18
+par|2.519126|@f11+f14
+par|2.614612|*2|@f1+f16+f18+f6
+par|2.710097|*2|@f1+f11+f14+f6
+par|2.901067|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_10.pl
+par|0.000000|@f24+f5
+par|0.088668|*4|@f15+f16+f17+f18+f20+f21+f22+f23
+par|0.133970|*2|@f24+f3+f5
+par|0.177335|*4|@f1+f15+f16+f17+f18+f2+f4+f6
+par|0.191662|*2|@f19+f24+f5
+par|0.266003|*4|@f1+f2+f20+f21+f22+f23+f4+f6
+par|0.325631|@f19+f3
+par|0.942820|@f21+f23
+par|1.031488|*2|@f16+f17+f21+f23
+par|1.120156|@f16+f17
+par|1.208824|*2|@f2+f21+f23+f4
+par|1.297491|*2|@f16+f17+f2+f4
+par|1.474827|@f2+f4
+par|2.552778|@f20+f22
+par|2.641446|*2|@f15+f18+f20+f22
+par|2.730114|@f15+f18
+par|2.818781|*2|@f1+f20+f22+f6
+par|2.907449|*2|@f1+f15+f18+f6
+par|3.084784|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_11.pl
+par|0.000000|@f24+f5
+par|0.111623|*2|@f19+f24+f5
+par|0.125520|*4|@f15+f16+f17+f18+f20+f21+f22+f23
+par|0.160487|*2|@f24+f3+f5
+par|0.251040|*4|@f1+f15+f16+f17+f18+f2+f4+f6
+par|0.272110|@f19+f3
+par|0.376561|*4|@f1+f2+f20+f21+f22+f23+f4+f6
+par|1.103233|@f20+f22
+par|1.228753|*2|@f15+f18+f20+f22
+par|1.354273|@f15+f18
+par|1.479794|*2|@f1+f20+f22+f6
+par|1.605314|*2|@f1+f15+f18+f6
+par|1.856354|@f1+f6
+par|2.224846|@f21+f23
+par|2.350366|*2|@f16+f17+f21+f23
+par|2.475886|@f16+f17
+par|2.601407|*2|@f2+f21+f23+f4
+par|2.726927|*2|@f16+f17+f2+f4
+par|2.977967|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_12.pl
+par|0.000000|@f20+f5
+par|0.060979|*4|@f11+f12+f13+f14+f16+f17+f18+f19
+par|0.085503|*2|@f20+f3+f5
+par|0.108370|*2|@f15+f20+f5
+par|0.121957|*4|@f1+f11+f12+f13+f14+f2+f4+f6
+par|0.182936|*4|@f1+f16+f17+f18+f19+f2+f4+f6
+par|0.193872|@f15+f3
+par|1.090987|@f17+f19
+par|1.151966|*2|@f12+f13+f17+f19
+par|1.212944|@f12+f13
+par|1.273923|*2|@f17+f19+f2+f4
+par|1.334902|*2|@f12+f13+f2+f4
+par|1.456859|@f2+f4
+par|2.723160|@f16+f18
+par|2.784138|*2|@f11+f14+f16+f18
+par|2.845117|@f11+f14
+par|2.906096|*2|@f1+f16+f18+f6
+par|2.967074|*2|@f1+f11+f14+f6
+par|3.089032|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_13.pl
+par|0.000000|*3|@f13+f14+f16+f17+f24+f5
+par|0.075816|*6|@f13+f14+f15+f16+f17+f18+f20+f21+f22+f23
+par|0.092707|*2|@f19+f24+f5
+par|0.121384|*2|@f24+f3+f5
+par|0.151632|*6|@f1+f13+f14+f15+f16+f17+f18+f2+f4+f6
+par|0.214091|@f19+f3
+par|0.227447|*4|@f1+f2+f20+f21+f22+f23+f4+f6
+par|1.102668|@f21+f22
+par|1.178484|*4|@f13+f14+f16+f17+f21+f22
+par|1.254300|*4|@f13+f14+f16+f17
+par|1.330116|*2|@f2+f21+f22+f4
+par|1.405932|*4|@f13+f14+f16+f17+f2+f4
+par|1.557563|@f2+f4
+par|2.619770|@f20+f23
+par|2.695586|*2|@f15+f18+f20+f23
+par|2.771402|@f15+f18
+par|2.847218|*2|@f1+f20+f23+f6
+par|2.923033|*2|@f1+f15+f18+f6
+par|3.074665|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_14.pl
+par|0.000000|*7|@f15+f16+f17+f19+f20+f21+f28+f5
+par|0.074627|*8|@f15+f16+f17+f18+f19+f20+f21+f22+f24+f25+f26+f27
+par|0.149253|*8|@f1+f15+f16+f17+f18+f19+f2+f20+f21+f22+f4+f6
+par|0.166812|*2|@f28+f3+f5
+par|0.194029|*2|@f23+f28+f5
+par|0.223880|*4|@f1+f2+f24+f25+f26+f27+f4+f6
+par|0.360841|@f23+f3
+par|1.830107|@f24+f27
+par|1.904734|*2|@f18+f22+f24+f27
+par|1.979360|@f18+f22
+par|2.053987|*2|@f1+f24+f27+f6
+par|2.085593|@f25+f26
+par|2.128613|*2|@f1+f18+f22+f6
+par|2.160220|*6|@f15+f16+f17+f19+f20+f21+f25+f26
+par|2.234847|*9|@f15+f16+f17+f19+f20+f21
+par|2.277867|@f1+f6
+par|2.309473|*2|@f2+f25+f26+f4
+par|2.384100|*6|@f15+f16+f17+f19+f2+f20+f21+f4
+par|2.533353|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_15.pl
+par|0.000000|@f20+f5
+par|0.085123|*4|@f11+f12+f13+f14+f16+f17+f18+f19
+par|0.148148|*2|@f15+f20+f5
+par|0.170247|*4|@f1+f11+f12+f13+f14+f2+f4+f6
+par|0.173112|*2|@f20+f3+f5
+par|0.255370|*4|@f1+f16+f17+f18+f19+f2+f4+f6
+par|0.321259|@f15+f3
+par|1.830974|@f17+f19
+par|1.916097|*2|@f12+f13+f17+f19
+par|1.995491|@f16+f18
+par|2.001221|@f12+f13
+par|2.080615|*2|@f11+f14+f16+f18
+par|2.086344|*2|@f17+f19+f2+f4
+par|2.165738|@f11+f14
+par|2.171468|*2|@f12+f13+f2+f4
+par|2.250862|*2|@f1+f16+f18+f6
+par|2.335985|*2|@f1+f11+f14+f6
+par|2.341715|@f2+f4
+par|2.506232|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_16.pl
+par|0.000000|@f22+f5
+par|0.082135|*4|@f13+f14+f15+f16+f18+f19+f20+f21
+par|0.129766|*2|@f22+f3+f5
+par|0.162395|*2|@f17+f22+f5
+par|0.164270|*4|@f1+f13+f14+f15+f16+f2+f4+f6
+par|0.246405|*4|@f1+f18+f19+f2+f20+f21+f4+f6
+par|0.292160|@f17+f3
+par|0.666081|@f19+f21
+par|0.748215|*2|@f14+f15+f19+f21
+par|0.830350|@f14+f15
+par|0.912485|*2|@f19+f2+f21+f4
+par|0.994620|*2|@f14+f15+f2+f4
+par|1.158890|@f2+f4
+par|2.758833|@f18+f20
+par|2.840968|*2|@f13+f16+f18+f20
+par|2.923103|@f13+f16
+par|3.005238|*2|@f1+f18+f20+f6
+par|3.087373|*2|@f1+f13+f16+f6
+par|3.251643|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_17.pl
+par|0.000000|@f20+f5
+par|0.124260|*4|@f11+f12+f13+f14+f16+f17+f18+f19
+par|0.139899|*2|@f15+f20+f5
+par|0.198647|*2|@f20+f3+f5
+par|0.248521|*4|@f1+f11+f12+f13+f14+f2+f4+f6
+par|0.338546|@f15+f3
+par|0.372781|*4|@f1+f16+f17+f18+f19+f2+f4+f6
+par|1.691885|@f17+f19
+par|1.704142|@f16+f18
+par|1.816145|*2|@f12+f13+f17+f19
+par|1.828402|*2|@f11+f14+f16+f18
+par|1.940405|@f12+f13
+par|1.952662|@f11+f14
+par|2.064666|*2|@f17+f19+f2+f4
+par|2.076923|*2|@f1+f16+f18+f6
+par|2.188926|*2|@f12+f13+f2+f4
+par|2.201183|*2|@f1+f11+f14+f6
+par|2.437447|@f2+f4
+par|2.449704|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_18.pl
+par|0.000000|@f24+f5
+par|0.079680|*2|@f19+f24+f5
+par|0.092356|*4|@f15+f16+f17+f18+f20+f21+f22+f23
+par|0.161895|*2|@f24+f3+f5
+par|0.184713|*4|@f1+f15+f16+f17+f18+f2+f4+f6
+par|0.241575|@f19+f3
+par|0.277069|*4|@f1+f2+f20+f21+f22+f23+f4+f6
+par|1.333191|@f21+f23
+par|1.425547|*2|@f16+f17+f21+f23
+par|1.517903|@f16+f17
+par|1.610260|*2|@f2+f21+f23+f4
+par|1.702616|*2|@f16+f17+f2+f4
+par|1.887329|@f2+f4
+par|2.337883|@f20+f22
+par|2.430239|*2|@f15+f18+f20+f22
+par|2.522595|@f15+f18
+par|2.614952|*2|@f1+f20+f22+f6
+par|2.707308|*2|@f1+f15+f18+f6
+par|2.892021|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/lid/lid_19.pl
+par|0.000000|@f24+f5
+par|0.103246|*4|@f15+f16+f17+f18+f20+f21+f22+f23
+par|0.158839|*2|@f24+f3+f5
+par|0.183356|*2|@f19+f24+f5
+par|0.206491|*4|@f1+f15+f16+f17+f18+f2+f4+f6
+par|0.309737|*4|@f1+f2+f20+f21+f22+f23+f4+f6
+par|0.342195|@f19+f3
+par|0.814224|@f21+f23
+par|0.917470|*2|@f16+f17+f21+f23
+par|1.020716|@f16+f17
+par|1.123961|*2|@f2+f21+f23+f4
+par|1.227207|*2|@f16+f17+f2+f4
+par|1.433698|@f2+f4
+par|2.534179|@f20+f22
+par|2.637424|*2|@f15+f18+f20+f22
+par|2.740670|@f15+f18
+par|2.843916|*2|@f1+f20+f22+f6
+par|2.947161|*2|@f1+f15+f18+f6
+par|3.153652|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_00.pl
+par|0.000000|@f3+f6
+par|0.499598|*2|@f3+f5+f6
+par|1.067141|*2|@f1+f10+f7+f8
+par|1.294231|@f10+f7
+par|1.298954|@f2+f4
+par|2.361371|*2|@f1+f10+f7+f8
+par|3.428512|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_01.pl
+par|0.000000|@f3+f6
+par|0.499578|*2|@f3+f5+f6
+par|1.103401|@f10+f7
+par|1.106935|*2|@f1+f10+f7+f8
+par|1.398908|@f2+f4
+par|2.210336|*2|@f1+f10+f7+f8
+par|3.317271|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_02.pl
+par|0.000000|@f3+f6
+par|0.452141|*2|@f1+f10+f7+f8
+par|0.676063|*2|@f3+f5+f6
+par|1.490240|@f2+f4
+par|1.808566|@f10+f7
+par|2.260707|*2|@f1+f10+f7+f8
+par|2.712849|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_03.pl
+par|0.000000|@f3+f6
+par|0.631659|*2|@f3+f5+f6
+par|1.005412|*2|@f1+f10+f7+f8
+par|1.217380|@f10+f7
+par|1.462553|@f2+f4
+par|2.222791|*2|@f1+f10+f7+f8
+par|3.228203|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_04.pl
+par|0.000000|@f3+f6
+par|0.551497|*2|@f3+f5+f6
+par|0.984019|*2|@f1+f10+f7+f8
+par|1.255843|@f10+f7
+par|1.552454|@f2+f4
+par|2.239862|*2|@f1+f10+f7+f8
+par|3.223882|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_05.pl
+par|0.000000|@f3+f6
+par|0.508981|*2|@f1+f10+f7+f8
+par|0.532732|*2|@f3+f5+f6
+par|1.175780|@f2+f4
+par|1.938564|@f10+f7
+par|2.447545|*2|@f1+f10+f7+f8
+par|2.956526|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_06.pl
+par|0.000000|@f3+f6
+par|0.416637|*2|@f3+f5+f6
+par|0.673270|@f2+f4
+par|0.729114|@f10+f7
+par|1.442542|*2|@f1+f10+f7+f8
+par|2.171657|*2|@f1+f10+f7+f8
+par|3.614199|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_07.pl
+par|0.000000|@f3+f6
+par|0.361796|*2|@f3+f5+f6
+par|1.012595|@f2+f4
+par|1.132053|*2|@f1+f10+f7+f8
+par|1.509884|@f10+f7
+par|2.641937|*2|@f1+f10+f7+f8
+par|3.773990|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_08.pl
+par|0.000000|@f3+f6
+par|0.564044|*2|@f3+f5+f6
+par|0.929729|*2|@f1+f10+f7+f8
+par|1.348541|@f10+f7
+par|1.489552|@f2+f4
+par|2.278270|*2|@f1+f10+f7+f8
+par|3.207998|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_09.pl
+par|0.000000|@f3+f6
+par|0.372547|*2|@f3+f5+f6
+par|1.011842|*2|@f1+f10+f7+f8
+par|1.234812|@f2+f4
+par|1.627532|@f10+f7
+par|2.639374|*2|@f1+f10+f7+f8
+par|3.651216|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_10.pl
+par|0.000000|@f3+f6
+par|0.431655|*2|@f3+f5+f6
+par|1.158420|*2|@f1+f10+f7+f8
+par|1.234335|@f10+f7
+par|1.301700|@f2+f4
+par|2.392755|*2|@f1+f10+f7+f8
+par|3.551175|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_11.pl
+par|0.000000|@f3+f6
+par|0.436167|*2|@f1+f10+f7+f8
+par|0.635996|*2|@f3+f5+f6
+par|1.599230|@f2+f4
+par|1.744670|@f10+f7
+par|2.180837|*2|@f1+f10+f7+f8
+par|2.617004|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_12.pl
+par|0.000000|@f3+f6
+par|0.400314|*2|@f3+f5+f6
+par|0.966844|*2|@f1+f10+f7+f8
+par|1.198722|@f2+f4
+par|1.502288|@f10+f7
+par|2.469132|*2|@f1+f10+f7+f8
+par|3.435976|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_13.pl
+par|0.000000|@f3+f6
+par|0.472064|*2|@f3+f5+f6
+par|0.506022|*2|@f1+f10+f7+f8
+par|1.135626|@f2+f4
+par|2.024087|@f10+f7
+par|2.530109|*2|@f1+f10+f7+f8
+par|3.036130|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_14.pl
+par|0.000000|@f3+f6
+par|0.362726|*2|@f3+f5+f6
+par|0.924267|*2|@f1+f10+f7+f8
+par|1.233269|@f2+f4
+par|1.595995|@f10+f7
+par|2.520262|*2|@f1+f10+f7+f8
+par|3.444529|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_15.pl
+par|0.000000|@f3+f6
+par|0.497456|*2|@f3+f5+f6
+par|1.046406|*2|@f1+f10+f7+f8
+par|1.131914|@f10+f7
+par|1.638819|@f2+f4
+par|2.178321|*2|@f1+f10+f7+f8
+par|3.224727|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_16.pl
+par|0.000000|@f3+f6
+par|0.721555|*2|@f3+f5+f6
+par|0.857652|*2|@f1+f10+f7+f8
+par|1.156421|@f10+f7
+par|1.844154|@f2+f4
+par|2.014074|*2|@f1+f10+f7+f8
+par|2.871726|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_17.pl
+par|0.000000|@f3+f6
+par|0.427738|*2|@f3+f5+f6
+par|0.901960|@f2+f4
+par|1.054820|@f10+f7
+par|1.296624|*2|@f1+f10+f7+f8
+par|2.351444|*2|@f1+f10+f7+f8
+par|3.648068|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_18.pl
+par|0.000000|@f3+f6
+par|0.351936|*2|@f3+f5+f6
+par|0.926506|*2|@f1+f10+f7+f8
+par|1.107455|@f2+f4
+par|1.649008|@f10+f7
+par|2.575514|*2|@f1+f10+f7+f8
+par|3.502021|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pillow_block/pillow_block_19.pl
+par|0.000000|@f3+f6
+par|0.512513|*2|@f1+f10+f7+f8
+par|0.538282|*2|@f3+f5+f6
+par|1.590714|@f2+f4
+par|1.751462|@f10+f7
+par|2.263975|*2|@f1+f10+f7+f8
+par|2.776489|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_00.pl
+par|0.256286|@f1+f35
+par|0.300858|@f18+f35
+par|0.404294|*2|@f19+f26+f3+f4
+par|0.557144|@f1+f18
+par|0.661893|*2|@f2+f22+f23+f5
+par|0.949211|@f19+f26
+par|1.353505|*2|@f19+f26+f3+f4
+par|1.492780|@f22+f23
+par|1.757799|@f3+f4
+par|2.154672|*2|@f2+f22+f23+f5
+par|2.816565|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_01.pl
+par|0.128451|@f18+f35
+par|0.200911|@f1+f35
+par|0.329362|@f1+f18
+par|0.520846|*2|@f2+f22+f23+f5
+par|0.785838|@f22+f23
+par|0.810462|*2|@f19+f26+f3+f4
+par|1.126405|@f19+f26
+par|1.306684|*2|@f2+f22+f23+f5
+par|1.827530|@f2+f5
+par|1.936867|*2|@f19+f26+f3+f4
+par|2.747330|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_02.pl
+par|0.136429|@f15+f5
+par|0.303665|@f15+f3
+par|0.440094|@f3+f5
+par|0.499111|*2|@f12+f2+f4+f9
+par|0.686720|*2|@f1+f10+f11+f6
+par|0.753044|@f12+f9
+par|1.252155|*2|@f12+f2+f4+f9
+par|1.373439|@f10+f11
+par|1.751266|@f2+f4
+par|2.060159|*2|@f1+f10+f11+f6
+par|2.746878|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_03.pl
+par|0.081835|@f15+f5
+par|0.173899|@f15+f3
+par|0.255733|@f3+f5
+par|0.534193|*2|@f1+f10+f11+f6
+par|0.622647|*2|@f12+f2+f4+f9
+par|0.901765|@f12+f9
+par|1.359765|@f10+f11
+par|1.524412|*2|@f12+f2+f4+f9
+par|1.893958|*2|@f1+f10+f11+f6
+par|2.147060|@f2+f4
+par|2.428151|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_04.pl
+par|0.130886|@f18+f35
+par|0.196329|@f1+f35
+par|0.327215|@f1+f18
+par|0.413653|*2|@f19+f26+f3+f4
+par|0.587089|*2|@f2+f22+f23+f5
+par|0.827305|@f19+f26
+par|1.240958|*2|@f19+f26+f3+f4
+par|1.621484|@f22+f23
+par|1.654611|@f3+f4
+par|2.208573|*2|@f2+f22+f23+f5
+par|2.795662|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_05.pl
+par|0.116366|@f15+f3
+par|0.271520|@f15+f5
+par|0.387886|@f3+f5
+par|0.439046|*2|@f1+f11+f12+f6
+par|0.478149|*2|@f10+f13+f2+f4
+par|1.432676|@f11+f12
+par|1.495749|@f10+f13
+par|1.871722|*2|@f1+f11+f12+f6
+par|1.973899|*2|@f10+f13+f2+f4
+par|2.310768|@f1+f6
+par|2.452048|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_06.pl
+par|0.276286|@f15+f5
+par|0.299310|@f15+f3
+par|0.575596|@f3+f5
+par|0.598574|*2|@f1+f10+f6+f9
+par|0.664535|*2|@f11+f2+f4+f8
+par|0.940616|@f10+f9
+par|1.178610|@f11+f8
+par|1.539190|*2|@f1+f10+f6+f9
+par|1.843145|*2|@f11+f2+f4+f8
+par|2.137764|@f1+f6
+par|2.507680|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_07.pl
+par|0.148196|@f15+f5
+par|0.329855|@f15+f3
+par|0.478051|@f3+f5
+par|0.496243|*2|@f1+f10+f11+f6
+par|0.604579|*2|@f12+f2+f4+f9
+par|0.912171|@f12+f9
+par|1.428213|@f10+f11
+par|1.516750|*2|@f12+f2+f4+f9
+par|1.924456|*2|@f1+f10+f11+f6
+par|2.121328|@f2+f4
+par|2.420699|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_08.pl
+par|0.074855|@f15+f3
+par|0.133076|@f15+f5
+par|0.207931|@f3+f5
+par|0.500516|*2|@f12+f2+f4+f9
+par|0.603511|*2|@f1+f10+f11+f6
+par|1.084452|@f12+f9
+par|1.416939|@f10+f11
+par|1.584969|*2|@f12+f2+f4+f9
+par|2.020450|*2|@f1+f10+f11+f6
+par|2.085485|@f2+f4
+par|2.623961|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_09.pl
+par|0.147914|@f18+f35
+par|0.188254|@f1+f35
+par|0.336168|@f1+f18
+par|0.481135|*2|@f2+f22+f23+f5
+par|0.650278|*2|@f19+f26+f3+f4
+par|1.021865|@f19+f26
+par|1.328848|@f22+f23
+par|1.672143|*2|@f19+f26+f3+f4
+par|1.809983|*2|@f2+f22+f23+f5
+par|2.291117|@f2+f5
+par|2.322420|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_10.pl
+par|0.128884|@f18+f35
+par|0.286871|@f1+f35
+par|0.292097|*2|@f19+f26+f3+f4
+par|0.415754|@f1+f18
+par|0.586196|*2|@f2+f22+f23+f5
+par|1.038568|@f19+f26
+par|1.330665|*2|@f19+f26+f3+f4
+par|1.554100|@f22+f23
+par|1.622762|@f3+f4
+par|2.140295|*2|@f2+f22+f23+f5
+par|2.726491|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_11.pl
+par|0.143956|@f15+f3
+par|0.255922|@f15+f5
+par|0.399878|@f3+f5
+par|0.452571|*2|@f1+f10+f11+f6
+par|0.544383|*2|@f12+f2+f4+f9
+par|1.227757|@f12+f9
+par|1.476810|@f10+f11
+par|1.772140|*2|@f12+f2+f4+f9
+par|1.929380|*2|@f1+f10+f11+f6
+par|2.316523|@f2+f4
+par|2.381951|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_12.pl
+par|0.093349|@f15+f5
+par|0.158945|@f15+f3
+par|0.252294|@f3+f5
+par|0.589244|*2|@f1+f11+f12+f6
+par|0.686918|*2|@f10+f13+f2+f4
+par|0.994847|@f10+f13
+par|1.087835|@f11+f12
+par|1.677079|*2|@f1+f11+f12+f6
+par|1.681765|*2|@f10+f13+f2+f4
+par|2.266323|@f1+f6
+par|2.368683|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_13.pl
+par|0.105813|@f18+f35
+par|0.246897|@f1+f35
+par|0.341889|*2|@f2+f22+f23+f5
+par|0.352710|@f1+f18
+par|0.471015|*2|@f19+f26+f3+f4
+par|1.269873|@f22+f23
+par|1.536997|@f19+f26
+par|1.611762|*2|@f2+f22+f23+f5
+par|1.953650|@f2+f5
+par|2.008012|*2|@f19+f26+f3+f4
+par|2.479027|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_14.pl
+par|0.114885|@f15+f5
+par|0.134865|@f15+f3
+par|0.249750|@f3+f5
+par|0.521518|*2|@f1+f10+f11+f6
+par|0.547834|*2|@f12+f2+f4+f9
+par|0.971630|@f12+f9
+par|1.500954|@f10+f11
+par|1.519464|*2|@f12+f2+f4+f9
+par|2.022472|*2|@f1+f10+f11+f6
+par|2.067299|@f2+f4
+par|2.543990|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_15.pl
+par|0.078671|@f18+f35
+par|0.167176|@f1+f35
+par|0.245847|@f1+f18
+par|0.539207|*2|@f19+f26+f3+f4
+par|0.811385|*2|@f2+f22+f23+f5
+par|0.813541|@f19+f26
+par|1.081847|@f22+f23
+par|1.352748|*2|@f19+f26+f3+f4
+par|1.891955|@f3+f4
+par|1.893232|*2|@f2+f22+f23+f5
+par|2.704617|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_16.pl
+par|0.149861|@f18+f35
+par|0.317099|*2|@f19+f26+f3+f4
+par|0.318455|@f1+f35
+par|0.468316|@f1+f18
+par|0.743414|*2|@f2+f22+f23+f5
+par|1.168222|@f22+f23
+par|1.177798|@f19+f26
+par|1.494897|*2|@f19+f26+f3+f4
+par|1.811997|@f3+f4
+par|1.911636|*2|@f2+f22+f23+f5
+par|2.655050|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_17.pl
+par|0.103601|@f15+f3
+par|0.149084|@f15+f5
+par|0.252685|@f3+f5
+par|0.411119|*2|@f10+f13+f2+f4
+par|0.753838|*2|@f1+f11+f12+f6
+par|1.004957|@f10+f13
+par|1.284316|@f11+f12
+par|1.416076|*2|@f10+f13+f2+f4
+par|1.827195|@f2+f4
+par|2.038153|*2|@f1+f11+f12+f6
+par|2.791991|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_18.pl
+par|0.138940|@f15+f5
+par|0.226692|@f15+f3
+par|0.365632|@f3+f5
+par|0.389364|*2|@f10+f13+f2+f4
+par|0.610463|*2|@f1+f11+f12+f6
+par|1.270557|@f10+f13
+par|1.322670|@f11+f12
+par|1.659922|*2|@f10+f13+f2+f4
+par|1.933133|*2|@f1+f11+f12+f6
+par|2.049286|@f2+f4
+par|2.543596|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pocket_plate/pocket_plate_19.pl
+par|0.182029|@f15+f3
+par|0.205267|@f15+f5
+par|0.387296|@f3+f5
+par|0.529766|*2|@f10+f13+f2+f4
+par|0.567747|*2|@f1+f11+f12+f6
+par|0.978030|@f10+f13
+par|1.445174|@f11+f12
+par|1.507796|*2|@f10+f13+f2+f4
+par|2.012920|*2|@f1+f11+f12+f6
+par|2.037562|@f2+f4
+par|2.580667|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_00.pl
+par|0.000000|*4|@f10+f13+f14+f2+f3+f6+f7+f9
+par|0.242040|*4|@f10+f11+f14+f2+f3+f8
+par|0.334276|*4|@f13+f6+f7+f9
+par|0.409333|*4|@f1+f12+f13+f6+f7+f9
+par|0.668861|@f11+f8
+par|0.743608|*4|@f1+f12+f13+f6+f7+f9
+par|0.910901|*4|@f10+f11+f14+f2+f3+f8
+par|1.152941|*5|@f1+f10+f12+f14+f2+f3
+par|3.040670|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_01.pl
+par|0.000000|*8|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.127538|*8|@f11+f14+f16+f17+f18+f19+f21+f3+f6+f7+f8+f9
+par|0.254829|*16|@f1+f10+f11+f12+f13+f14+f15+f16+f17+f18+f19+f20+f21+f22+f3+f5+f6+f7+f8+f9
+par|0.382367|*24|@f1+f10+f11+f12+f13+f14+f15+f16+f17+f18+f19+f20+f21+f22+f3+f5+f6+f7+f8+f9
+par|0.509904|*2|@f16+f19+f7+f9
+par|0.637196|*16|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.764734|*8|@f1+f10+f12+f13+f15+f16+f19+f20+f22+f5+f7+f9
+par|1.019563|*8|@f1+f10+f12+f13+f15+f20+f22+f5
+par|3.121843|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_02.pl
+par|0.000000|*8|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.152105|*8|@f1+f10+f12+f13+f15+f16+f19+f20+f22+f5+f7+f9
+par|0.156230|*8|@f11+f14+f16+f17+f18+f19+f21+f3+f6+f7+f8+f9
+par|0.228157|*8|@f11+f14+f17+f18+f21+f3+f6+f8
+par|0.308335|*16|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.384388|*8|@f11+f14+f16+f17+f18+f19+f21+f3+f6+f7+f8+f9
+par|0.536493|*16|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.540618|*2|@f16+f19+f7+f9
+par|0.692723|*8|@f1+f10+f12+f13+f15+f16+f19+f20+f22+f5+f7+f9
+par|0.844828|*8|@f1+f10+f12+f13+f15+f20+f22+f5
+par|3.232588|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_03.pl
+par|0.000000|*8|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.085439|*8|@f11+f14+f16+f17+f18+f19+f21+f3+f6+f7+f8+f9
+par|0.123565|*8|@f11+f14+f17+f18+f21+f3+f6+f8
+par|0.147221|*8|@f1+f10+f12+f13+f15+f16+f19+f20+f22+f5+f7+f9
+par|0.209004|*8|@f11+f14+f16+f17+f18+f19+f21+f3+f6+f7+f8+f9
+par|0.232660|*16|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.294443|*2|@f16+f19+f7+f9
+par|0.356225|*16|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.441664|*8|@f1+f10+f12+f13+f15+f16+f19+f20+f22+f5+f7+f9
+par|0.588885|*8|@f1+f10+f12+f13+f15+f20+f22+f5
+par|3.347046|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_04.pl
+par|0.000000|*4|@f10+f13+f14+f2+f3+f6+f7+f9
+par|0.135722|*4|@f10+f11+f14+f2+f3+f8
+par|0.142034|*4|@f13+f6+f7+f9
+par|0.237574|*4|@f1+f12+f13+f6+f7+f9
+par|0.345739|@f11+f8
+par|0.379608|*4|@f1+f12+f13+f6+f7+f9
+par|0.481460|*4|@f10+f11+f14+f2+f3+f8
+par|0.617182|*5|@f1+f10+f12+f14+f2+f3
+par|3.342788|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_05.pl
+par|0.000000|*4|@f10+f13+f14+f2+f3+f6+f7+f9
+par|0.162256|*4|@f10+f11+f14+f2+f3+f8
+par|0.213467|*4|@f13+f6+f7+f9
+par|0.319930|*4|@f1+f12+f13+f6+f7+f9
+par|0.528815|@f11+f8
+par|0.533397|*4|@f1+f12+f13+f6+f7+f9
+par|0.691071|*4|@f10+f11+f14+f2+f3+f8
+par|0.853327|*5|@f1+f10+f12+f14+f2+f3
+par|3.234611|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_06.pl
+par|0.000000|*8|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.331675|*8|@f11+f14+f16+f17+f18+f19+f21+f3+f6+f7+f8+f9
+par|0.398352|*8|@f1+f10+f12+f13+f15+f16+f19+f20+f22+f5+f7+f9
+par|0.436392|*8|@f11+f14+f17+f18+f21+f3+f6+f8
+par|0.730027|*16|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.768067|*8|@f11+f14+f16+f17+f18+f19+f21+f3+f6+f7+f8+f9
+par|1.099743|*2|@f16+f19+f7+f9
+par|1.166420|*16|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|1.498095|*8|@f1+f10+f12+f13+f15+f16+f19+f20+f22+f5+f7+f9
+par|1.896447|*8|@f1+f10+f12+f13+f15+f20+f22+f5
+par|2.120413|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_07.pl
+par|0.000000|*4|@f10+f13+f14+f2+f3+f6+f7+f9
+par|0.380685|*4|@f10+f11+f14+f2+f3+f8
+par|0.494404|*4|@f13+f6+f7+f9
+par|0.703903|*4|@f1+f12+f13+f6+f7+f9
+par|1.140840|@f11+f8
+par|1.198307|*4|@f1+f12+f13+f6+f7+f9
+par|1.521525|*4|@f10+f11+f14+f2+f3+f8
+par|1.902210|*5|@f1+f10+f12+f14+f2+f3
+par|2.067012|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_08.pl
+par|0.000000|*8|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.112164|*8|@f11+f14+f16+f17+f18+f19+f21+f3+f6+f7+f8+f9
+par|0.183227|*8|@f1+f10+f12+f13+f15+f16+f19+f20+f22+f5+f7+f9
+par|0.241230|*8|@f11+f14+f17+f18+f21+f3+f6+f8
+par|0.295392|*16|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.353394|*8|@f11+f14+f16+f17+f18+f19+f21+f3+f6+f7+f8+f9
+par|0.465559|*2|@f16+f19+f7+f9
+par|0.536622|*16|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.648786|*8|@f1+f10+f12+f13+f15+f16+f19+f20+f22+f5+f7+f9
+par|0.832014|*8|@f1+f10+f12+f13+f15+f20+f22+f5
+par|3.245467|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_09.pl
+par|0.000000|*4|@f10+f13+f14+f2+f3+f6+f7+f9
+par|0.187581|*4|@f10+f11+f14+f2+f3+f8
+par|0.255766|*4|@f13+f6+f7+f9
+par|0.298626|*4|@f1+f12+f13+f6+f7+f9
+par|0.477857|@f11+f8
+par|0.554393|*4|@f1+f12+f13+f6+f7+f9
+par|0.665438|*4|@f10+f11+f14+f2+f3+f8
+par|0.853019|*5|@f1+f10+f12+f14+f2+f3
+par|3.234792|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_10.pl
+par|0.000000|*4|@f10+f13+f14+f2+f3+f6+f7+f9
+par|0.390055|*4|@f10+f11+f14+f2+f3+f8
+par|0.468325|*4|@f13+f6+f7+f9
+par|0.546163|*4|@f1+f12+f13+f6+f7+f9
+par|0.780542|@f11+f8
+par|1.014489|*4|@f1+f12+f13+f6+f7+f9
+par|1.170597|*4|@f10+f11+f14+f2+f3+f8
+par|1.560652|*5|@f1+f10+f12+f14+f2+f3
+par|2.597627|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_11.pl
+par|0.000000|*8|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.219747|*8|@f1+f10+f12+f13+f15+f16+f19+f20+f22+f5+f7+f9
+par|0.252218|*8|@f11+f14+f16+f17+f18+f19+f21+f3+f6+f7+f8+f9
+par|0.348928|*8|@f11+f14+f17+f18+f21+f3+f6+f8
+par|0.471965|*16|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.601146|*8|@f11+f14+f16+f17+f18+f19+f21+f3+f6+f7+f8+f9
+par|0.820893|*16|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.853363|*2|@f16+f19+f7+f9
+par|1.073111|*8|@f1+f10+f12+f13+f15+f16+f19+f20+f22+f5+f7+f9
+par|1.292858|*8|@f1+f10+f12+f13+f15+f20+f22+f5
+par|2.910071|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_12.pl
+par|0.000000|*8|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.141490|*8|@f11+f14+f16+f17+f18+f19+f21+f3+f6+f7+f8+f9
+par|0.145320|*8|@f1+f10+f12+f13+f15+f16+f19+f20+f22+f5+f7+f9
+par|0.191057|*8|@f11+f14+f17+f18+f21+f3+f6+f8
+par|0.286810|*16|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.332547|*8|@f11+f14+f16+f17+f18+f19+f21+f3+f6+f7+f8+f9
+par|0.474037|*2|@f16+f19+f7+f9
+par|0.477867|*16|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.619357|*8|@f1+f10+f12+f13+f15+f16+f19+f20+f22+f5+f7+f9
+par|0.764677|*8|@f1+f10+f12+f13+f15+f20+f22+f5
+par|3.284012|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_13.pl
+par|0.000000|*4|@f10+f13+f14+f2+f3+f6+f7+f9
+par|0.305490|*4|@f10+f11+f14+f2+f3+f8
+par|0.345337|*4|@f13+f6+f7+f9
+par|0.491595|*4|@f1+f12+f13+f6+f7+f9
+par|0.717547|@f11+f8
+par|0.836932|*4|@f1+f12+f13+f6+f7+f9
+par|1.023037|*4|@f10+f11+f14+f2+f3+f8
+par|1.328527|*5|@f1+f10+f12+f14+f2+f3
+par|2.855979|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_14.pl
+par|0.000000|*4|@f10+f13+f14+f2+f3+f6+f7+f9
+par|0.219840|*4|@f10+f11+f14+f2+f3+f8
+par|0.230297|*4|@f13+f6+f7+f9
+par|0.408066|*4|@f1+f12+f13+f6+f7+f9
+par|0.606748|@f11+f8
+par|0.638363|*4|@f1+f12+f13+f6+f7+f9
+par|0.826588|*4|@f10+f11+f14+f2+f3+f8
+par|1.046428|*5|@f1+f10+f12+f14+f2+f3
+par|3.099888|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_15.pl
+par|0.000000|*4|@f10+f13+f14+f2+f3+f6+f7+f9
+par|0.214804|*4|@f10+f11+f14+f2+f3+f8
+par|0.295315|*4|@f13+f6+f7+f9
+par|0.523808|*4|@f1+f12+f13+f6+f7+f9
+par|0.819123|*4|@f1+f12+f13+f6+f7+f9
+par|0.913324|@f11+f8
+par|1.128128|*4|@f10+f11+f14+f2+f3+f8
+par|1.342931|*5|@f1+f10+f12+f14+f2+f3
+par|2.840039|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_16.pl
+par|0.000000|*8|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.108036|*8|@f1+f10+f12+f13+f15+f16+f19+f20+f22+f5+f7+f9
+par|0.148550|*8|@f11+f14+f17+f18+f21+f3+f6+f8
+par|0.155415|*8|@f11+f14+f16+f17+f18+f19+f21+f3+f6+f7+f8+f9
+par|0.263451|*16|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.303965|*8|@f11+f14+f16+f17+f18+f19+f21+f3+f6+f7+f8+f9
+par|0.412001|*16|@f1+f10+f11+f12+f13+f14+f15+f17+f18+f20+f21+f22+f3+f5+f6+f8
+par|0.459380|*2|@f16+f19+f7+f9
+par|0.567416|*8|@f1+f10+f12+f13+f15+f16+f19+f20+f22+f5+f7+f9
+par|0.675453|*8|@f1+f10+f12+f13+f15+f20+f22+f5
+par|3.317393|@f2+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_17.pl
+par|0.000000|*4|@f10+f13+f14+f2+f3+f6+f7+f9
+par|0.231860|*4|@f10+f11+f14+f2+f3+f8
+par|0.242249|*4|@f13+f6+f7+f9
+par|0.405755|*4|@f1+f12+f13+f6+f7+f9
+par|0.590039|@f11+f8
+par|0.648004|*4|@f1+f12+f13+f6+f7+f9
+par|0.821899|*4|@f10+f11+f14+f2+f3+f8
+par|1.053759|*5|@f1+f10+f12+f14+f2+f3
+par|3.104374|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_18.pl
+par|0.000000|*4|@f10+f13+f14+f2+f3+f6+f7+f9
+par|0.485474|*4|@f10+f11+f14+f2+f3+f8
+par|0.504986|*4|@f13+f6+f7+f9
+par|0.718688|*4|@f1+f12+f13+f6+f7+f9
+par|0.971413|@f11+f8
+par|1.223674|*4|@f1+f12+f13+f6+f7+f9
+par|1.456887|*4|@f10+f11+f14+f2+f3+f8
+par|1.942362|*5|@f1+f10+f12+f14+f2+f3
+par|2.003685|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/profile/profile_19.pl
+par|0.000000|*4|@f10+f13+f14+f2+f3+f6+f7+f9
+par|0.187783|*4|@f10+f11+f14+f2+f3+f8
+par|0.296406|*4|@f13+f6+f7+f9
+par|0.345881|*4|@f1+f12+f13+f6+f7+f9
+par|0.612602|@f11+f8
+par|0.642287|*4|@f1+f12+f13+f6+f7+f9
+par|0.800385|*4|@f10+f11+f14+f2+f3+f8
+par|0.988167|*5|@f1+f10+f12+f14+f2+f3
+par|3.155802|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_00.pl
+par|0.675711|@f1+f11
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_01.pl
+par|0.319688|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_02.pl
+par|0.870998|@f1+f11
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_03.pl
+par|0.927282|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_04.pl
+par|1.072285|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_05.pl
+par|0.799861|@f1+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_06.pl
+par|0.531860|@f1+f11
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_07.pl
+par|0.679803|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_08.pl
+par|0.441196|@f1+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_09.pl
+par|0.323267|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_10.pl
+par|0.484949|@f1+f11
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_11.pl
+par|0.822658|@f1+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_12.pl
+par|0.425723|@f1+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_13.pl
+par|0.482559|@f1+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_14.pl
+par|0.701506|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_15.pl
+par|0.463683|@f1+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_16.pl
+par|0.354060|@f1+f11
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_17.pl
+par|0.897038|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_18.pl
+par|0.342298|@f1+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/pulley/pulley_19.pl
+par|0.669003|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_00.pl
+par|0.000000|*16|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.098975|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.123931|*5|@f3+f4+f5+f6+f7+f9
+par|0.348935|*3|@f13+f14+f16+f17+f19+f20
+par|0.364703|*20|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.398423|*2|@f11+f2+f22+f8
+par|0.447910|*6|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.488634|*4|@f12+f15+f18+f21+f9
+par|0.497398|*2|@f13+f2+f20+f8
+par|0.546885|*3|@f11+f14+f16+f17+f19+f22
+par|0.796846|*2|@f13+f16+f17+f20
+par|0.846333|*2|@f14+f19+f2+f8
+par|0.895820|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.945308|*2|@f16+f17+f2+f8
+par|0.994795|*2|@f11+f14+f19+f22
+par|1.244756|@f13+f20
+par|1.294243|*2|@f16+f17+f2+f8
+par|1.343731|*2|@f11+f13+f20+f22
+par|1.393218|*2|@f14+f19+f2+f8
+par|1.442705|@f11+f22
+par|1.742153|*2|@f13+f2+f20+f8
+par|1.841128|*2|@f11+f2+f22+f8
+par|2.239551|@f2+f8
+par|2.729603|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_01.pl
+par|0.000000|*9|@f11+f14+f17+f3+f4+f5+f6
+par|0.070273|*3|@f10+f12+f13+f15+f16+f18
+par|0.114477|*4|@f3+f4+f5+f6+f8
+par|0.303477|*12|@f11+f14+f17+f3+f4+f5+f6
+par|0.417954|*3|@f11+f14+f17+f8
+par|0.613117|*2|@f12+f13+f15+f16
+par|0.648254|*2|@f10+f18+f2+f7
+par|0.683390|*4|@f10+f12+f13+f15+f16+f18
+par|0.718527|*2|@f12+f16+f2+f7
+par|0.753663|*2|@f10+f13+f15+f18
+par|1.296508|@f12+f16
+par|1.331644|*2|@f13+f15+f2+f7
+par|1.366781|*2|@f10+f12+f16+f18
+par|1.401917|*2|@f13+f15+f2+f7
+par|1.437054|@f10+f18
+par|2.015035|*2|@f12+f16+f2+f7
+par|2.085308|*2|@f10+f18+f2+f7
+par|2.249585|@f1+f9
+par|2.733562|@f2+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_02.pl
+par|0.000000|*16|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.105477|*5|@f3+f4+f5+f6+f7+f9
+par|0.106479|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.214292|*3|@f13+f14+f16+f17+f19+f20
+par|0.267532|*2|@f11+f2+f22+f8
+par|0.291064|*20|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.320771|*6|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.374010|*2|@f13+f2+f20+f8
+par|0.396541|*4|@f12+f15+f18+f21+f9
+par|0.427249|*3|@f11+f14+f16+f17+f19+f22
+par|0.535063|*2|@f13+f16+f17+f20
+par|0.588302|*2|@f14+f19+f2+f8
+par|0.641542|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.694781|*2|@f16+f17+f2+f8
+par|0.748020|*2|@f11+f14+f19+f22
+par|0.855834|@f13+f20
+par|0.909073|*2|@f16+f17+f2+f8
+par|0.962313|*2|@f11+f13+f20+f22
+par|1.015552|*2|@f14+f19+f2+f8
+par|1.068791|@f11+f22
+par|1.229844|*2|@f13+f2+f20+f8
+par|1.336323|*2|@f11+f2+f22+f8
+par|1.603854|@f2+f8
+par|3.114582|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_03.pl
+par|0.000000|*16|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.053731|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.075535|*5|@f3+f4+f5+f6+f7+f9
+par|0.176508|*20|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.252042|*4|@f12+f15+f18+f21+f9
+par|0.295546|*3|@f13+f14+f16+f17+f19+f20
+par|0.322412|*2|@f11+f2+f22+f8
+par|0.349277|*6|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.376143|*2|@f13+f2+f20+f8
+par|0.403008|*3|@f11+f14+f16+f17+f19+f22
+par|0.644824|*2|@f13+f16+f17+f20
+par|0.671689|*2|@f14+f19+f2+f8
+par|0.698555|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.725420|*2|@f16+f17+f2+f8
+par|0.752286|*2|@f11+f14+f19+f22
+par|0.994101|@f13+f20
+par|1.020967|*2|@f16+f17+f2+f8
+par|1.047832|*2|@f11+f13+f20+f22
+par|1.074698|*2|@f14+f19+f2+f8
+par|1.101563|@f11+f22
+par|1.370244|*2|@f13+f2+f20+f8
+par|1.423975|*2|@f11+f2+f22+f8
+par|1.746387|@f2+f8
+par|3.029441|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_04.pl
+par|0.000000|*36|@f14+f17+f20+f23+f26+f29+f3+f4+f5+f6+f7+f8+f9
+par|0.066540|*7|@f11+f3+f4+f5+f6+f7+f8+f9
+par|0.084612|*6|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|0.266042|*5|@f15+f16+f18+f19+f21+f22+f24+f25+f27+f28
+par|0.308348|*2|@f10+f13+f2+f30
+par|0.325032|*42|@f14+f17+f20+f23+f26+f29+f3+f4+f5+f6+f7+f8+f9
+par|0.350655|*10|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|0.391572|*6|@f11+f14+f17+f20+f23+f26+f29
+par|0.392961|*2|@f10+f15+f2+f28
+par|0.435267|*5|@f13+f16+f18+f19+f21+f22+f24+f25+f27+f30
+par|0.616697|*4|@f15+f18+f19+f21+f22+f24+f25+f28
+par|0.659003|*2|@f10+f16+f2+f27
+par|0.701309|*8|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|0.743615|*2|@f10+f18+f2+f25
+par|0.785921|*4|@f13+f16+f19+f21+f22+f24+f27+f30
+par|0.967351|*3|@f15+f18+f21+f22+f25+f28
+par|1.009657|*2|@f10+f19+f2+f24
+par|1.051964|*6|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|1.094270|*2|@f10+f2+f21+f22
+par|1.136576|*3|@f13+f16+f19+f24+f27+f30
+par|1.318006|*2|@f15+f18+f25+f28
+par|1.360312|*2|@f10+f2+f21+f22
+par|1.402618|*4|@f13+f15+f16+f18+f25+f27+f28+f30
+par|1.444924|*2|@f10+f19+f2+f24
+par|1.487230|*2|@f13+f16+f27+f30
+par|1.668660|@f15+f28
+par|1.710966|*2|@f10+f18+f2+f25
+par|1.753273|*2|@f13+f15+f28+f30
+par|1.795579|*2|@f10+f16+f2+f27
+par|1.837885|@f13+f30
+par|2.061621|*2|@f10+f15+f2+f28
+par|2.146233|*2|@f10+f13+f2+f30
+par|2.454582|@f10+f2
+par|2.581911|@f1+f12
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_05.pl
+par|0.000000|*25|@f13+f16+f19+f22+f25+f3+f4+f5+f6+f7+f8
+par|0.060739|*6|@f10+f3+f4+f5+f6+f7+f8
+par|0.075521|*5|@f12+f14+f15+f17+f18+f20+f21+f23+f24+f26
+par|0.147817|*30|@f13+f16+f19+f22+f25+f3+f4+f5+f6+f7+f8
+par|0.190728|*4|@f14+f15+f17+f18+f20+f21+f23+f24
+par|0.208556|*5|@f10+f13+f16+f19+f22+f25
+par|0.228489|*2|@f12+f2+f26+f9
+par|0.266249|*8|@f12+f14+f15+f17+f18+f20+f21+f23+f24+f26
+par|0.304010|*2|@f14+f2+f24+f9
+par|0.341770|*4|@f12+f15+f17+f18+f20+f21+f23+f26
+par|0.456977|*3|@f14+f17+f18+f20+f21+f24
+par|0.494738|*2|@f15+f2+f23+f9
+par|0.532498|*6|@f12+f14+f15+f17+f18+f20+f21+f23+f24+f26
+par|0.570259|*2|@f17+f2+f21+f9
+par|0.608019|*3|@f12+f15+f18+f20+f23+f26
+par|0.723227|*2|@f14+f17+f21+f24
+par|0.760987|*2|@f18+f2+f20+f9
+par|0.798747|*4|@f12+f14+f15+f17+f21+f23+f24+f26
+par|0.836508|*2|@f18+f2+f20+f9
+par|0.874268|*2|@f12+f15+f23+f26
+par|0.989476|@f14+f24
+par|1.027236|*2|@f17+f2+f21+f9
+par|1.064997|*2|@f12+f14+f24+f26
+par|1.102757|*2|@f15+f2+f23+f9
+par|1.140517|@f12+f26
+par|1.293485|*2|@f14+f2+f24+f9
+par|1.369006|*2|@f12+f2+f26+f9
+par|1.597495|@f2+f9
+par|3.117050|@f1+f11
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_06.pl
+par|0.000000|*25|@f13+f16+f19+f22+f25+f3+f4+f5+f6+f7+f8
+par|0.083224|*6|@f10+f3+f4+f5+f6+f7+f8
+par|0.098440|*5|@f12+f14+f15+f17+f18+f20+f21+f23+f24+f26
+par|0.300288|*30|@f13+f16+f19+f22+f25+f3+f4+f5+f6+f7+f8
+par|0.383512|*5|@f10+f13+f16+f19+f22+f25
+par|0.415704|*4|@f14+f15+f17+f18+f20+f21+f23+f24
+par|0.464924|*2|@f12+f2+f26+f9
+par|0.514144|*8|@f12+f14+f15+f17+f18+f20+f21+f23+f24+f26
+par|0.563364|*2|@f14+f2+f24+f9
+par|0.612584|*4|@f12+f15+f17+f18+f20+f21+f23+f26
+par|0.929848|*3|@f14+f17+f18+f20+f21+f24
+par|0.979068|*2|@f15+f2+f23+f9
+par|1.028288|*6|@f12+f14+f15+f17+f18+f20+f21+f23+f24+f26
+par|1.077508|*2|@f17+f2+f21+f9
+par|1.126728|*3|@f12+f15+f18+f20+f23+f26
+par|1.443992|*2|@f14+f17+f21+f24
+par|1.493212|*2|@f18+f2+f20+f9
+par|1.542432|*4|@f12+f14+f15+f17+f21+f23+f24+f26
+par|1.591652|*2|@f18+f2+f20+f9
+par|1.640871|*2|@f12+f15+f23+f26
+par|1.870668|@f1+f11
+par|1.958136|@f14+f24
+par|2.007356|*2|@f17+f2+f21+f9
+par|2.056575|*2|@f12+f14+f24+f26
+par|2.105795|*2|@f15+f2+f23+f9
+par|2.155015|@f12+f26
+par|2.521499|*2|@f14+f2+f24+f9
+par|2.619939|*2|@f12+f2+f26+f9
+par|3.084863|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_07.pl
+par|0.000000|*36|@f14+f17+f20+f23+f26+f29+f3+f4+f5+f6+f7+f8+f9
+par|0.108655|*7|@f11+f3+f4+f5+f6+f7+f8+f9
+par|0.142030|*6|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|0.231296|*5|@f15+f16+f18+f19+f21+f22+f24+f25+f27+f28
+par|0.302311|*2|@f10+f13+f2+f30
+par|0.373327|*10|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|0.444342|*2|@f10+f15+f2+f28
+par|0.515357|*5|@f13+f16+f18+f19+f21+f22+f24+f25+f27+f30
+par|0.519542|*42|@f14+f17+f20+f23+f26+f29+f3+f4+f5+f6+f7+f8+f9
+par|0.604623|*4|@f15+f18+f19+f21+f22+f24+f25+f28
+par|0.628197|*6|@f11+f14+f17+f20+f23+f26+f29
+par|0.675638|*2|@f10+f16+f2+f27
+par|0.746653|*8|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|0.817668|*2|@f10+f18+f2+f25
+par|0.888683|*4|@f13+f16+f19+f21+f22+f24+f27+f30
+par|0.977949|*3|@f15+f18+f21+f22+f25+f28
+par|1.048964|*2|@f10+f19+f2+f24
+par|1.119980|*6|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|1.190995|*2|@f10+f2+f21+f22
+par|1.262010|*3|@f13+f16+f19+f24+f27+f30
+par|1.351276|*2|@f15+f18+f25+f28
+par|1.422291|*2|@f10+f2+f21+f22
+par|1.493306|*4|@f13+f15+f16+f18+f25+f27+f28+f30
+par|1.564321|*2|@f10+f19+f2+f24
+par|1.635336|*2|@f13+f16+f27+f30
+par|1.724602|@f15+f28
+par|1.795617|*2|@f10+f18+f2+f25
+par|1.866633|*2|@f13+f15+f28+f30
+par|1.937648|*2|@f10+f16+f2+f27
+par|2.008663|@f13+f30
+par|2.168944|*2|@f10+f15+f2+f28
+par|2.310974|*2|@f10+f13+f2+f30
+par|2.428238|@f1+f12
+par|2.613286|@f10+f2
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_08.pl
+par|0.000000|*36|@f14+f17+f20+f23+f26+f29+f3+f4+f5+f6+f7+f8+f9
+par|0.042499|*6|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|0.120880|*7|@f11+f3+f4+f5+f6+f7+f8+f9
+par|0.274335|*5|@f15+f16+f18+f19+f21+f22+f24+f25+f27+f28
+par|0.295584|*2|@f10+f13+f2+f30
+par|0.316834|*10|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|0.329813|*42|@f14+f17+f20+f23+f26+f29+f3+f4+f5+f6+f7+f8+f9
+par|0.338083|*2|@f10+f15+f2+f28
+par|0.359333|*5|@f13+f16+f18+f19+f21+f22+f24+f25+f27+f30
+par|0.450693|*6|@f11+f14+f17+f20+f23+f26+f29
+par|0.591169|*4|@f15+f18+f19+f21+f22+f24+f25+f28
+par|0.612418|*2|@f10+f16+f2+f27
+par|0.633668|*8|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|0.654917|*2|@f10+f18+f2+f25
+par|0.676167|*4|@f13+f16+f19+f21+f22+f24+f27+f30
+par|0.908003|*3|@f15+f18+f21+f22+f25+f28
+par|0.929252|*2|@f10+f19+f2+f24
+par|0.950502|*6|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|0.971751|*2|@f10+f2+f21+f22
+par|0.993001|*3|@f13+f16+f19+f24+f27+f30
+par|1.224836|*2|@f15+f18+f25+f28
+par|1.246086|*2|@f10+f2+f21+f22
+par|1.267335|*4|@f13+f15+f16+f18+f25+f27+f28+f30
+par|1.288585|*2|@f10+f19+f2+f24
+par|1.309834|*2|@f13+f16+f27+f30
+par|1.541670|@f15+f28
+par|1.562920|*2|@f10+f18+f2+f25
+par|1.584169|*2|@f13+f15+f28+f30
+par|1.605419|*2|@f10+f16+f2+f27
+par|1.626668|@f13+f30
+par|1.879754|*2|@f10+f15+f2+f28
+par|1.922253|*2|@f10+f13+f2+f30
+par|2.217837|@f10+f2
+par|2.696014|@f1+f12
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_09.pl
+par|0.000000|*9|@f11+f14+f17+f3+f4+f5+f6
+par|0.057979|*3|@f10+f12+f13+f15+f16+f18
+par|0.104728|*4|@f3+f4+f5+f6+f8
+par|0.235311|*12|@f11+f14+f17+f3+f4+f5+f6
+par|0.340039|*3|@f11+f14+f17+f8
+par|0.502224|*2|@f12+f13+f15+f16
+par|0.531213|*2|@f10+f18+f2+f7
+par|0.560203|*4|@f10+f12+f13+f15+f16+f18
+par|0.589192|*2|@f12+f16+f2+f7
+par|0.618182|*2|@f10+f13+f15+f18
+par|1.062426|@f12+f16
+par|1.091416|*2|@f13+f15+f2+f7
+par|1.120405|*2|@f10+f12+f16+f18
+par|1.149395|*2|@f13+f15+f2+f7
+par|1.178384|@f10+f18
+par|1.651619|*2|@f12+f16+f2+f7
+par|1.709598|*2|@f10+f18+f2+f7
+par|2.240811|@f2+f7
+par|2.699942|@f1+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_10.pl
+par|0.000000|*16|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.123174|*5|@f3+f4+f5+f6+f7+f9
+par|0.124422|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.433761|*20|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.447295|*3|@f13+f14+f16+f17+f19+f20
+par|0.509505|*2|@f11+f2+f22+f8
+par|0.556935|*4|@f12+f15+f18+f21+f9
+par|0.571716|*6|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.633927|*2|@f13+f2+f20+f8
+par|0.696138|*3|@f11+f14+f16+f17+f19+f22
+par|1.019011|*2|@f13+f16+f17+f20
+par|1.081222|*2|@f14+f19+f2+f8
+par|1.143433|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|1.205644|*2|@f16+f17+f2+f8
+par|1.267854|*2|@f11+f14+f19+f22
+par|1.590727|@f13+f20
+par|1.652938|*2|@f16+f17+f2+f8
+par|1.715149|*2|@f11+f13+f20+f22
+par|1.777360|*2|@f14+f19+f2+f8
+par|1.839571|@f11+f22
+par|2.182838|@f1+f10
+par|2.224655|*2|@f13+f2+f20+f8
+par|2.349076|*2|@f11+f2+f22+f8
+par|2.858582|@f2+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_11.pl
+par|0.000000|*36|@f14+f17+f20+f23+f26+f29+f3+f4+f5+f6+f7+f8+f9
+par|0.044664|*6|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|0.066869|*7|@f11+f3+f4+f5+f6+f7+f8+f9
+par|0.236666|*5|@f15+f16+f18+f19+f21+f22+f24+f25+f27+f28
+par|0.258998|*2|@f10+f13+f2+f30
+par|0.281330|*10|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|0.295550|*42|@f14+f17+f20+f23+f26+f29+f3+f4+f5+f6+f7+f8+f9
+par|0.303663|*2|@f10+f15+f2+f28
+par|0.325995|*5|@f13+f16+f18+f19+f21+f22+f24+f25+f27+f30
+par|0.362419|*6|@f11+f14+f17+f20+f23+f26+f29
+par|0.517997|*4|@f15+f18+f19+f21+f22+f24+f25+f28
+par|0.540329|*2|@f10+f16+f2+f27
+par|0.562661|*8|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|0.584993|*2|@f10+f18+f2+f25
+par|0.607325|*4|@f13+f16+f19+f21+f22+f24+f27+f30
+par|0.799327|*3|@f15+f18+f21+f22+f25+f28
+par|0.821659|*2|@f10+f19+f2+f24
+par|0.843991|*6|@f13+f15+f16+f18+f19+f21+f22+f24+f25+f27+f28+f30
+par|0.866323|*2|@f10+f2+f21+f22
+par|0.888656|*3|@f13+f16+f19+f24+f27+f30
+par|1.080657|*2|@f15+f18+f25+f28
+par|1.102990|*2|@f10+f2+f21+f22
+par|1.125322|*4|@f13+f15+f16+f18+f25+f27+f28+f30
+par|1.147654|*2|@f10+f19+f2+f24
+par|1.169986|*2|@f13+f16+f27+f30
+par|1.361988|@f15+f28
+par|1.384320|*2|@f10+f18+f2+f25
+par|1.406652|*2|@f13+f15+f28+f30
+par|1.428984|*2|@f10+f16+f2+f27
+par|1.451317|@f13+f30
+par|1.665651|*2|@f10+f15+f2+f28
+par|1.710315|*2|@f10+f13+f2+f30
+par|1.969313|@f10+f2
+par|2.899862|@f1+f12
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_12.pl
+par|0.000000|*16|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.054918|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.122532|*5|@f3+f4+f5+f6+f7+f9
+par|0.179161|*3|@f13+f14+f16+f17+f19+f20
+par|0.206620|*2|@f11+f2+f22+f8
+par|0.234080|*6|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.261539|*2|@f13+f2+f20+f8
+par|0.288998|*3|@f11+f14+f16+f17+f19+f22
+par|0.392156|*20|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.413241|*2|@f13+f16+f17+f20
+par|0.440700|*2|@f14+f19+f2+f8
+par|0.468159|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.495618|*2|@f16+f17+f2+f8
+par|0.514688|*4|@f12+f15+f18+f21+f9
+par|0.523078|*2|@f11+f14+f19+f22
+par|0.647320|@f13+f20
+par|0.674780|*2|@f16+f17+f2+f8
+par|0.702239|*2|@f11+f13+f20+f22
+par|0.729698|*2|@f14+f19+f2+f8
+par|0.757157|@f11+f22
+par|0.908859|*2|@f13+f2+f20+f8
+par|0.963778|*2|@f11+f2+f22+f8
+par|1.170398|@f2+f8
+par|3.252884|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_13.pl
+par|0.000000|*16|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.084944|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.131537|*5|@f3+f4+f5+f6+f7+f9
+par|0.204120|*3|@f13+f14+f16+f17+f19+f20
+par|0.246592|*2|@f11+f2+f22+f8
+par|0.289064|*6|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.331536|*2|@f13+f2+f20+f8
+par|0.374008|*3|@f11+f14+f16+f17+f19+f22
+par|0.394293|*20|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.493184|*2|@f13+f16+f17+f20
+par|0.525830|*4|@f12+f15+f18+f21+f9
+par|0.535656|*2|@f14+f19+f2+f8
+par|0.578128|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.620600|*2|@f16+f17+f2+f8
+par|0.663072|*2|@f11+f14+f19+f22
+par|0.782248|@f13+f20
+par|0.824720|*2|@f16+f17+f2+f8
+par|0.867192|*2|@f11+f13+f20+f22
+par|0.909664|*2|@f14+f19+f2+f8
+par|0.952136|@f11+f22
+par|1.113784|*2|@f13+f2+f20+f8
+par|1.198728|*2|@f11+f2+f22+f8
+par|1.445320|@f2+f8
+par|3.158784|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_14.pl
+par|0.000000|*16|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.063282|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.072253|*5|@f3+f4+f5+f6+f7+f9
+par|0.281980|*20|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.338037|*3|@f13+f14+f16+f17+f19+f20
+par|0.354233|*4|@f12+f15+f18+f21+f9
+par|0.369678|*2|@f11+f2+f22+f8
+par|0.401319|*6|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.432959|*2|@f13+f2+f20+f8
+par|0.464600|*3|@f11+f14+f16+f17+f19+f22
+par|0.739355|*2|@f13+f16+f17+f20
+par|0.770996|*2|@f14+f19+f2+f8
+par|0.802637|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.834278|*2|@f16+f17+f2+f8
+par|0.865919|*2|@f11+f14+f19+f22
+par|1.140674|@f13+f20
+par|1.172315|*2|@f16+f17+f2+f8
+par|1.203956|*2|@f11+f13+f20+f22
+par|1.235597|*2|@f14+f19+f2+f8
+par|1.267237|@f11+f22
+par|1.573633|*2|@f13+f2+f20+f8
+par|1.636915|*2|@f11+f2+f22+f8
+par|2.006593|@f2+f8
+par|2.896661|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_15.pl
+par|0.000000|*4|@f10+f13+f3+f4+f5
+par|0.101508|*2|@f11+f12+f14+f9
+par|0.137922|*3|@f3+f4+f5+f7
+par|0.241041|*6|@f10+f13+f3+f4+f5
+par|0.347597|@f11+f12
+par|0.378962|*2|@f10+f13+f7
+par|0.398351|*2|@f14+f2+f6+f9
+par|0.449105|*2|@f11+f12+f14+f9
+par|0.499859|*2|@f11+f12+f2+f6
+par|0.550613|@f14+f9
+par|0.847456|*2|@f11+f12+f2+f6
+par|0.948964|*2|@f14+f2+f6+f9
+par|1.347315|@f2+f6
+par|3.215058|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_16.pl
+par|0.000000|*4|@f10+f13+f3+f4+f5
+par|0.067607|*2|@f11+f12+f14+f9
+par|0.091282|*3|@f3+f4+f5+f7
+par|0.166455|*6|@f10+f13+f3+f4+f5
+par|0.257737|*2|@f10+f13+f7
+par|0.350483|@f11+f12
+par|0.384287|*2|@f14+f2+f6+f9
+par|0.418090|*2|@f11+f12+f14+f9
+par|0.451894|*2|@f11+f12+f2+f6
+par|0.485697|@f14+f9
+par|0.802377|*2|@f11+f12+f2+f6
+par|0.869984|*2|@f14+f2+f6+f9
+par|1.254271|@f2+f6
+par|3.249535|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_17.pl
+par|0.000000|*4|@f10+f13+f3+f4+f5
+par|0.093386|*3|@f3+f4+f5+f7
+par|0.126711|*2|@f11+f12+f14+f9
+par|0.523634|@f11+f12
+par|0.541717|*6|@f10+f13+f3+f4+f5
+par|0.586990|*2|@f14+f2+f6+f9
+par|0.635104|*2|@f10+f13+f7
+par|0.650345|*2|@f11+f12+f14+f9
+par|0.713700|*2|@f11+f12+f2+f6
+par|0.777056|@f14+f9
+par|1.237335|*2|@f11+f12+f2+f6
+par|1.364045|*2|@f14+f2+f6+f9
+par|1.951035|@f2+f6
+par|2.974795|@f1+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_18.pl
+par|0.000000|*16|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.060216|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.093641|*5|@f3+f4+f5+f6+f7+f9
+par|0.251172|*3|@f13+f14+f16+f17+f19+f20
+par|0.281280|*2|@f11+f2+f22+f8
+par|0.311388|*6|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.322768|*20|@f12+f15+f18+f21+f3+f4+f5+f6+f7
+par|0.341496|*2|@f13+f2+f20+f8
+par|0.371604|*3|@f11+f14+f16+f17+f19+f22
+par|0.416409|*4|@f12+f15+f18+f21+f9
+par|0.562560|*2|@f13+f16+f17+f20
+par|0.592668|*2|@f14+f19+f2+f8
+par|0.622776|*4|@f11+f13+f14+f16+f17+f19+f20+f22
+par|0.652884|*2|@f16+f17+f2+f8
+par|0.682992|*2|@f11+f14+f19+f22
+par|0.873948|@f13+f20
+par|0.904056|*2|@f16+f17+f2+f8
+par|0.934164|*2|@f11+f13+f20+f22
+par|0.964272|*2|@f14+f19+f2+f8
+par|0.994380|@f11+f22
+par|1.215444|*2|@f13+f2+f20+f8
+par|1.275660|*2|@f11+f2+f22+f8
+par|1.556941|@f2+f8
+par|3.122812|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/ribbed_plate/ribbed_plate_19.pl
+par|0.000000|*25|@f13+f16+f19+f22+f25+f3+f4+f5+f6+f7+f8
+par|0.060630|*5|@f12+f14+f15+f17+f18+f20+f21+f23+f24+f26
+par|0.077337|*6|@f10+f3+f4+f5+f6+f7+f8
+par|0.114254|*30|@f13+f16+f19+f22+f25+f3+f4+f5+f6+f7+f8
+par|0.191592|*5|@f10+f13+f16+f19+f22+f25
+par|0.349321|*4|@f14+f15+f17+f18+f20+f21+f23+f24
+par|0.379636|*2|@f12+f2+f26+f9
+par|0.409951|*8|@f12+f14+f15+f17+f18+f20+f21+f23+f24+f26
+par|0.440266|*2|@f14+f2+f24+f9
+par|0.470581|*4|@f12+f15+f17+f18+f20+f21+f23+f26
+par|0.759271|*3|@f14+f17+f18+f20+f21+f24
+par|0.789587|*2|@f15+f2+f23+f9
+par|0.819902|*6|@f12+f14+f15+f17+f18+f20+f21+f23+f24+f26
+par|0.850217|*2|@f17+f2+f21+f9
+par|0.880532|*3|@f12+f15+f18+f20+f23+f26
+par|1.169222|*2|@f14+f17+f21+f24
+par|1.199537|*2|@f18+f2+f20+f9
+par|1.229853|*4|@f12+f14+f15+f17+f21+f23+f24+f26
+par|1.260168|*2|@f18+f2+f20+f9
+par|1.290483|*2|@f12+f15+f23+f26
+par|1.579173|@f14+f24
+par|1.609488|*2|@f17+f2+f21+f9
+par|1.639803|*2|@f12+f14+f24+f26
+par|1.670119|*2|@f15+f2+f23+f9
+par|1.700434|@f12+f26
+par|2.019439|*2|@f14+f2+f24+f9
+par|2.080069|*2|@f12+f2+f26+f9
+par|2.459705|@f2+f9
+par|2.497700|@f1+f11
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_00.pl
+par|1.611324|@f3+f7
+par|1.758413|@f3+f4
+par|3.369737|@f4+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_01.pl
+par|0.367981|*2|@f2+f5+f7+f8
+par|1.103943|@f5+f7
+par|1.471923|*2|@f2+f5+f7+f8
+par|1.832037|@f2+f3
+par|1.839904|@f2+f8
+par|2.200018|@f3+f7
+par|3.303961|@f3+f5
+par|3.671941|@f3+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_02.pl
+par|1.646579|@f3+f4
+par|1.828492|@f3+f7
+par|3.475071|@f4+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_03.pl
+par|0.318400|*2|@f3+f6+f8+f9
+par|0.743029|@f12+f9
+par|0.955199|@f6+f8
+par|1.061429|@f12+f8
+par|1.093743|@f3+f4
+par|1.273599|*2|@f3+f6+f8+f9
+par|1.412143|@f4+f6
+par|1.591999|@f3+f9
+par|2.016628|@f12+f6
+par|2.335028|@f12+f3
+par|2.367342|@f4+f8
+par|2.685742|@f4+f9
+par|3.428771|@f12+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_04.pl
+par|0.659996|@f3+f5
+par|1.029352|@f7+f9
+par|1.043077|@f2+f3
+par|1.109682|@f5+f7
+par|1.703073|@f2+f5
+par|1.769678|@f3+f7
+par|2.139034|@f5+f9
+par|2.799030|@f3+f9
+par|2.812754|@f2+f7
+par|3.842106|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_05.pl
+par|0.364711|*2|@f10+f3+f7+f9
+par|1.094134|@f7+f9
+par|1.374856|@f3+f4
+par|1.458846|*2|@f10+f3+f7+f9
+par|1.739567|@f4+f9
+par|1.823557|@f10+f3
+par|2.833701|@f4+f7
+par|3.198413|@f10+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_06.pl
+par|0.824854|@f3+f6
+par|1.097340|@f6+f9
+par|1.157695|@f3+f4
+par|1.922194|@f3+f9
+par|1.982549|@f4+f6
+par|3.079889|@f4+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_07.pl
+par|0.618995|@f11+f8
+par|0.634357|@f6+f8
+par|0.797465|@f3+f6
+par|0.993104|@f3+f4
+par|1.253353|@f11+f6
+par|1.431822|@f3+f8
+par|1.790568|@f4+f6
+par|2.050818|@f11+f3
+par|2.424926|@f4+f8
+par|3.043921|@f11+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_08.pl
+par|0.562084|@f3+f5
+par|2.472541|@f2+f3
+par|3.034625|@f2+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_09.pl
+par|0.787727|@f2+f3
+par|0.976669|@f2+f6
+par|1.089753|@f6+f9
+par|1.226016|@f3+f7
+par|1.764395|@f3+f6
+par|2.013742|@f2+f7
+par|2.066421|@f2+f9
+par|2.854148|@f3+f9
+par|2.990411|@f6+f7
+par|4.080164|@f7+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_10.pl
+par|0.293268|*2|@f2+f4+f5+f6
+par|0.879805|@f2+f4
+par|0.915045|@f5+f8
+par|1.071208|@f10+f8
+par|1.173073|*2|@f2+f4+f5+f6
+par|1.208313|@f4+f8
+par|1.466341|@f5+f6
+par|1.986253|@f10+f5
+par|2.088118|@f2+f8
+par|2.279521|@f10+f4
+par|2.381386|@f6+f8
+par|3.159326|@f10+f2
+par|3.452594|@f10+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_11.pl
+par|1.225008|@f3+f7
+par|1.512942|@f2+f3
+par|1.548433|@f2+f6
+par|2.737950|@f2+f7
+par|3.061376|@f3+f6
+par|4.286384|@f6+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_12.pl
+par|0.724571|@f2+f6
+par|0.982338|@f2+f3
+par|1.706909|@f3+f6
+par|1.792360|@f3+f7
+par|2.774698|@f2+f7
+par|3.499269|@f6+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_13.pl
+par|0.225025|*2|@f10+f11+f6+f8
+par|0.459568|@f3+f4
+par|0.675076|@f10+f8
+par|0.824979|@f11+f14
+par|0.863730|@f3+f6
+par|0.900101|*2|@f10+f11+f6+f8
+par|1.050004|@f10+f14
+par|1.088755|@f3+f8
+par|1.125126|@f11+f6
+par|1.323298|@f4+f6
+par|1.548323|@f4+f8
+par|1.725080|@f14+f8
+par|1.763831|@f10+f3
+par|1.950105|@f14+f6
+par|1.988856|@f11+f3
+par|2.223399|@f10+f4
+par|2.448424|@f11+f4
+par|2.813835|@f14+f3
+par|3.273403|@f14+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_14.pl
+par|0.304890|*2|@f11+f12+f6+f9
+par|0.702115|@f2+f3
+par|0.914670|@f11+f9
+par|1.175313|@f2+f6
+par|1.184147|@f3+f7
+par|1.219560|*2|@f11+f12+f6+f9
+par|1.480203|@f11+f2
+par|1.524450|@f12+f6
+par|1.877428|@f3+f6
+par|1.886262|@f2+f7
+par|2.182318|@f11+f3
+par|2.394873|@f2+f9
+par|2.699763|@f12+f2
+par|3.061575|@f6+f7
+par|3.096988|@f3+f9
+par|3.366465|@f11+f7
+par|3.401878|@f12+f3
+par|4.281135|@f7+f9
+par|4.586025|@f12+f7
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_15.pl
+par|0.393921|*2|@f2+f5+f7+f8
+par|0.772691|@f2+f3
+par|1.166612|@f3+f7
+par|1.181763|@f5+f7
+par|1.575684|*2|@f2+f5+f7+f8
+par|1.969604|@f2+f8
+par|2.348375|@f3+f5
+par|2.742295|@f3+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_16.pl
+par|0.401192|*2|@f2+f4+f5+f6
+par|0.657435|@f6+f8
+par|0.973097|@f10+f8
+par|1.058627|@f2+f8
+par|1.203576|@f2+f4
+par|1.604768|*2|@f2+f4+f5+f6
+par|1.630532|@f10+f6
+par|2.005960|@f5+f6
+par|2.031724|@f10+f2
+par|2.262203|@f4+f8
+par|2.663396|@f5+f8
+par|3.235300|@f10+f4
+par|3.636492|@f10+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_17.pl
+par|0.201164|*2|@f2+f4+f5+f6
+par|0.603491|@f2+f4
+par|0.804654|*2|@f2+f4+f5+f6
+par|0.941587|@f10+f8
+par|0.984873|@f5+f8
+par|1.005818|@f5+f6
+par|1.186037|@f4+f8
+par|1.789528|@f2+f8
+par|1.926460|@f10+f5
+par|1.990691|@f6+f8
+par|2.127624|@f10+f4
+par|2.731115|@f10+f2
+par|2.932278|@f10+f6
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_18.pl
+par|0.498799|*2|@f2+f4+f5+f6
+par|0.797167|@f5+f8
+par|1.295965|@f4+f8
+par|1.496396|@f2+f4
+par|1.995195|*2|@f2+f4+f5+f6
+par|2.493993|@f5+f6
+par|2.792361|@f2+f8
+par|3.291160|@f6+f8
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/shaft/shaft_19.pl
+par|0.553179|@f3+f6
+par|0.598303|@f11+f8
+par|0.762418|@f6+f8
+par|0.837624|@f3+f4
+par|1.315597|@f3+f8
+par|1.360721|@f11+f6
+par|1.390803|@f4+f6
+par|1.913900|@f11+f3
+par|2.153221|@f4+f8
+par|2.751524|@f11+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_00.pl
+par|2.805134|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_01.pl
+par|0.085901|@f1+f3
+par|2.731045|@f3+f5
+par|2.816945|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_02.pl
+par|0.171058|@f1+f3
+par|1.510180|@f3+f5
+par|1.681238|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_03.pl
+par|0.055489|@f1+f3
+par|3.073213|@f3+f5
+par|3.128702|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_04.pl
+par|0.164654|@f1+f3
+par|1.725452|@f3+f5
+par|1.890106|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_05.pl
+par|0.086897|@f1+f3
+par|2.751054|@f3+f5
+par|2.837951|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_06.pl
+par|0.121129|@f1+f3
+par|2.462551|@f3+f5
+par|2.583680|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_07.pl
+par|3.065077|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_08.pl
+par|2.153639|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_09.pl
+par|1.958219|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_10.pl
+par|0.172857|@f1+f3
+par|1.545777|@f3+f5
+par|1.718634|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_11.pl
+par|3.225317|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_12.pl
+par|2.387473|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_13.pl
+par|1.538962|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_14.pl
+par|0.057131|@f1+f3
+par|2.917814|@f3+f5
+par|2.974945|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_15.pl
+par|0.134313|@f1+f3
+par|2.294255|@f3+f5
+par|2.428568|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_16.pl
+par|0.186578|@f1+f3
+par|1.258903|@f3+f5
+par|1.445481|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_17.pl
+par|0.192100|@f1+f3
+par|1.033881|@f3+f5
+par|1.225981|@f1+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_18.pl
+par|3.111145|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/tube/tube_19.pl
+par|1.883862|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_00.pl
+par|0.000000|@f10+f9
+par|0.259999|*3|@f1+f11+f12+f13+f2+f5
+par|0.746293|*2|@f10+f12+f9
+par|1.006292|*2|@f1+f10+f9
+par|1.284481|@f11+f13
+par|1.544480|*2|@f11+f13+f2+f5
+par|1.804479|@f2+f5
+par|2.342666|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_01.pl
+par|0.000000|@f8+f9
+par|0.101075|*3|@f1+f10+f11+f12+f2+f5
+par|0.655167|*2|@f11+f8+f9
+par|0.756242|*2|@f1+f8+f9
+par|1.353746|@f10+f12
+par|1.454821|*2|@f10+f12+f2+f5
+par|1.555897|@f2+f5
+par|2.661429|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_02.pl
+par|0.000000|@f10+f11
+par|0.108370|*3|@f1+f12+f13+f14+f2+f5
+par|0.450100|*2|@f10+f11+f13
+par|0.558470|*2|@f1+f10+f11
+par|1.508528|@f12+f14
+par|1.616898|*2|@f12+f14+f2+f5
+par|1.725269|@f2+f5
+par|2.628931|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_03.pl
+par|0.000000|@f10+f9
+par|0.219018|*3|@f1+f11+f12+f13+f2+f5
+par|0.761047|@f11+f13
+par|0.980065|*2|@f11+f13+f2+f5
+par|1.199083|@f2+f5
+par|1.306754|*2|@f10+f12+f9
+par|1.525771|*2|@f1+f10+f9
+par|2.588822|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_04.pl
+par|0.000000|@f8+f9
+par|0.096131|*3|@f1+f10+f11+f12+f2+f5
+par|0.901538|@f10+f12
+par|0.957923|*2|@f11+f8+f9
+par|0.997669|*2|@f10+f12+f2+f5
+par|1.054054|*2|@f1+f8+f9
+par|1.093801|@f2+f5
+par|2.877774|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_05.pl
+par|0.000000|@f10+f11
+par|0.143377|*3|@f1+f12+f13+f14+f2+f5
+par|1.276655|*2|@f10+f11+f13
+par|1.388266|@f12+f14
+par|1.420032|*2|@f1+f10+f11
+par|1.531643|*2|@f12+f14+f2+f5
+par|1.675020|@f2+f5
+par|1.990105|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_06.pl
+par|0.000000|@f8+f9
+par|0.094027|*3|@f1+f10+f11+f12+f2+f5
+par|0.934940|*2|@f11+f8+f9
+par|1.028967|*2|@f1+f8+f9
+par|1.342264|@f10+f12
+par|1.436290|*2|@f10+f12+f2+f5
+par|1.530317|@f2+f5
+par|2.478201|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_07.pl
+par|0.000000|@f11+f12
+par|0.139711|*3|@f1+f13+f14+f15+f2+f5
+par|0.863007|*2|@f11+f12+f14
+par|0.883828|@f13+f15
+par|1.002718|*2|@f1+f11+f12
+par|1.023538|*2|@f13+f15+f2+f5
+par|1.163249|@f2+f5
+par|2.879607|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_08.pl
+par|0.000000|@f12+f13
+par|0.080294|*3|@f1+f14+f15+f16+f2+f5
+par|0.897756|*2|@f12+f13+f15
+par|0.978050|*2|@f1+f12+f13
+par|1.116998|@f14+f16
+par|1.197292|*2|@f14+f16+f2+f5
+par|1.277586|@f2+f5
+par|2.756192|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_09.pl
+par|0.000000|@f10+f11
+par|0.070221|*3|@f1+f12+f13+f14+f2+f5
+par|0.585910|*2|@f10+f11+f13
+par|0.656131|*2|@f1+f10+f11
+par|0.712559|@f12+f14
+par|0.782781|*2|@f12+f14+f2+f5
+par|0.853002|@f2+f5
+par|3.153381|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_10.pl
+par|0.000000|@f8+f9
+par|0.142783|*3|@f1+f10+f11+f12+f2+f5
+par|1.263517|*2|@f11+f8+f9
+par|1.359462|@f10+f12
+par|1.406300|*2|@f1+f8+f9
+par|1.502245|*2|@f10+f12+f2+f5
+par|1.645028|@f2+f5
+par|2.086598|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_11.pl
+par|0.000000|@f8+f9
+par|0.135741|*3|@f1+f10+f11+f12+f2+f5
+par|0.724723|*2|@f11+f8+f9
+par|0.860464|*2|@f1+f8+f9
+par|1.094610|@f10+f12
+par|1.230351|*2|@f10+f12+f2+f5
+par|1.366091|@f2+f5
+par|2.801935|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_12.pl
+par|0.000000|@f8+f9
+par|0.134076|*3|@f1+f10+f11+f12+f2+f5
+par|0.742375|@f10+f12
+par|0.832909|*2|@f11+f8+f9
+par|0.876451|*2|@f10+f12+f2+f5
+par|0.966985|*2|@f1+f8+f9
+par|1.010527|@f2+f5
+par|2.995369|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_13.pl
+par|0.000000|@f10+f9
+par|0.133710|*3|@f1+f11+f12+f13+f2+f5
+par|0.278591|*2|@f10+f12+f9
+par|0.394560|@f11+f13
+par|0.412301|*2|@f1+f10+f9
+par|0.528271|*2|@f11+f13+f2+f5
+par|0.661981|@f2+f5
+par|3.337173|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_14.pl
+par|0.000000|@f12+f13
+par|0.162264|*3|@f1+f14+f15+f16+f2+f5
+par|0.803654|*2|@f12+f13+f15
+par|0.965918|*2|@f1+f12+f13
+par|1.346237|@f14+f16
+par|1.508501|*2|@f14+f16+f2+f5
+par|1.670765|@f2+f5
+par|2.450143|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_15.pl
+par|0.000000|@f10+f9
+par|0.073455|*3|@f1+f11+f12+f13+f2+f5
+par|0.398202|*2|@f10+f12+f9
+par|0.471656|*2|@f1+f10+f9
+par|0.703895|@f11+f13
+par|0.777349|*2|@f11+f13+f2+f5
+par|0.850804|@f2+f5
+par|3.220685|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_16.pl
+par|0.000000|@f12+f13
+par|0.127545|*3|@f1+f14+f15+f16+f2+f5
+par|0.823567|*2|@f12+f13+f15
+par|0.866213|@f14+f16
+par|0.951113|*2|@f1+f12+f13
+par|0.993758|*2|@f14+f16+f2+f5
+par|1.121304|@f2+f5
+par|2.922979|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_17.pl
+par|0.000000|@f10+f11
+par|0.069790|*3|@f1+f12+f13+f14+f2+f5
+par|0.909607|@f12+f14
+par|0.955009|*2|@f10+f11+f13
+par|0.979397|*2|@f12+f14+f2+f5
+par|1.024799|*2|@f1+f10+f11
+par|1.049187|@f2+f5
+par|2.891231|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_18.pl
+par|0.000000|@f10+f11
+par|0.137946|*3|@f1+f12+f13+f14+f2+f5
+par|0.919640|*2|@f10+f11+f13
+par|1.057586|*2|@f1+f10+f11
+par|1.172541|@f12+f14
+par|1.310486|*2|@f12+f14+f2+f5
+par|1.448432|@f2+f5
+par|2.558706|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/u_channel/u_channel_19.pl
+par|0.000000|@f11+f12
+par|0.159615|*3|@f1+f13+f14+f15+f2+f5
+par|0.317119|*2|@f11+f12+f14
+par|0.476734|*2|@f1+f11+f12
+par|0.545563|@f13+f15
+par|0.705178|*2|@f13+f15+f2+f5
+par|0.864793|@f2+f5
+par|3.207927|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_00.pl
+par|0.067745|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_01.pl
+par|0.599600|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_02.pl
+par|0.181635|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_03.pl
+par|0.319057|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_04.pl
+par|0.059773|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_05.pl
+par|0.319903|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_06.pl
+par|0.178496|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_07.pl
+par|0.203969|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_08.pl
+par|0.148109|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_09.pl
+par|0.220008|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_10.pl
+par|0.224449|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_11.pl
+par|0.175417|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_12.pl
+par|0.466143|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_13.pl
+par|0.051659|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_14.pl
+par|0.086353|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_15.pl
+par|0.085390|@f4+f5
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_16.pl
+par|0.275513|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_17.pl
+par|0.212261|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_18.pl
+par|0.220855|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/washer/washer_19.pl
+par|0.181377|@f3+f4
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_00.pl
+par|0.203137|*3|@f1+f10+f11+f5+f7+f8
+par|0.918279|@f11+f2
+par|1.121416|@f2+f5
+par|1.162210|@f5+f9
+par|1.365347|@f11+f9
+par|1.368260|@f3+f4
+par|1.645076|@f7+f8
+par|1.848213|*2|@f1+f10+f7+f8
+par|2.051350|@f1+f10
+par|2.283625|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_01.pl
+par|0.173624|*3|@f1+f10+f11+f5+f7+f8
+par|1.050601|@f11+f2
+par|1.119254|@f3+f4
+par|1.224225|@f2+f5
+par|1.264974|@f7+f8
+par|1.438598|*2|@f1+f10+f7+f8
+par|1.612221|@f1+f10
+par|1.700805|@f5+f9
+par|1.874429|@f11+f9
+par|2.925030|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_02.pl
+par|0.115734|*3|@f1+f10+f11+f5+f7+f8
+par|1.010408|@f11+f2
+par|1.019485|@f3+f4
+par|1.126142|@f2+f5
+par|1.501712|@f7+f8
+par|1.617446|*2|@f1+f10+f7+f8
+par|1.664534|@f5+f9
+par|1.733181|@f1+f10
+par|1.780269|@f11+f9
+par|2.790676|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_03.pl
+par|0.251847|*3|@f1+f10+f11+f5+f7+f8
+par|0.908908|@f7+f8
+par|0.933662|@f5+f9
+par|1.160755|*2|@f1+f10+f7+f8
+par|1.185509|@f11+f9
+par|1.288293|@f11+f2
+par|1.412602|@f1+f10
+par|1.540139|@f2+f5
+par|2.108947|@f3+f4
+par|2.473802|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_04.pl
+par|0.103469|*3|@f1+f10+f11+f5+f7+f8
+par|0.795551|@f11+f2
+par|0.800703|@f3+f4
+par|0.899020|@f2+f5
+par|1.415077|@f5+f9
+par|1.518546|@f11+f9
+par|1.945301|@f7+f8
+par|2.048770|*2|@f1+f10+f7+f8
+par|2.152239|@f1+f10
+par|2.314097|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_05.pl
+par|0.114843|*3|@f1+f10+f11+f5+f7+f8
+par|1.180500|@f11+f2
+par|1.186093|@f5+f9
+par|1.295343|@f2+f5
+par|1.300936|@f11+f9
+par|1.490726|@f3+f4
+par|1.546283|@f7+f8
+par|1.661126|*2|@f1+f10+f7+f8
+par|1.775970|@f1+f10
+par|2.481436|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_06.pl
+par|0.203053|*3|@f1+f10+f11+f5+f7+f8
+par|0.814266|@f3+f4
+par|1.203518|@f7+f8
+par|1.406571|*2|@f1+f10+f7+f8
+par|1.411092|@f11+f2
+par|1.479735|@f5+f9
+par|1.609623|@f1+f10
+par|1.614145|@f2+f5
+par|1.682788|@f11+f9
+par|3.093880|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_07.pl
+par|0.131461|*3|@f1+f10+f11+f5+f7+f8
+par|0.758061|@f5+f9
+par|0.889523|@f11+f9
+par|0.973965|@f3+f4
+par|0.981642|@f11+f2
+par|1.113103|@f2+f5
+par|1.871164|@f2+f9
+par|2.120653|@f7+f8
+par|2.252114|*2|@f1+f10+f7+f8
+par|2.383575|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_08.pl
+par|0.081677|*3|@f1+f10+f11+f5+f7+f8
+par|1.044161|@f3+f4
+par|1.385441|@f5+f9
+par|1.426088|@f11+f2
+par|1.456764|@f7+f8
+par|1.467118|@f11+f9
+par|1.507765|@f2+f5
+par|1.538441|*2|@f1+f10+f7+f8
+par|1.620118|@f1+f10
+par|2.893205|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_09.pl
+par|0.110422|*3|@f1+f10+f11+f5+f7+f8
+par|1.020509|@f7+f8
+par|1.130930|*2|@f1+f10+f7+f8
+par|1.188812|@f5+f9
+par|1.241352|@f1+f10
+par|1.299234|@f11+f9
+par|1.517405|@f11+f2
+par|1.627827|@f2+f5
+par|1.777876|@f3+f4
+par|2.816639|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_10.pl
+par|0.123856|*3|@f1+f10+f11+f5+f7+f8
+par|1.127815|@f5+f9
+par|1.251671|@f11+f9
+par|1.284821|@f11+f2
+par|1.313963|@f3+f4
+par|1.408676|@f2+f5
+par|1.583531|@f7+f8
+par|1.707387|*2|@f1+f10+f7+f8
+par|1.831243|@f1+f10
+par|2.536491|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_11.pl
+par|0.175815|*3|@f1+f10+f11+f5+f7+f8
+par|0.825893|@f5+f9
+par|1.001709|@f11+f9
+par|1.336198|@f11+f2
+par|1.510255|@f7+f8
+par|1.512013|@f2+f5
+par|1.602998|@f3+f4
+par|1.686070|*2|@f1+f10+f7+f8
+par|1.861886|@f1+f10
+par|2.337906|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_12.pl
+par|0.185488|*3|@f1+f10+f11+f5+f7+f8
+par|1.150357|@f7+f8
+par|1.213156|@f11+f2
+par|1.335844|*2|@f1+f10+f7+f8
+par|1.397396|@f5+f9
+par|1.398644|@f2+f5
+par|1.521332|@f1+f10
+par|1.559178|@f3+f4
+par|1.582884|@f11+f9
+par|2.796041|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_13.pl
+par|0.186732|*3|@f1+f10+f11+f5+f7+f8
+par|1.043272|@f7+f8
+par|1.117791|@f11+f2
+par|1.230003|*2|@f1+f10+f7+f8
+par|1.304523|@f2+f5
+par|1.416735|@f1+f10
+par|1.559275|@f5+f9
+par|1.579205|@f3+f4
+par|1.746007|@f11+f9
+par|2.863798|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_14.pl
+par|0.155651|*3|@f1+f10+f11+f5+f7+f8
+par|0.954372|@f3+f4
+par|1.214927|@f7+f8
+par|1.370577|*2|@f1+f10+f7+f8
+par|1.449042|@f5+f9
+par|1.477187|@f11+f2
+par|1.526228|@f1+f10
+par|1.604693|@f11+f9
+par|1.632838|@f2+f5
+par|3.081880|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_15.pl
+par|0.141208|*3|@f1+f10+f11+f5+f7+f8
+par|0.592116|@f11+f2
+par|0.733324|@f2+f5
+par|0.995157|@f5+f9
+par|1.136365|@f11+f9
+par|1.177053|@f3+f4
+par|1.728482|@f2+f9
+par|2.111419|@f7+f8
+par|2.252627|*2|@f1+f10+f7+f8
+par|2.393835|@f1+f10
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_16.pl
+par|0.109891|*3|@f1+f10+f11+f5+f7+f8
+par|1.061206|@f7+f8
+par|1.142590|@f11+f2
+par|1.171097|*2|@f1+f10+f7+f8
+par|1.252481|@f2+f5
+par|1.280988|@f1+f10
+par|1.311335|@f3+f4
+par|1.801476|@f5+f9
+par|1.911367|@f11+f9
+par|3.053957|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_17.pl
+par|0.179907|*3|@f1+f10+f11+f5+f7+f8
+par|0.801485|@f11+f2
+par|0.981392|@f2+f5
+par|1.341207|@f7+f8
+par|1.379727|@f3+f4
+par|1.521114|*2|@f1+f10+f7+f8
+par|1.688327|@f5+f9
+par|1.701022|@f1+f10
+par|1.868235|@f11+f9
+par|2.669720|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_18.pl
+par|0.191309|*3|@f1+f10+f11+f5+f7+f8
+par|0.598902|@f7+f8
+par|0.790211|*2|@f1+f10+f7+f8
+par|0.809192|@f11+f2
+par|0.981520|@f1+f10
+par|1.000501|@f2+f5
+par|1.811191|@f3+f4
+par|1.891611|@f5+f9
+par|2.082920|@f11+f9
+par|2.892112|@f2+f9
+# /home/driesvd/Downloads/STEPtoGraph/simbench/families/canon/z_bracket/z_bracket_19.pl
+par|0.141877|*3|@f1+f10+f11+f5+f7+f8
+par|0.832470|@f11+f2
+par|0.974347|@f2+f5
+par|1.327630|@f7+f8
+par|1.441319|@f5+f9
+par|1.469507|*2|@f1+f10+f7+f8
+par|1.583196|@f11+f9
+par|1.611384|@f1+f10
+par|1.837353|@f3+f4
+par|2.415666|@f2+f9

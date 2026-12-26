@@ -5,7 +5,7 @@ head a tuple of literals or None (a constraint, false :- body). Arguments
 starting with an upper-case letter are variables, typed by their first
 letter (F face, E edge); head variables not in the body are existential.
 Literals are as relational/claudien.py writes them (symmetric relations in
-any order).
+any order; SWAP, kept in step with claudien's language by claudien.set_language).
 
     redundant(clause, theory)   the theory entails the clause (clauses are
                                 (body, head[, head type]); disjunctive and
@@ -29,8 +29,9 @@ from collections import defaultdict
 class OutOfTime(Exception):
     pass
 
-SYMMETRIC = {"coaxial", "parallel", "perpendicular", "coplanar", "concentric", "congruent",
-             "same_radius", "same_area", "equal_length"}
+SWAP = {p: (1, 0) for p in ("coaxial", "parallel", "perpendicular", "coplanar", "concentric",
+                             "congruent", "same_radius", "same_area", "equal_length")}
+SWAP["adjacent"] = (1, 0, 2)                # pred: argument permutation its literals are invariant under
 TYPES = {"F": "face", "E": "edge"}
 
 
@@ -50,11 +51,8 @@ def vars_of(lits):
 def variants(lit):
     """The literal and its equivalent argument orders."""
     p, a = lit
-    if p in SYMMETRIC:
-        return {(p, a), (p, (a[1], a[0]))}
-    if p == "adjacent":
-        return {(p, a), (p, (a[1], a[0], a[2]))}
-    return {lit}
+    s = SWAP.get(p)
+    return {lit} if s is None else {(p, a), (p, tuple(a[i] for i in s))}
 
 
 class Facts:

@@ -48,7 +48,8 @@ Language bias: types face (F..) and edge (E..); constants surface/2, side/2,
 convexity/2, curve/2; relations face_edge/2, adjacent/3, coaxial/2,
 parallel/2, perpendicular/2, coplanar/2, concentric/2, congruent/2 and the
 size comparisons same_radius/2, smaller_radius/2, same_area/2, equal_length/2
-(between distinct entities); head-only the defined predicates of B. Not in
+(between distinct entities); head-only the defined predicates of B. With
+--with between also Hilbert's order between/3 (EXTRA_REL). Not in
 the bias: smaller_area/2 and shorter/2 (dense orders, half of all pairs) and
 numbers of their own (counts, values).
 """
@@ -74,7 +75,7 @@ CONST = {                                   # predicate: (type, constants)
     "convexity": ("edge", ["convex", "concave", "smooth"]),
     "curve": ("edge", ["line", "circle", "ellipse"]),
 }
-REL = {                                     # predicate: (types, symmetric)
+REL = {                                     # predicate: (types, symmetry; see swap())
     "face_edge": (("face", "edge"), False),
     "coaxial": (("face", "face"), True),
     "parallel": (("face", "face"), True),
@@ -86,7 +87,10 @@ REL = {                                     # predicate: (types, symmetric)
     "smaller_radius": (("face", "face"), False),
     "same_area": (("face", "face"), True),
     "equal_length": (("edge", "edge"), True),
-    "adjacent": (("face", "face", "edge"), False),      # symmetric in the faces
+    "adjacent": (("face", "face", "edge"), (1, 0, 2)),  # symmetric in the faces
+}
+EXTRA_REL = {                               # optional relations (--with)
+    "between": (("face", "face", "face"), (2, 1, 0)),   # symmetric in the outer planes
 }
 PREFIX = {"face": "F", "edge": "E"}       # type: variable prefix (one capital letter)
 TYPE_OF = {v: t for t, v in PREFIX.items()}
@@ -104,9 +108,37 @@ def set_language(types, consts, rels, body_preds=None, head_preds=None):
     PREFIX, CONST, REL = dict(types), dict(consts), dict(rels)
     TYPE_OF = {v: t for t, v in PREFIX.items()}
     BINARY = {p: ts for p, (ts, _) in REL.items() if len(ts) == 2}
+    entail.SWAP = {p: swap(p) for p in REL if swap(p) is not None}
     BODY_PREDS = set(body_preds) if body_preds is not None else None
     HEAD_PREDS = set(head_preds) if head_preds is not None else None
     DEFS = make_defs()
+
+
+def with_relations(names):
+    """Add optional relations of EXTRA_REL to the language (and B)."""
+    rels = dict(REL)
+    for n in names:
+        rels[n] = EXTRA_REL[n]
+    set_language(PREFIX, CONST, rels, BODY_PREDS, HEAD_PREDS)
+
+
+def swap(p):
+    """The argument permutation relation p's literals are invariant under, or
+    None. The symmetry entry of REL is False, True (a symmetric binary
+    relation) or the permutation itself (adjacent/3: its faces, between/3:
+    its outer planes)."""
+    if p not in REL:
+        return None
+    sym = REL[p][1]
+    if sym is True:
+        return (1, 0)
+    return sym or None
+
+
+def variants(p, args):
+    """The argument tuples equivalent to args under p's symmetry."""
+    s = swap(p)
+    return {args} if s is None else {args, tuple(args[i] for i in s)}
 
 
 def bias_terms():
@@ -131,11 +163,7 @@ def is_var(a):
 def norm_lit(lit):
     """Symmetric arguments in a fixed order."""
     p, args = lit
-    if p in REL and REL[p][1]:
-        return (p, tuple(sorted(args)))
-    if p == "adjacent":
-        return (p, tuple(sorted(args[:2])) + args[2:])
-    return lit
+    return (p, min(variants(p, args)))
 
 
 def text(lit):
@@ -217,16 +245,22 @@ def refinements(body, max_lits, max_vars):
 # is said by a unary predicate that the background theory B defines, as in
 #   ex_coaxial(F) :- coaxial(F, Fh1).
 #   ex_coaxial__surface_plane(F) :- coaxial(F, Fh1), surface(Fh1, plane).
-# One per binary relation and argument place of the variable (ex_rel, or
-# ex_rel_inv for the second place of an asymmetric relation), with at most one
-# constant on the other entity; for adjacent/3: ex_adjacent(F) :-
+# One per relation and argument place of the variable, places equivalent
+# under the relation's symmetry counted once, with at most one constant on
+# another entity (again once per equivalent place): ex_rel for the first
+# place, ex_rel_inv for the second of an asymmetric binary relation,
+# ex_rel_TYPE for a place whose type occurs once in the relation, else
+# ex_rel_K (place K from 0). For adjacent/3: ex_adjacent(F) :-
 # adjacent(F, Fh1, Eh1) with a constant on Fh1 or Eh1, ex_adjacent_edge(E) :-
-# adjacent(Fh1, Fh2, E) with a constant on Fh1. B is fixed before the search
-# and finite; the predicates are head-only (a body can say the same with a
-# variable of its own).
+# adjacent(Fh1, Fh2, E) with a constant on Fh1; for between/3: ex_between
+# (an outer plane) and ex_between_1 (the middle one); a constant's name
+# carries its variable's place when two other places share a type
+# (ex_between__1_surface_plane: the middle plane is planar). B is fixed before the
+# search and finite; the predicates are head-only (a body can say the same
+# with a variable of its own).
 #
-# Head templates: ("u", p, c) p(V, c); ("d", name) name(V); on two or three
-# variables ("r", rel) rel(V1, V2); ("adj",) adjacent(V1, V2, E).
+# Head templates: ("u", p, c) p(V, c); ("d", name) name(V); on two or more
+# variables ("r", rel) rel(V1, V2, ...).
 
 BINARY = {p: ts for p, (ts, _) in REL.items() if len(ts) == 2}
 
@@ -240,21 +274,38 @@ def make_defs():
         return [(p, (w, c)) for p, (t, cs) in CONST.items() if t == vtype(w) for c in cs]
 
     def add(name, t, lit, extra):
+        """extra: (label, constant literal); the label names the place of
+        the constant's variable when another place has its type ("" else)."""
         out[name] = (t, (lit,))
-        for c in extra:
-            out[f"{name}__{c[0]}_{c[1][1]}"] = (t, (lit, c))
-    for rel, types in BINARY.items():
-        for pos in (0, 1):
-            if pos == 1 and REL[rel][1]:
-                continue
-            t, other = types[pos], types[1 - pos]
-            v, w = PREFIX[t] + "0", PREFIX[other] + "h1"
-            lit = norm_lit((rel, (v, w) if pos == 0 else (w, v)))
-            add(f"ex_{rel}" if pos == 0 else f"ex_{rel}_inv", t, lit, consts(w))
-    if "adjacent" in REL:
-        add("ex_adjacent", "face", norm_lit(("adjacent", ("F0", "Fh1", "Eh1"))),
-            consts("Fh1") + consts("Eh1"))
-        add("ex_adjacent_edge", "edge", ("adjacent", ("Fh1", "Fh2", "E0")), consts("Fh1"))
+        for label, c in extra:
+            key = f"{name}__{label}{c[0]}_{c[1][1]}"
+            assert key not in out, key
+            out[key] = (t, (lit, c))
+    for rel, (types, _) in REL.items():
+        s = swap(rel)
+        for pos, t in enumerate(types):
+            if s is not None and s[pos] < pos:
+                continue                    # equivalent to an earlier place
+            args, count = [], Counter()
+            for q, tq in enumerate(types):
+                if q == pos:
+                    args.append(PREFIX[t] + "0")
+                else:
+                    count[tq] += 1
+                    args.append(f"{PREFIX[tq]}h{count[tq]}")
+            others = [q for q in range(len(types)) if q != pos
+                      and not (s is not None and s[q] != pos and s[q] < q)]
+            if pos == 0:
+                name = f"ex_{rel}"
+            elif len(types) == 2:
+                name = f"ex_{rel}_inv"
+            elif types.count(t) == 1:
+                name = f"ex_{rel}_{t}"
+            else:
+                name = f"ex_{rel}_{pos}"
+            label = {q: (f"{q}_" if sum(types[r] == types[q] for r in others) > 1 else "") for q in others}
+            add(name, t, norm_lit((rel, tuple(args))),
+                [(label[q], c) for q in others for c in consts(args[q])])
     return out
 
 
@@ -288,8 +339,6 @@ def head_lits(t, vs):
         return ((t[1], (v,)),)
     if k == "r":
         return (norm_lit((t[1], tuple(vs))),)
-    if k == "adj":
-        return (norm_lit(("adjacent", tuple(vs))),)
     raise ValueError(t)
 
 
@@ -598,25 +647,29 @@ def head_support(subs, order, m, types_only=None):
                 if n:
                     key = tuple(sorted((x, y))) if REL[rel][1] else (x, y)
                     sup[(("r", rel), key)] += n
-    if "adjacent" not in REL:
-        return sup
-    faces = [i for i, v in enumerate(order) if vtype(v) == "face"]
-    edges = [i for i, v in enumerate(order) if vtype(v) == "edge"]
-    adj = m.ext["adjacent"]
-    for i, j in itertools.combinations(faces, 2):
-        for k in edges:
-            n = sum(c for t, c in Counter((s[i], s[j], s[k]) for s in subs).items() if t in adj)
+    # relations of three or more places: each tuple of distinct variables of
+    # the right types, once per symmetry class (the least variant)
+    for rel, (types, _) in REL.items():
+        if len(types) < 3:
+            continue
+        ext = m.ext[rel]
+        for idx in itertools.permutations(range(len(order)), len(types)):
+            if any(vtype(order[i]) != t for i, t in zip(idx, types)):
+                continue
+            key = tuple(order[i] for i in idx)
+            if min(variants(rel, key)) != key:
+                continue
+            n = sum(c for t, c in Counter(tuple(s[i] for i in idx) for s in subs).items() if t in ext)
             if n:
-                a, b = sorted((order[i], order[j]))
-                sup[(("adj",), (a, b, order[k]))] += n
+                sup[(("r", rel), key)] += n
     return sup
 
 
 # Head keys: (template, variables) for one head template (above); (("or",),
 # (key, ...)) for a disjunction of single-literal keys;
 # (("eq",), (X, Y)) for an equality-generating head X = Y.
-ATOMIC = ("u", "d", "r", "adj")            # the single-literal templates (all of them)
-OR_TEMPLATES = ("u", "r", "adj")           # those that may be disjuncts (language bias: with "d" too,
+ATOMIC = ("u", "d", "r")                   # the single-literal templates (all of them)
+OR_TEMPLATES = ("u", "r")                  # those that may be disjuncts (language bias: with "d" too,
                                            # washer has 5605 valid minimal disjunctions of two literals)
 
 
@@ -640,10 +693,8 @@ def rename_head(h, m):
     vs = tuple(m.get(v, v) for v in vs)
     if t[0] == "eq":
         return (t, tuple(sorted(vs)))
-    if t[0] == "adj":
-        vs = tuple(sorted(vs[:2])) + vs[2:]
-    elif t[0] == "r" and REL[t[1]][1]:
-        vs = tuple(sorted(vs))
+    if t[0] == "r":
+        vs = min(variants(t[1], vs))
     return (t, vs)
 
 
@@ -655,8 +706,8 @@ def atomic_holds(h, s, pos, m):
     if t[0] == "d":
         return t[1] in m.defs[s[pos[vs[0]]]]
     if t[0] == "r":
-        return (s[pos[vs[0]]], s[pos[vs[1]]]) in m.ext[t[1]]
-    return (s[pos[vs[0]]], s[pos[vs[1]]], s[pos[vs[2]]]) in m.ext["adjacent"]
+        return tuple(s[pos[v]] for v in vs) in m.ext[t[1]]
+    raise ValueError(t)
 
 
 def special_support(h, subs, order, m):
@@ -990,8 +1041,8 @@ def key_holds(h, b, m):
     if t[0] == "d":
         return t[1] in m.defs[b[vs[0]]]
     if t[0] == "r":
-        return (b[vs[0]], b[vs[1]]) in m.ext[t[1]]
-    return (b[vs[0]], b[vs[1]], b[vs[2]]) in m.ext["adjacent"]
+        return tuple(b[v] for v in vs) in m.ext[t[1]]
+    raise ValueError(t)
 
 
 def head_vars(h):
@@ -1048,7 +1099,11 @@ def main():
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--reduce-only", action="store_true",
                     help="redo the redundancy step and the report on OUT/clauses.json")
+    ap.add_argument("--with", dest="with_rels", default="",
+                    help="optional relations to add to the language, comma-separated (claudien.EXTRA_REL: between)")
     a = ap.parse_args()
+    if a.with_rels:
+        with_relations(a.with_rels.split(","))
     out = Path(a.out)
     if a.reduce_only:
         d = json.loads((out / "clauses.json").read_text())

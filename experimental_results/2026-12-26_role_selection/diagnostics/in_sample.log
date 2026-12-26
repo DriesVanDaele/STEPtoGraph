@@ -1,0 +1,8 @@
+val_reference/desc_s0        fit mAP 0.905 rho 0.463 | val mAP 0.962 rho 0.391
+val_reference/vocabulary_s0  fit mAP 0.930 rho 0.502 | val mAP 0.964 rho 0.460
+scaling/role_k5_s0           fit mAP 0.927 rho 0.492 | val mAP 0.964 rho 0.418
+scaling/role_k20_s0          fit mAP 0.946 rho 0.489 | val mAP 0.922 rho 0.398
+scaling/role_k50_s0          fit mAP 0.940 rho 0.502 | val mAP 0.921 rho 0.402
+scaling/role_k100_s0         fit mAP 0.940 rho 0.487 | val mAP 0.932 rho 0.390
+scaling/random_k50_s0        fit mAP 0.916 rho 0.502 | val mAP 0.963 rho 0.439
+scaling/random_k100_s0       fit mAP 0.884 rho 0.490 | val mAP 0.917 rho 0.438

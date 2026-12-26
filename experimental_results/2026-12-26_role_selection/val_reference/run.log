@@ -1,0 +1,6 @@
+val families: mAP 0.962  P@1 1.000  rho 0.391  (train 155 s)
+val families: mAP 0.964  P@1 1.000  rho 0.460  (train 284 s)
+val families: mAP 0.962  P@1 1.000  rho 0.387  (train 195 s)
+val families: mAP 0.965  P@1 1.000  rho 0.463  (train 369 s)
+val families: mAP 0.962  P@1 1.000  rho 0.387  (train 571 s)
+val families: mAP 0.964  P@1 1.000  rho 0.462  (train 802 s)

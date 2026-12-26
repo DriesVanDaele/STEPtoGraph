@@ -1,0 +1,101 @@
+candidates 4758, over the limit 1529, distinct at role level 1752; base objective 1.2035 (mAP 0.791, rho 0.412)
+  1    w239 obj 1.2808 mAP 0.823 rho 0.458 (1752 evaluated)  ?- adjacent(F0, F1, E0), coaxial(F0, F2), smaller_radius(F2, F0).
+  2    w266 obj 1.3402 mAP 0.869 rho 0.472 (1751 evaluated)  ?- adjacent(F0, F1, E0), congruent(F0, F2), coplanar(F0, F2).
+  3   w1796 obj 1.3643 mAP 0.893 rho 0.472 (1750 evaluated)  ?- parallel(F0, F1), same_area(F0, F2), smaller_radius(F0, F2).
+  4    w847 obj 1.3829 mAP 0.905 rho 0.478 (1749 evaluated)  ?- coaxial(F0, F1), face_edge(F2, E0), perpendicular(F0, F2).
+  5   w1513 obj 1.3899 mAP 0.906 rho 0.484 (1748 evaluated)  ?- coplanar(F0, F1), parallel(F0, F2), same_area(F2, F3).
+  6   q1757 obj 1.3979 mAP 0.915 rho 0.483 (1747 evaluated)  ex_equal_length__curve_line(E0) :- face(F0), coplanar(F0, F1), face_edge(F0, E0).
+  7    q888 obj 1.4042 mAP 0.915 rho 0.489 (1746 evaluated)  convexity(E0, concave) ; convexity(E0, smooth) ; curve(E0, circle) :- face(F0), face_edge(F0, E0), surface(F0, cylinder).
+  8    q212 obj 1.4108 mAP 0.915 rho 0.496 (1745 evaluated)  ex_equal_length__convexity_convex(E0) :- face(F0), face_edge(F0, E0), side(F0, concave).
+  9    q153 obj 1.4155 mAP 0.920 rho 0.496 (1744 evaluated)  ex_parallel__side_concave(F0) :- face(F0), surface(F0, plane).
+ 10    w488 obj 1.4198 mAP 0.924 rho 0.496 (1743 evaluated)  ?- adjacent(F0, F1, E0), face_edge(F0, E1), smaller_radius(F1, F0).
+ 11   w2123 obj 1.4232 mAP 0.925 rho 0.498 (1742 evaluated)  ?- same_area(F0, F1), smaller_radius(F0, F2), surface(F0, cone).
+ 12    q264 obj 1.4269 mAP 0.929 rho 0.498 (1741 evaluated)  ex_perpendicular__side_concave(F0) :- face(F0).
+ 13   w1995 obj 1.4301 mAP 0.929 rho 0.502 (1740 evaluated)  ?- perpendicular(F0, F1), same_radius(F0, F2), smaller_radius(F3, F1).
+ 14   w1329 obj 1.4333 mAP 0.929 rho 0.505 (1739 evaluated)  ?- congruent(F0, F1), same_area(F0, F2), surface(F0, torus).
+ 15   w2221 obj 1.4352 mAP 0.929 rho 0.507 (1738 evaluated)  ?- smaller_radius(F0, F1), surface(F0, cylinder), surface(F1, cone).
+ 16   w1416 obj 1.4377 mAP 0.929 rho 0.509 (1737 evaluated)  ?- convexity(E0, concave), curve(E0, circle), face_edge(F0, E0).
+ 17   q2438 obj 1.4390 mAP 0.929 rho 0.510 (1736 evaluated)  ex_adjacent__convexity_concave(F0) :- face(F0), adjacent(F0, F1, E0), same_area(F0, F1).
+ 18   w1639 obj 1.4399 mAP 0.929 rho 0.511 (1735 evaluated)  ?- face_edge(F0, E0), perpendicular(F0, F1), smaller_radius(F0, F1).
+ 19   q1711 obj 1.4406 mAP 0.929 rho 0.511 (1734 evaluated)  coplanar(F0, F2) ; parallel(F1, F2) :- face(F0), coplanar(F0, F1), parallel(F0, F2).
+ 20    w194 obj 1.4406 mAP 0.929 rho 0.511 (1733 evaluated)  ?- adjacent(F0, F1, E0), coaxial(F0, F1), perpendicular(F0, F2).
+ 21    q192 obj 1.4410 mAP 0.929 rho 0.512 (1732 evaluated)  ex_equal_length__convexity_convex(E0) :- edge(E0), convexity(E0, convex).
+ 22    q159 obj 1.4410 mAP 0.929 rho 0.512 (1731 evaluated)  ex_parallel__side_convex(F0) :- face(F0), side(F0, concave).
+ 23    w836 obj 1.4410 mAP 0.929 rho 0.512 (1730 evaluated)  ?- coaxial(F0, F1), face_edge(F0, E0), smaller_radius(F1, F0).
+ 24    w306 obj 1.4410 mAP 0.929 rho 0.512 (1729 evaluated)  ?- adjacent(F0, F1, E0), convexity(E0, concave), coplanar(F0, F2).
+ 25   w1483 obj 1.4410 mAP 0.929 rho 0.512 (1728 evaluated)  ?- coplanar(F0, F1), curve(E0, line), face_edge(F0, E0).
+ 26   w1436 obj 1.4410 mAP 0.929 rho 0.512 (1727 evaluated)  ?- convexity(E0, convex), coplanar(F0, F1), face_edge(F0, E0).
+ 27   w1109 obj 1.4410 mAP 0.929 rho 0.512 (1726 evaluated)  ?- congruent(F0, F1), coplanar(F0, F1), face_edge(F0, E0).
+ 28    w102 obj 1.4410 mAP 0.929 rho 0.512 (1725 evaluated)  ?- coplanar(F0, F1), face_edge(F0, E0).
+ 29   q1689 obj 1.4410 mAP 0.929 rho 0.512 (1724 evaluated)  ex_adjacent__convexity_concave(F0) :- face(F0), coplanar(F0, F1).
+ 30   q1750 obj 1.4410 mAP 0.929 rho 0.512 (1723 evaluated)  ex_perpendicular__side_concave(F0) :- face(F0), coplanar(F0, F1).
+ 31      w6 obj 1.4410 mAP 0.929 rho 0.512 (1722 evaluated)  ?- coplanar(F0, F1).
+ 32   w1414 obj 1.4410 mAP 0.929 rho 0.512 (1721 evaluated)  ?- convexity(E0, concave), coplanar(F0, F1), face_edge(F0, E0).
+ 33   q1863 obj 1.4410 mAP 0.929 rho 0.512 (1720 evaluated)  ex_adjacent__convexity_concave(F0) :- face(F0), side(F0, convex), smaller_radius(F0, F1).
+ 34   q1732 obj 1.4410 mAP 0.929 rho 0.512 (1719 evaluated)  congruent(F0, F1) :- face(F0), coplanar(F0, F1).
+ 35   q1737 obj 1.4410 mAP 0.929 rho 0.512 (1718 evaluated)  F1 = F2 :- face(F0), coplanar(F0, F1), coplanar(F0, F2).
+ 36   w2205 obj 1.4410 mAP 0.929 rho 0.512 (1717 evaluated)  ?- side(F0, convex), smaller_radius(F0, F1), surface(F1, cylinder).
+ 37   w1480 obj 1.4410 mAP 0.929 rho 0.512 (1716 evaluated)  ?- coplanar(F0, F1), coplanar(F2, F3), perpendicular(F0, F2).
+ 38   w1061 obj 1.4410 mAP 0.929 rho 0.512 (1715 evaluated)  ?- coaxial(F0, F1), smaller_radius(F0, F1), smaller_radius(F1, F2).
+ 39    w173 obj 1.4410 mAP 0.929 rho 0.512 (1714 evaluated)  ?- side(F0, convex), smaller_radius(F0, F1).
+ 40    w916 obj 1.4410 mAP 0.929 rho 0.512 (1713 evaluated)  ?- coaxial(F0, F1), perpendicular(F0, F2), perpendicular(F1, F3).
+ 41    w925 obj 1.4410 mAP 0.929 rho 0.512 (1712 evaluated)  ?- coaxial(F0, F1), perpendicular(F0, F2), side(F0, concave).
+ 42   q1735 obj 1.4410 mAP 0.929 rho 0.512 (1711 evaluated)  congruent(F0, F2) ; parallel(F1, F2) :- face(F0), coplanar(F0, F1), parallel(F0, F2).
+ 43   w1132 obj 1.4410 mAP 0.929 rho 0.512 (1710 evaluated)  ?- congruent(F0, F1), coplanar(F0, F2), same_area(F0, F3).
+ 44    w106 obj 1.4410 mAP 0.929 rho 0.512 (1709 evaluated)  ?- coplanar(F0, F1), same_area(F0, F1).
+ 45   w1069 obj 1.4410 mAP 0.929 rho 0.512 (1708 evaluated)  ?- coaxial(F0, F1), smaller_radius(F0, F2), smaller_radius(F2, F1).
+ 46   w1047 obj 1.4410 mAP 0.929 rho 0.512 (1707 evaluated)  ?- coaxial(F0, F1), side(F0, convex), smaller_radius(F0, F2).
+ 47   w1123 obj 1.4410 mAP 0.929 rho 0.512 (1706 evaluated)  ?- congruent(F0, F1), coplanar(F0, F2), parallel(F0, F3).
+ 48    w104 obj 1.4410 mAP 0.929 rho 0.512 (1705 evaluated)  ?- coplanar(F0, F1), parallel(F0, F2).
+ 49   w1503 obj 1.4410 mAP 0.929 rho 0.512 (1704 evaluated)  ?- coplanar(F0, F1), parallel(F0, F2), parallel(F1, F2).
+ 50   q1864 obj 1.4410 mAP 0.929 rho 0.512 (1703 evaluated)  same_area(F0, F1) ; surface(F1, cylinder) :- face(F0), side(F0, convex), smaller_radius(F0, F1).
+ 51   w1100 obj 1.4410 mAP 0.929 rho 0.512 (1702 evaluated)  ?- congruent(F0, F1), congruent(F2, F3), coplanar(F0, F2).
+ 52   w1520 obj 1.4410 mAP 0.929 rho 0.512 (1701 evaluated)  ?- coplanar(F0, F1), parallel(F0, F2), surface(F2, plane).
+ 53   w1121 obj 1.4410 mAP 0.929 rho 0.512 (1700 evaluated)  ?- congruent(F0, F1), coplanar(F0, F2), parallel(F0, F1).
+ 54   w2203 obj 1.4410 mAP 0.929 rho 0.512 (1699 evaluated)  ?- side(F0, convex), smaller_radius(F0, F1), surface(F0, cylinder).
+ 55   w1479 obj 1.4410 mAP 0.929 rho 0.512 (1698 evaluated)  ?- coplanar(F0, F1), coplanar(F2, F3), parallel(F0, F2).
+ 56   q1763 obj 1.4410 mAP 0.929 rho 0.512 (1697 evaluated)  ex_perpendicular__side_concave(F1) :- face(F0), congruent(F0, F1), coplanar(F0, F2).
+ 57   w1111 obj 1.4410 mAP 0.929 rho 0.512 (1696 evaluated)  ?- congruent(F0, F1), coplanar(F0, F1), parallel(F0, F2).
+ 58   q1739 obj 1.4410 mAP 0.929 rho 0.512 (1695 evaluated)  coplanar(F0, F1) :- face(F0), congruent(F0, F1), coplanar(F0, F2).
+ 59   w1114 obj 1.4410 mAP 0.929 rho 0.512 (1694 evaluated)  ?- congruent(F0, F1), coplanar(F0, F1), same_area(F0, F2).
+ 60   w1095 obj 1.4410 mAP 0.929 rho 0.512 (1693 evaluated)  ?- congruent(F0, F1), congruent(F0, F2), coplanar(F1, F2).
+ 61   w2048 obj 1.4410 mAP 0.929 rho 0.512 (1692 evaluated)  ?- perpendicular(F0, F1), smaller_radius(F2, F0), surface(F1, cylinder).
+ 62   w1117 obj 1.4410 mAP 0.929 rho 0.512 (1691 evaluated)  ?- congruent(F0, F1), coplanar(F0, F2), coplanar(F1, F3).
+ 63   w1078 obj 1.4410 mAP 0.929 rho 0.512 (1690 evaluated)  ?- coaxial(F0, F1), smaller_radius(F0, F2), surface(F2, cone).
+ 64    w223 obj 1.4410 mAP 0.929 rho 0.512 (1689 evaluated)  ?- adjacent(F0, F1, E0), coaxial(F0, F2), same_area(F0, F1).
+ 65    w235 obj 1.4410 mAP 0.929 rho 0.512 (1688 evaluated)  ?- adjacent(F0, F1, E0), coaxial(F0, F2), smaller_radius(F0, F1).
+ 66    w977 obj 1.4410 mAP 0.929 rho 0.512 (1687 evaluated)  ?- coaxial(F0, F1), same_area(F0, F2), smaller_radius(F0, F2).
+ 67   w1983 obj 1.4410 mAP 0.929 rho 0.512 (1686 evaluated)  ?- perpendicular(F0, F1), same_radius(F0, F2), side(F1, concave).
+ 68   w1984 obj 1.4410 mAP 0.929 rho 0.512 (1685 evaluated)  ?- perpendicular(F0, F1), same_radius(F0, F2), side(F1, convex).
+ 69   q1791 obj 1.4410 mAP 0.929 rho 0.512 (1684 evaluated)  ex_same_area__side_convex(F0) :- face(F0), side(F0, convex).
+ 70   w1063 obj 1.4410 mAP 0.929 rho 0.512 (1683 evaluated)  ?- coaxial(F0, F1), smaller_radius(F0, F1), surface(F0, cone).
+ 71   w2165 obj 1.4410 mAP 0.929 rho 0.512 (1682 evaluated)  ?- same_radius(F0, F1), side(F2, convex), smaller_radius(F2, F0).
+ 72   q2439 obj 1.4410 mAP 0.929 rho 0.512 (1681 evaluated)  smaller_radius(F0, F1) ; smaller_radius(F1, F0) :- face(F0), adjacent(F0, F1, E0), same_area(F0, F1).
+ 73     w40 obj 1.4410 mAP 0.929 rho 0.512 (1680 evaluated)  ?- adjacent(F0, F1, E0), same_area(F0, F1).
+ 74   w2209 obj 1.4410 mAP 0.929 rho 0.512 (1679 evaluated)  ?- side(F0, convex), smaller_radius(F1, F0), surface(F1, cone).
+ 75    q144 obj 1.4410 mAP 0.929 rho 0.512 (1678 evaluated)  ex_parallel__surface_cylinder(F0) :- face(F0).
+ 76   w1991 obj 1.4410 mAP 0.929 rho 0.512 (1677 evaluated)  ?- perpendicular(F0, F1), same_radius(F0, F2), smaller_radius(F1, F3).
+ 77   w1388 obj 1.4410 mAP 0.929 rho 0.512 (1676 evaluated)  ?- congruent(F0, F1), side(F2, convex), smaller_radius(F2, F0).
+ 78   w2074 obj 1.4410 mAP 0.929 rho 0.512 (1675 evaluated)  ?- same_area(F0, F1), same_radius(F0, F2), smaller_radius(F1, F0).
+ 79    w604 obj 1.4410 mAP 0.929 rho 0.512 (1674 evaluated)  ?- adjacent(F0, F1, E0), same_area(F0, F1), same_radius(F0, F2).
+ 80    w251 obj 1.4410 mAP 0.929 rho 0.512 (1673 evaluated)  ?- adjacent(F0, F1, E0), congruent(F0, F1), convexity(E0, convex).
+ 81   q1220 obj 1.4410 mAP 0.929 rho 0.512 (1672 evaluated)  ex_congruent__side_convex(F0) :- face(F0), side(F0, convex), surface(F0, cylinder).
+ 82   w2010 obj 1.4410 mAP 0.929 rho 0.512 (1671 evaluated)  ?- perpendicular(F0, F1), side(F0, concave), smaller_radius(F1, F2).
+ 83   q1839 obj 1.4410 mAP 0.929 rho 0.512 (1670 evaluated)  same_area(F0, F1) ; side(F1, concave) :- face(F0), smaller_radius(F1, F0), surface(F0, cone).
+ 84   w1065 obj 1.4410 mAP 0.929 rho 0.512 (1669 evaluated)  ?- coaxial(F0, F1), smaller_radius(F0, F1), surface(F1, cone).
+ 85    w181 obj 1.4410 mAP 0.929 rho 0.512 (1668 evaluated)  ?- smaller_radius(F0, F1), surface(F1, cone).
+ 86   q1792 obj 1.4410 mAP 0.929 rho 0.512 (1667 evaluated)  ex_smaller_radius__surface_cone(F0) :- face(F0), side(F0, concave).
+ 87   q1222 obj 1.4410 mAP 0.929 rho 0.512 (1666 evaluated)  convexity(E0, convex) ; convexity(E0, smooth) ; side(F0, concave) :- face(F0), face_edge(F0, E0), surface(F0, cylinder).
+ 88   w1571 obj 1.4410 mAP 0.929 rho 0.512 (1665 evaluated)  ?- curve(E0, line), face_edge(F0, E0), surface(F0, cylinder).
+ 89   w1999 obj 1.4410 mAP 0.929 rho 0.512 (1664 evaluated)  ?- perpendicular(F0, F1), same_radius(F0, F2), surface(F1, cylinder).
+ 90   w2015 obj 1.4410 mAP 0.929 rho 0.512 (1663 evaluated)  ?- perpendicular(F0, F1), side(F0, concave), surface(F1, cylinder).
+ 91   w2052 obj 1.4410 mAP 0.929 rho 0.512 (1662 evaluated)  ?- perpendicular(F0, F1), surface(F0, cylinder), surface(F1, cylinder).
+ 92    w929 obj 1.4410 mAP 0.929 rho 0.512 (1661 evaluated)  ?- coaxial(F0, F1), perpendicular(F0, F2), side(F2, concave).
+ 93   w1567 obj 1.4410 mAP 0.929 rho 0.512 (1660 evaluated)  ?- curve(E0, line), face_edge(F0, E0), side(F0, concave).
+ 94   q1822 obj 1.4410 mAP 0.929 rho 0.512 (1659 evaluated)  ex_smaller_radius_inv__side_convex(F0) :- face(F0), side(F0, convex), surface(F0, cylinder).
+ 95   q1610 obj 1.4410 mAP 0.929 rho 0.512 (1658 evaluated)  ex_equal_length__convexity_convex(E0) :- face(F0), adjacent(F0, F1, E0), smaller_radius(F0, F1).
+ 96   q1611 obj 1.4410 mAP 0.929 rho 0.512 (1657 evaluated)  ex_equal_length__curve_line(E0) :- face(F0), adjacent(F0, F1, E0), smaller_radius(F0, F1).
+ 97    w345 obj 1.4410 mAP 0.929 rho 0.512 (1656 evaluated)  ?- adjacent(F0, F1, E0), convexity(E0, convex), smaller_radius(F0, F1).
+ 98     w46 obj 1.4410 mAP 0.929 rho 0.512 (1655 evaluated)  ?- adjacent(F0, F1, E0), smaller_radius(F0, F1).
+ 99     w24 obj 1.4410 mAP 0.929 rho 0.512 (1654 evaluated)  ?- adjacent(F0, F1, E0), congruent(F0, F1).
+100    w260 obj 1.4410 mAP 0.929 rho 0.512 (1653 evaluated)  ?- adjacent(F0, F1, E0), congruent(F0, F1), same_area(F0, F2).

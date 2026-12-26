@@ -403,6 +403,34 @@ def write_content(coll):
     return ov
 
 
+def rebuild_match(coll, args):
+    """--match-only: the match explanations of a collection again (the pairs explained
+    before: every pair of each group, and in "all" the pairs found in its match files),
+    the group files' similarity matrices updated; returns the model info for the index."""
+    C, canon = coll.name, coll.canon
+    stem = {(g["name"], m["name"]): canon / Path(m["file"]).with_suffix("") for g in coll.groups for m in g["models"]}
+    match = deeplog_client.explain(args.match, [[f"{stem[(g['name'], m['name'])]}.pl" for m in g["models"]]
+                                                for g in coll.groups])
+    for gi, g in enumerate(coll.groups):
+        G = g["name"]
+        shutil.rmtree(OUT / "groups" / C / G / "match", ignore_errors=True)
+        path = OUT / "groups" / C / f"{G}.json"
+        rec = json.loads(path.read_text())
+        rec["match"] = lazy_match(match["groups"][gi], OUT / "groups" / C / G / "match", f"groups/{C}/{G}/match")
+        write_json(path, rec)
+    folder = OUT / "all" / C / "match"
+    if folder.exists():
+        pairs = sorted([int(i), int(j)] for f in folder.glob("*.json")
+                       for i, j in (k.split(",") for k in json.loads(f.read_text())))
+        flat = [(g["name"], m) for g in coll.groups for m in g["models"]]
+        files = [f"{stem[(G, m['name'])]}.pl" for G, m in flat]
+        res = deeplog_client.explain(args.match, [{"files": files, "pairs": pairs}])["groups"][0]
+        shutil.rmtree(folder)
+        lazy_match(res, folder, f"all/{C}/match")
+    print(f"{C}: match explanations refreshed", flush=True)
+    return match["model"]
+
+
 def build_all(coll, args, names, profiles, graph_sets, stem):
     """The pseudo group "all" of a collection: distances as uint16 per method, match
     explanations for all pairs or each model's nearest neighbours, one file per model."""
@@ -460,6 +488,9 @@ def main():
     ap.add_argument("--update", action="store_true",
                     help="rebuild only --collections, keeping the others (and the feature vocabulary) of the existing build")
     ap.add_argument("--match", default=MATCH, help="deeplog match method to explain ('' for none)")
+    ap.add_argument("--match-only", action="store_true",
+                    help="refresh the match explanations only (groups, all, the index's match_model), "
+                         "for the pairs explained before; the rest of the build stays")
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent / "data"), help="output folder (the viewer reads viewer/data)")
     args = ap.parse_args()
     OUT = Path(args.out).resolve()
@@ -468,6 +499,15 @@ def main():
         for c in args.collections.split(","):
             shutil.rmtree(OUT / "content" / c, ignore_errors=True)
             write_content(COLLECTIONS[c]())
+        return
+    if args.match_only:
+        index = json.loads((OUT / "index.json").read_text())
+        for c in args.collections.split(","):
+            model = rebuild_match(COLLECTIONS[c](), args)
+            for e in index["collections"]:
+                if e["name"] == c:
+                    e["match_model"] = model
+        write_json(OUT / "index.json", index)
         return
     if args.logic_only:
         from relational import explain

@@ -5,9 +5,27 @@ import json
 import numpy as np
 
 
+# Validation families: 4 of the 14 training families, drawn once with
+# random.Random(0).sample(sorted(train families), 4). Split "fit" is the other 10
+# training families, "val" these 4: choices (selectors, k, variants) are made by
+# fitting on "fit" and comparing on "val", so that "test" is looked at only for the
+# final ones.
+VAL_FAMILIES = ("collar", "pocket_plate", "u_channel", "washer")
+
+
 def load_parts(root, split):
+    """Parts of a split: all, train, test, fit (train minus the validation families), val."""
     fams = json.loads((root / "manifest.json").read_text())["families"]
-    return [p for f in fams if split == "all" or f["split"] == split for p in f["parts"]]
+
+    def keep(f):
+        if split == "all":
+            return True
+        if split == "fit":
+            return f["split"] == "train" and f["name"] not in VAL_FAMILIES
+        if split == "val":
+            return f["name"] in VAL_FAMILIES
+        return f["split"] == split
+    return [p for f in fams if keep(f) for p in f["parts"]]
 
 
 def design_vectors(parts):

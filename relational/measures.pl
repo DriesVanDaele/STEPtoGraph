@@ -71,6 +71,7 @@ counterpart(side, [curvature_radius]).
 counterpart(convexity, [dihedral]).
 counterpart(face_edge, []).
 counterpart(adjacent, []).
+counterpart(between, []).                  % order only: the gaps are parallel/2's
 counterpart(coaxial, [separation, radius_ratio]).
 counterpart(parallel, [separation]).
 counterpart(perpendicular, []).
@@ -132,6 +133,7 @@ bias(convexity, [edge, const]).
 bias(curve, [edge, const]).
 bias(face_edge, [face, edge]).
 bias(adjacent, [face, face, edge]).
+bias(between, [face, face, face]).
 bias(coaxial, [face, face]).
 bias(parallel, [face, face]).
 bias(perpendicular, [face, face]).
@@ -145,18 +147,22 @@ bias(equal_length, [edge, edge]).
 bias(smaller_area, [face, face]).
 bias(shorter, [edge, edge]).
 
-%   symmetric(Pred, N): Pred's literals are unchanged by swapping their
-%   first two arguments (adjacent/3: its two faces), N its arity
-symmetric(coaxial, 2).
-symmetric(parallel, 2).
-symmetric(perpendicular, 2).
-symmetric(coplanar, 2).
-symmetric(concentric, 2).
-symmetric(congruent, 2).
-symmetric(same_radius, 2).
-symmetric(same_area, 2).
-symmetric(equal_length, 2).
-symmetric(adjacent, 3).
+%   symmetric(Pred, Perm): Pred's literals are unchanged when their arguments
+%   are permuted by Perm (an involution: the new K-th argument is the old
+%   nth1(K, Perm)-th): the two
+%   arguments of a symmetric binary relation, adjacent/3's two faces,
+%   between/3's outer planes
+symmetric(coaxial, [2, 1]).
+symmetric(parallel, [2, 1]).
+symmetric(perpendicular, [2, 1]).
+symmetric(coplanar, [2, 1]).
+symmetric(concentric, [2, 1]).
+symmetric(congruent, [2, 1]).
+symmetric(same_radius, [2, 1]).
+symmetric(same_area, [2, 1]).
+symmetric(equal_length, [2, 1]).
+symmetric(adjacent, [2, 1, 3]).
+symmetric(between, [3, 2, 1]).
 
 main :-
     current_prolog_flag(argv, Parts),

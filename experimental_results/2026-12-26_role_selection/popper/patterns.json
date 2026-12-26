@@ -1,0 +1,82 @@
+[
+ {
+  "id": "p0",
+  "families": [
+   "flange"
+  ],
+  "origin": "fam",
+  "query": "congruent(F0, F1), surface(F0, cone)"
+ },
+ {
+  "id": "p1",
+  "families": [
+   "hinge"
+  ],
+  "origin": "fam",
+  "query": "perpendicular(F0, F1), smaller_radius(F0, F1)"
+ },
+ {
+  "id": "p2",
+  "families": [
+   "hole_plate"
+  ],
+  "origin": "fam",
+  "query": "congruent(F0, F1), perpendicular(F0, F2), side(F0, convex)"
+ },
+ {
+  "id": "p3",
+  "families": [
+   "knob"
+  ],
+  "origin": "fam",
+  "query": "adjacent(F0, F1, E0), congruent(F1, F2), smaller_radius(F1, F0)"
+ },
+ {
+  "id": "p4",
+  "families": [
+   "lid"
+  ],
+  "origin": "fam",
+  "query": "adjacent(F0, F1, E0), coplanar(F0, F2), parallel(F0, F1)"
+ },
+ {
+  "id": "p5",
+  "families": [
+   "profile"
+  ],
+  "origin": "fam",
+  "query": "adjacent(F1, F2, E0), convexity(E0, convex), coplanar(F0, F1), coplanar(F2, F3)"
+ },
+ {
+  "id": "p6",
+  "families": [
+   "pulley"
+  ],
+  "origin": "fam",
+  "query": "same_area(F0, F1), smaller_radius(F0, F1)"
+ },
+ {
+  "id": "p7",
+  "families": [
+   "ribbed_plate"
+  ],
+  "origin": "fam",
+  "query": "congruent(F0, F2), coplanar(F0, F1), coplanar(F2, F1)"
+ },
+ {
+  "id": "p8",
+  "families": [
+   "shaft"
+  ],
+  "origin": "fam",
+  "query": "side(F0, convex), smaller_radius(F0, F1), smaller_radius(F1, F2)"
+ },
+ {
+  "id": "p9",
+  "families": [
+   "shaft"
+  ],
+  "origin": "fam",
+  "query": "adjacent(F0, F1, E0), adjacent(F0, F2, E1), convexity(E0, concave), side(F2, convex), surface(F1, plane)"
+ }
+]

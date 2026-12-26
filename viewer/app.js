@@ -124,7 +124,7 @@ function matchPair() {
   if (!g.match || a === b) return null;
   const flip = a > b, rec = g.match.pairs[flip ? `${b},${a}` : `${a},${b}`];
   if (!rec) return null;
-  const types = rec.map((t) => flip ? { ...t, a: t.b, b: t.a, pa: t.pb, pb: t.pa,
+  const types = rec.map((t) => flip ? { ...t, a: t.b, b: t.a, pa: t.pb, pb: t.pa, rows: t.rows && [t.rows[1], t.rows[0]],
     orbits: t.orbits && [t.orbits[1], t.orbits[0]], matches: t.matches.map(([i, j, p, u, o]) => [j, i, p, u, o]) } : t);
   return { sim: g.match.sim ? g.match.sim[a][b] : -g.dist[state.data.match_method][a][b], types };
 }
@@ -335,11 +335,160 @@ function isShared(t) {
   return t.a === t.b && t.a > 0 && t.matches.length === t.a && t.matches.every(([, , , u]) => u >= 0.9);
 }
 
-// thresholds for the orbit match model (match_orb_s0) over all 56 models: pairs within a
-// group have median -0.53, only 5% of pairs across groups lie above -0.92
-function verdict(sim) {
-  return sim > -0.02 ? "practically identical" : sim > -0.15 ? "very similar" : sim > -0.7 ? "similar, with some differences"
-       : sim > -1.3 ? "clearly different" : "very different";
+// The verdict is relative: B's rank among A's neighbours in the group (models practically
+// identical to A set aside, sim > -0.02), and, as a second reading, the share of the group's
+// pairs that are farther apart. Neither needs thresholds fitted to a model's scale; both
+// need a group to compare against, so a pair on its own gets only the similarity value.
+const IDENTICAL = -0.02;
+function standing(g, a, b, sim) {
+  if (sim > IDENTICAL) return { verdict: "practically identical", text: "" };
+  const dm = g.dist[state.data.match_method];
+  if (!dm || g.name === "pair") return { verdict: null, text: "" };
+  const row = dm[a], d = row[b];
+  let copies = 0, closer = 0, n = 0;
+  row.forEach((x, j) => {
+    if (j === a || x == null) return;
+    if (-x > IDENTICAL) { copies++; return; }
+    n++;
+    if (x < d - 1e-9 * Math.max(1, Math.abs(d))) closer++;
+  });
+  const rank = closer + 1;
+  let farther = 0, pairs = 0;
+  dm.forEach((r, i) => r.forEach((x, j) => { if (j > i && x != null) { pairs++; if (x > d) farther++; } }));
+  const verdict = rank === 1 ? "very similar" : rank <= Math.max(2, Math.ceil(0.1 * n)) ? "similar"
+                : rank <= Math.ceil(0.5 * n) ? "somewhat different" : "very different";
+  const after = copies ? ` (after ${copies} practically identical model${copies === 1 ? "" : "s"})` : "";
+  const text = `${rank === 1 ? "B is A's nearest neighbour" : `B ranks ${rank} among A's neighbours`} in this group of ${n + copies + 1}${after}; `
+             + `${pct(farther / Math.max(1, pairs))} of the group's pairs are farther apart`;
+  return { verdict, text };
+}
+
+// ---------------------------------------------------------------- regions without a counterpart
+// Faces and edges the correspondence pairs with an entity of the other side whose
+// description agrees poorly (unify < 50%, or the pair not counted as matched: the face an
+// engraving is cut into, which gained the letters' outlines as edges) are "changed" and
+// listed with what differs. Those with no counterpart at all are joined into connected
+// regions (an unmatched edge joins its unmatched faces). Each
+// region is described by what it consists of, its share of the side's surface, and
+// whether it is cut into or raised from the faces around it: the convexity of its
+// boundary edges (one face in the region, one outside), convex where a pocket's walls
+// meet the surrounding face, concave where a boss's walls meet its base.
+function regions(mp, side) {
+  const m = sideModel(side);
+  const probs = (t) => side === 0 ? t.pa : t.pb;
+  const faces = new Map(), edges = new Map(), allEdges = [], changed = [];
+  for (const t of mp.types) {
+    if (t.pattern !== "surface" && t.pattern !== "adjacency") continue;
+    const partner = new Map(t.matches.map(([i, j, , u]) => side === 0 ? [i, [j, u]] : [j, [i, u]]));
+    for (const [i, p] of probs(t)) {
+      const sup = m.support[i], inst = m.patterns[i];
+      if (t.pattern === "adjacency") allEdges.push({ e: sup[0], f: sup.slice(1), conv: inst[3] });
+      const pt = partner.get(i);
+      if (pt && (p < 0.5 || pt[1] < 0.5)) changed.push({ pattern: t.pattern, i, j: pt[0], unify: pt[1] });
+      if (p >= 0.5 || pt) continue;
+      if (t.pattern === "surface") faces.set(sup[0], { kind: inst[1], side: inst[2], frac: Number(inst[3]) || 0 });
+      else edges.set(sup[0], { f: sup.slice(1), conv: inst[3] });
+    }
+  }
+  const parent = new Map();
+  const find = (x) => { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
+  const union = (x, y) => { const a = find(x), b = find(y); if (a !== b) parent.set(a, b); };
+  for (const k of [...faces.keys(), ...edges.keys()]) parent.set(k, k);
+  for (const [e, { f }] of edges) for (const x of f) if (faces.has(x)) union(e, x);
+  const groups = new Map();
+  for (const k of parent.keys()) (groups.get(find(k)) ?? groups.set(find(k), []).get(find(k))).push(k);
+  const out = [];
+  for (const nodes of groups.values()) {
+    const fs = nodes.filter((k) => faces.has(k)), es = nodes.filter((k) => edges.has(k));
+    const inR = new Set(fs);
+    const kinds = new Map(), conv = new Map(), bound = new Map();
+    for (const f of fs) { const d = faces.get(f), k = d.kind === "plane" ? "plane" : `${d.side} ${d.kind}`; kinds.set(k, (kinds.get(k) ?? 0) + 1); }
+    for (const e of es) { const c = edges.get(e).conv; conv.set(c, (conv.get(c) ?? 0) + 1); }
+    if (fs.length) for (const { f, conv: c } of allEdges) if (f.filter((x) => inR.has(x)).length === 1) bound.set(c, (bound.get(c) ?? 0) + 1);
+    const nb = [...bound.values()].reduce((a, b) => a + b, 0);
+    const shape = !nb ? "" : (bound.get("convex") ?? 0) >= 0.8 * nb ? "cut in" : (bound.get("concave") ?? 0) >= 0.8 * nb ? "raised" : "";
+    out.push({ nodes, faces: fs.length, edges: es.length, kinds, conv, shape,
+               frac: fs.reduce((s, f) => s + faces.get(f).frac, 0),
+               maxFrac: Math.max(0, ...fs.map((f) => faces.get(f).frac)) });
+  }
+  out.sort((x, y) => (y.faces - x.faces) || (y.edges - x.edges));
+  out.changed = changed;
+  return out;
+}
+
+// what differs between two corresponding instances, by argument name
+const ARG_NAMES = { surface: ["kind", "side", "area share", "convex edges", "concave edges", "smooth edges", "curved neighbours"],
+                    adjacency: ["face kind", "face kind", "convexity"] };
+function changeText(c, side) {
+  const m = sideModel(side), o = sideModel(1 - side), x = m.patterns[c.i], y = o.patterns[c.j];
+  const who = side === 0 ? ["A", "B"] : ["B", "A"], names = ARG_NAMES[c.pattern] ?? [];
+  const diffs = [];
+  x.slice(1).forEach((v, k) => {
+    const w = y[k + 1];
+    if (v === w || names[k] == null) return;
+    const a = Number(v), b = Number(w);
+    if (!Number.isNaN(a) && !Number.isNaN(b) && Math.abs(a - b) <= 0.05 * Math.max(Math.abs(a), Math.abs(b))) return;
+    diffs.push(`${names[k]} ${names[k] === "area share" ? `${fmt(100 * a, 2)}% vs ${fmt(100 * b, 2)}%` : `${v} vs ${w}`}`);
+  });
+  const what = c.pattern === "surface" ? `${x[1] === "plane" ? "plane" : `${x[2]} ${x[1]}`} ${m.support[c.i][0]}` : `edge ${m.support[c.i][0]}`;
+  return `${who[0]}'s ${what} corresponds to ${who[1]}'s ${o.support[c.j][0]}, but differs${diffs.length ? `: ${diffs.join(", ")}` : ""} (unify ${pct(c.unify)})`;
+}
+
+const countList = (m, name) => [...m].sort((x, y) => y[1] - x[1]).map(([k, n]) => `${n} ${k}`).join(", ") + (name ? ` ${name}` : "");
+function regionText(r) {
+  const parts = [];
+  if (r.faces) parts.push(`${plural(r.faces, "face", "faces")} (${countList(r.kinds)})`);
+  if (r.edges) parts.push(`${plural(r.edges, "edge", "edges")} (${countList(r.conv)})`);
+  const p100 = (x) => x < 0.001 ? "<0.1" : fmt(100 * x, 2);
+  const share = r.faces ? `, ${p100(r.frac)}% of the surface${r.faces > 1 && r.maxFrac >= 0.001 && r.maxFrac > 0.5 * r.frac ? ` (${p100(r.maxFrac)}% in its largest face)` : ""}` : "";
+  return `${parts.join(" and ")}${share}${r.shape ? `, ${r.shape}` : ""}`;
+}
+
+function regionsHtml(mp) {
+  const REGION = new THREE.Color(0xd62728);
+  state.regions = [regions(mp, 0), regions(mp, 1)];
+  const html = [];
+  for (const side of [0, 1]) {
+    const rs = state.regions[side];
+    if (!rs.length) continue;      // (rs.changed is listed below)
+    const who = side === 0 ? "A" : "B", other = side === 0 ? "B" : "A";
+    const nf = rs.reduce((s, r) => s + r.faces, 0), ne = rs.reduce((s, r) => s + r.edges, 0);
+    const frac = rs.reduce((s, r) => s + r.frac, 0);
+    const big = rs.filter((r) => r.faces > 0).slice(0, 4);
+    const rest = rs.length - big.length;
+    const items = big.map((r) => `<li><span class="say region" data-region="${side}:${rs.indexOf(r)}">${esc(regionText(r))}</span></li>`).join("");
+    html.push(`<p><b>Without counterpart in ${other}:</b> <span class="say region" data-region="${side}:all">${who}'s ${
+      plural(nf, "face", "faces")} and ${plural(ne, "edge", "edges")} (${frac < 0.001 ? "<0.1" : fmt(100 * frac, 2)}% of ${who}'s surface)</span>,
+      in ${plural(rs.length, "connected region", "connected regions")}${big.length ? ", the largest:" : "."}</p>${
+      big.length ? `<ol class="says">${items}</ol>` : ""}${rest > 0 ? `<p class="other">and ${rest} smaller region${rest === 1 ? "" : "s"}.</p>` : ""}`);
+  }
+  // each corresponding pair once: A's side, then B's pairs not already seen from A
+  const seen = new Set(state.regions[0].changed.map((c) => `${c.i},${c.j}`));
+  const ch = [0, 1].flatMap((side) => state.regions[side].changed
+    .filter((c) => c.pattern === "surface" && (side === 0 || !seen.has(`${c.j},${c.i}`))).map((c) => ({ side, c })));
+  if (ch.length) {
+    const items = ch.slice(0, 6).map(({ side, c }) => `<li><span class="say region" data-change="${side}:${state.regions[side].changed.indexOf(c)}">${esc(changeText(c, side))}</span></li>`).join("");
+    html.push(`<p><b>Corresponding but changed</b> <span class="other">(paired by the correspondence, but their descriptions agree poorly)</span>:</p><ol class="says">${items}</ol>${
+      ch.length > 6 ? `<p class="other">and ${ch.length - 6} more.</p>` : ""}`);
+  }
+  state.regionColour = REGION;
+  return html.join("");
+}
+
+function changeColours(key) {
+  const [side, k] = key.split(":").map(Number);
+  const c = state.regions[side].changed[k];
+  const A = new Map(), B = new Map();
+  (side === 0 ? A : B).set(sideModel(side).support[c.i][0], state.regionColour);
+  (side === 0 ? B : A).set(sideModel(1 - side).support[c.j][0], state.regionColour);
+  return [A, B];
+}
+
+function regionColours(key) {
+  const [side, k] = key.split(":");
+  const rs = state.regions[+side], nodes = k === "all" ? rs.flatMap((r) => r.nodes) : rs[+k].nodes;
+  const map = new Map(nodes.map((n) => [n, state.regionColour]));
+  return +side === 0 ? [map, new Map()] : [new Map(), map];
 }
 
 function scaleNote(A, B) {
@@ -351,8 +500,7 @@ function scaleNote(A, B) {
 function renderSummary(mp) {
   const { group: g, a, b } = state;
   const A = sideModel(0), B = sideModel(1);
-  const dm = g.dist[state.data.match_method];
-  const r = dm ? rankOf(dm[a], a, b) : null;
+  const st = standing(g, a, b, mp.sim);
   const total = mp.types.reduce((s, t) => s + t.contrib, 0);
   const thresh = Math.max(0.005, 0.05 * Math.abs(total));
   const order = (t) => { const k = FEATURE_LEVEL.indexOf(t.pattern); return k < 0 ? 99 : k; };
@@ -362,10 +510,11 @@ function renderSummary(mp) {
   const shared = tagged.filter(({ t }) => isShared(t)).sort((x, y) => order(x.t) - order(y.t) || y.t.a - x.t.a);
   const sharedFeat = shared.filter(({ t }) => order(t) < 99), sharedLow = shared.filter(({ t }) => order(t) === 99);
   const say = (ti, html) => `<span class="say" data-type="${ti}">${html}</span>`;
-  const rankTxt = r && g.name !== "pair" ? (r.rank === 1 ? `B is A's nearest neighbour among the ${r.n} other models of this group`
-                      : `B ranks ${fmt(r.rank, 2)} of ${r.n} among A's neighbours in this group`) : "";
-  let html = `<p class="summary-head"><b>${esc(A.name)}</b> and <b>${esc(B.name)}</b> are <b>${verdict(mp.sim)}</b>
-    (match similarity ${fmt(mp.sim, 3)}${rankTxt ? `; ${rankTxt}` : ""}).</p>`;
+  let html = `<p class="summary-head"><b>${esc(A.name)}</b> and <b>${esc(B.name)}</b>${st.verdict ? ` are <b>${st.verdict}</b>` : ""}
+    (match similarity ${fmt(mp.sim, 3)}${st.text ? `; ${st.text}` : ""}).${st.verdict && st.verdict !== "practically identical"
+      ? ` <span class="other">The verdict is relative to this group: it says how B stands among A's alternatives here, not how similar the two are in general.</span>`
+      : !st.verdict ? ` <span class="other">No group to compare against, so no verdict: the similarity value alone (0 = identical) cannot be read as similar or different.</span>` : ""}</p>`;
+  html += regionsHtml(mp);
   if (sharedFeat.length || sharedLow.length) {
     const items = sharedFeat.slice(0, 6).map(({ t, ti }) => say(ti, `${counted(t, t.a)}${valuesNote(t, A, t.pa.map(([i]) => i), B, t.pb.map(([j]) => j))}`));
     const rest = sharedFeat.length - 6;
@@ -436,6 +585,8 @@ $("tab-match").addEventListener("mouseover", (e) => {
     preview(pairColours(t, pair.dataset.k.split(",").map(Number)));
     return;
   }
+  const reg = e.target.closest(".region");
+  if (reg) { preview(reg.dataset.change ? changeColours(reg.dataset.change) : regionColours(reg.dataset.region)); return; }
   const sum = e.target.closest("details[data-type] > summary, .say");
   if (sum) preview(typeColours(mp.types[+(sum.dataset.type ?? sum.parentElement.dataset.type)]));
 });
@@ -485,11 +636,13 @@ function correspondence() {
 ctx.pipelineTail = (k) => {
   const mp = matchPair();
   return `<details class="stage" data-stage="similarity"><summary><span class="num">${k}</span><span class="title">Similarity</span>
-      <span class="ab">${mp ? `match ${fmt(mp.sim, 3)}: ${esc(verdict(mp.sim))}` : "–"}</span></summary>
+      <span class="ab">${mp ? `match ${fmt(mp.sim, 3)}${(() => { const v = standing(state.group, state.a, state.b, mp.sim).verdict; return v ? `: ${esc(v)}` : ""; })()}` : "–"}</span></summary>
       <p class="hint what">the DeepLog match rule over the pattern instances, and every other method</p>
       <p><a href="#" data-goto="match">correspondence and summary ›</a> &nbsp; <a href="#" data-goto="matrix">distance matrix ›</a></p></details>`;
 };
 ctx.correspondence = correspondence;
+ctx.matchPair = matchPair;
+ctx.matchModel = () => state.coll?.match_model;
 
 // ---------------------------------------------------------------- distance matrix
 

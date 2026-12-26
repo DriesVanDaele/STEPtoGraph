@@ -62,8 +62,6 @@ def lit_key(p, args):
         return (("u", p, args[1]), (args[0],))
     if p.startswith("ex_"):
         return (("d", p), (args[0],))
-    if p == "adjacent":
-        return (("adj",), tuple(args))
     assert p in C.REL, p
     return (("r", p), tuple(args))
 

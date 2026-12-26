@@ -32,6 +32,7 @@ the geometric tolerance 1e-4 L.
                     orientation/2
     Relations       coaxial/2 coplanar/2 concentric/2 parallel/2
                     perpendicular/2 congruent/2
+    Order           between/3 (Hilbert's betweenness, for parallel planes)
     Sizes           same_radius/2 smaller_radius/2 same_area/2 smaller_area/2
                     equal_length/2 shorter/2 (scale free: equal within the
                     tolerance, or smaller beyond it)
@@ -58,6 +59,7 @@ those apart).
     shell_face/2, body_shell/2, outer/1, inner/1, body_kind/2,
     axis_of/2, plane_of/2, centre_of/2, direction_of/2, orientation/2,
     coaxial/2, coplanar/2, concentric/2, parallel/2, perpendicular/2, congruent/2,
+    between/3,
     same_radius/2, smaller_radius/2, same_area/2, smaller_area/2, equal_length/2, shorter/2,
     edge_count/3, total_area/1,
     classes/3,
@@ -178,6 +180,18 @@ parallel(X, Y)   :- orientation(X, D), orientation(Y, D), X \== Y.
 perpendicular(X, Y) :-
     orientation(X, D1), orientation(Y, D2), D1 \== D2,
     vector(D1, U), vector(D2, V), dot(U, V, S), abs(S) =< 1.0e-4.
+
+%   between(X, Y, Z): Y's plane lies strictly between X's and Z's, the three
+%   planes distinct and parallel. Hilbert's order of points on a line, lifted
+%   to planes: a line along their common normal meets them in three points
+%   in that order. Planes with one normal are offsets along it (offset/2), so
+%   the order is the order of the offsets. Symmetric in X and Z.
+between(X, Y, Z) :-
+    plane_of(X, P), direction_of(P, D), offset(P, OX),
+    direction_of(Q, D), plane(Q), Q \== P, offset(Q, OY),
+    direction_of(R, D), plane(R), R \== P, R \== Q, offset(R, OZ),
+    ( OX < OY, OY < OZ ; OX > OY, OY > OZ ),
+    plane_of(Y, Q), plane_of(Z, R).
 
 %   same kind, area (relative 1e-4) and, if any, radius
 congruent(F, G) :-

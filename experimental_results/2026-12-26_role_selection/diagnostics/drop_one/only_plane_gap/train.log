@@ -1,0 +1,6 @@
+step    1: family 0.339  rank 1.962  eps 0.103
+step   50: family 0.474  rank 1.562  eps 0.143
+step  100: family 0.417  rank 1.514  eps 0.171
+step  150: family 0.614  rank 1.620  eps 0.202
+step  200: family 0.413  rank 1.608  eps 0.182
+model: experimental_results/2026-12-26_role_selection/diagnostics/drop_one/only_plane_gap/model.json

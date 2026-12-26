@@ -1,0 +1,42 @@
+{
+ "curve": "role",
+ "k": 20,
+ "seed": 0,
+ "role_measures": false,
+ "eval_split": "val",
+ "train_split": "fit",
+ "map": 0.9375630601316146,
+ "p1": 1.0,
+ "rho": 0.3883333333333333,
+ "per_family_map": {
+  "collar": 0.9999999999999998,
+  "pocket_plate": 0.7502522405264593,
+  "u_channel": 0.9999999999999998,
+  "washer": 0.9999999999999998
+ },
+ "per_family_rho": {
+  "collar": 0.13289473684210526,
+  "pocket_plate": 0.4203508771929824,
+  "u_channel": 0.5328070175438596,
+  "washer": 0.46728070175438596
+ },
+ "train_seconds": 222.4,
+ "before_role_column_fix": {
+  "map": 0.9642687615526544,
+  "p1": 1.0,
+  "rho": 0.3815570175438596,
+  "per_family_map": {
+   "collar": 1.0,
+   "pocket_plate": 0.8570750462106173,
+   "u_channel": 0.9999999999999998,
+   "washer": 1.0
+  },
+  "per_family_rho": {
+   "collar": 0.13289473684210526,
+   "pocket_plate": 0.4245614035087719,
+   "u_channel": 0.5014912280701754,
+   "washer": 0.46728070175438596
+  }
+ },
+ "role_columns_identical": false
+}

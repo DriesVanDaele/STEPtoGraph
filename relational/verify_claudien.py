@@ -72,10 +72,8 @@ def body_literals(pool):
         for args in itertools.product(*[pool[t] for t in types]):
             if len(set(args)) < len(args):
                 continue
-            if sym and list(args) != sorted(args):
-                continue
-            if p == "adjacent" and args[0] > args[1]:
-                continue
+            if C.norm_lit((p, args))[1] != args:
+                continue                    # one of each symmetry class
             out.append((p, args))
     return out
 
@@ -127,12 +125,7 @@ def canon(cl):
 
 
 def norm(l):
-    p, args = l
-    if p in C.REL and C.REL[p][1]:
-        return (p, tuple(sorted(args)))
-    if p == "adjacent":
-        return (p, tuple(sorted(args[:2])) + args[2:])
-    return l
+    return C.norm_lit(l)
 
 
 def bodies(max_lits, max_vars):
@@ -360,7 +353,11 @@ def main():
     ap.add_argument("--max-body", type=int, default=3, help="literals incl. the root's type literal")
     ap.add_argument("--max-vars", type=int, default=2)
     ap.add_argument("--max-or", type=int, default=3)
+    ap.add_argument("--with", dest="with_rels", default="",
+                    help="optional relations to add to the language, comma-separated (claudien.EXTRA_REL: between)")
     a = ap.parse_args()
+    if a.with_rels:
+        C.with_relations(a.with_rels.split(","))
     ok_all = True
     for fam in a.families.split(","):
         parts = [str(p) for p in sorted((C.ROOT / "simbench" / "families" / "canon" / fam).glob("*.pl"))]

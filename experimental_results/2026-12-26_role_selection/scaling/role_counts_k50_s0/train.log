@@ -1,0 +1,6 @@
+step    1: family 0.195  rank 2.265  eps 0.103
+step   50: family 0.528  rank 1.546  eps 0.17
+step  100: family 0.434  rank 1.524  eps 0.161
+step  150: family 0.499  rank 1.635  eps 0.169
+step  200: family 0.487  rank 1.611  eps 0.164
+model: experimental_results/2026-12-26_role_selection/scaling/role_counts_k50_s0/model.json

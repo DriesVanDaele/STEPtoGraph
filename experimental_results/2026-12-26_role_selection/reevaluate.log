@@ -1,0 +1,101 @@
+experimental_results/2026-12-25_claudien_roles/both/s0: train train 89+24 roles, eval test 88+25, lists DIFFERED
+   mAP 0.967 -> 0.968   rho 0.436 -> 0.455
+experimental_results/2026-12-25_claudien_roles/both/s1: train train 89+24 roles, eval test 88+25, lists DIFFERED
+   mAP 0.968 -> 0.965   rho 0.444 -> 0.454
+experimental_results/2026-12-25_claudien_roles/both/s2: train train 89+24 roles, eval test 88+25, lists DIFFERED
+   mAP 0.970 -> 0.966   rho 0.439 -> 0.456
+experimental_results/2026-12-25_claudien_roles/fl20_entities_s0: train train 57+16 roles, eval test 56+17, lists DIFFERED
+   mAP 0.970 -> 0.967   rho 0.419 -> 0.426
+experimental_results/2026-12-25_claudien_roles/fl20_entities_s1: train train 57+16 roles, eval test 56+17, lists DIFFERED
+   mAP 0.966 -> 0.968   rho 0.410 -> 0.420
+experimental_results/2026-12-25_claudien_roles/fl20_entities_s2: train train 57+16 roles, eval test 56+17, lists DIFFERED
+   mAP 0.969 -> 0.968   rho 0.417 -> 0.419
+experimental_results/2026-12-25_claudien_roles/fl20_vocabulary_s0: train train 57+16 roles, eval test 56+17, lists DIFFERED
+   mAP 0.970 -> 0.973   rho 0.432 -> 0.445
+experimental_results/2026-12-25_claudien_roles/fl20_vocabulary_s1: train train 57+16 roles, eval test 56+17, lists DIFFERED
+   mAP 0.964 -> 0.973   rho 0.426 -> 0.450
+experimental_results/2026-12-25_claudien_roles/fl20_vocabulary_s2: train train 57+16 roles, eval test 56+17, lists DIFFERED
+   mAP 0.970 -> 0.977   rho 0.435 -> 0.446
+experimental_results/2026-12-25_claudien_roles/mdl20_vocabulary_s0: train train 32+8 roles, eval test 32+8, lists identical
+   mAP 0.973 -> 0.973   rho 0.472 -> 0.472
+experimental_results/2026-12-25_claudien_roles/mdl20_vocabulary_s1: train train 32+8 roles, eval test 32+8, lists identical
+experimental_results/2026-12-25_claudien_roles/mdl20_vocabulary_s2: train train 32+8 roles, eval test 32+8, lists identical
+experimental_results/2026-12-25_growth_roles/full_mdl20_roles: train train 32+8 roles, eval test 32+8, lists identical
+experimental_results/2026-12-25_growth_roles/full_mdl20_roles_m: train train 32+8 roles, eval test 32+8, lists identical
+experimental_results/2026-12-25_growth_roles/full_mdl20_single: train train 3+2 roles, eval test 3+2, lists identical
+experimental_results/2026-12-25_growth_roles/full_mdl20_single_m: train train 3+2 roles, eval test 3+2, lists identical
+experimental_results/2026-12-25_growth_roles/full_pairs20_roles: train train 50+18 roles, eval test 50+18, lists identical
+experimental_results/2026-12-25_growth_roles/r1_cover20_roles: train train 46+17 roles, eval test 35+16, lists DIFFERED
+   mAP 0.935 -> 0.947   rho 0.439 -> 0.438
+experimental_results/2026-12-25_growth_roles/r1_cover20_roles_m: train train 46+17 roles, eval test 35+16, lists DIFFERED
+   mAP 0.925 -> 0.935   rho 0.446 -> 0.450
+experimental_results/2026-12-25_growth_roles/r1_mdl20_roles: train train 21+15 roles, eval test 21+15, lists identical
+experimental_results/2026-12-25_growth_roles/r1_mdl20_roles_m: train train 21+15 roles, eval test 21+15, lists identical
+experimental_results/2026-12-25_growth_roles/r1_pairs20_roles: train train 38+19 roles, eval test 30+19, lists DIFFERED
+   mAP 0.926 -> 0.957   rho 0.437 -> 0.437
+experimental_results/2026-12-25_growth_roles/seeds/full_mdl20_roles_m_s1: train train 32+8 roles, eval test 32+8, lists identical
+experimental_results/2026-12-25_growth_roles/seeds/full_mdl20_roles_m_s2: train train 32+8 roles, eval test 32+8, lists identical
+experimental_results/2026-12-25_growth_roles/seeds/full_mdl20_roles_s1: train train 32+8 roles, eval test 32+8, lists identical
+experimental_results/2026-12-25_growth_roles/seeds/full_mdl20_roles_s2: train train 32+8 roles, eval test 32+8, lists identical
+experimental_results/2026-12-25_growth_roles/seeds/full_mdl20_single_s1: train train 3+2 roles, eval test 3+2, lists identical
+experimental_results/2026-12-25_growth_roles/seeds/full_mdl20_single_s2: train train 3+2 roles, eval test 3+2, lists identical
+experimental_results/2026-12-25_growth_roles/seeds/r1_cover20_roles_m_s1: train train 46+17 roles, eval test 35+16, lists DIFFERED
+   mAP 0.920 -> 0.945   rho 0.445 -> 0.453
+experimental_results/2026-12-25_growth_roles/seeds/r1_cover20_roles_m_s2: train train 46+17 roles, eval test 35+16, lists DIFFERED
+   mAP 0.925 -> 0.943   rho 0.447 -> 0.448
+experimental_results/2026-12-26_role_selection/popper/entities_s0: train fit 25+5 roles, eval val 10+1, lists DIFFERED
+   mAP 0.964 -> 0.964   rho 0.378 -> 0.378
+experimental_results/2026-12-26_role_selection/popper/entities_s1: train fit 25+5 roles, eval val 10+1, lists DIFFERED
+   mAP 0.964 -> 0.964   rho 0.379 -> 0.377
+experimental_results/2026-12-26_role_selection/popper/entities_s2: train fit 25+5 roles, eval val 10+1, lists DIFFERED
+   mAP 0.964 -> 0.964   rho 0.380 -> 0.377
+experimental_results/2026-12-26_role_selection/scaling/random_k100_s0: train fit 289+85 roles, eval val 267+78, lists DIFFERED
+   mAP 0.917 -> 0.917   rho 0.397 -> 0.438
+experimental_results/2026-12-26_role_selection/scaling/random_k10_s0: train fit 29+7 roles, eval val 29+7, lists identical
+experimental_results/2026-12-26_role_selection/scaling/random_k20_s0: train fit 62+20 roles, eval val 59+18, lists DIFFERED
+   mAP 0.973 -> 0.964   rho 0.370 -> 0.365
+experimental_results/2026-12-26_role_selection/scaling/random_k50_s0: train fit 138+48 roles, eval val 130+45, lists DIFFERED
+   mAP 0.964 -> 0.963   rho 0.414 -> 0.439
+experimental_results/2026-12-26_role_selection/scaling/random_k5_s0: train fit 11+5 roles, eval val 11+5, lists identical
+   mAP 0.960 -> 0.960   rho 0.370 -> 0.370
+experimental_results/2026-12-26_role_selection/scaling/role_counts_k20_s0: train fit 55+16 roles, eval val 43+12, lists DIFFERED
+   mAP 0.964 -> 0.938   rho 0.382 -> 0.388
+experimental_results/2026-12-26_role_selection/scaling/role_counts_k50_s0: train fit 137+25 roles, eval val 86+18, lists DIFFERED
+   mAP 0.964 -> 0.949   rho 0.349 -> 0.386
+experimental_results/2026-12-26_role_selection/scaling/role_k0_s0: train fit 0+0 roles, eval val 0+0, lists identical
+experimental_results/2026-12-26_role_selection/scaling/role_k100_s0: train fit 268+44 roles, eval val 157+26, lists DIFFERED
+   mAP 0.964 -> 0.932   rho 0.368 -> 0.390
+experimental_results/2026-12-26_role_selection/scaling/role_k100_s1: train fit 268+44 roles, eval val 157+26, lists DIFFERED
+   mAP 0.964 -> 0.936   rho 0.367 -> 0.395
+experimental_results/2026-12-26_role_selection/scaling/role_k100_s2: train fit 268+44 roles, eval val 157+26, lists DIFFERED
+   mAP 0.964 -> 0.936   rho 0.369 -> 0.395
+experimental_results/2026-12-26_role_selection/scaling/role_k10_s0: train fit 28+11 roles, eval val 23+10, lists DIFFERED
+   mAP 0.963 -> 0.957   rho 0.393 -> 0.399
+experimental_results/2026-12-26_role_selection/scaling/role_k10_s1: train fit 28+11 roles, eval val 23+10, lists DIFFERED
+   mAP 0.962 -> 0.961   rho 0.394 -> 0.400
+experimental_results/2026-12-26_role_selection/scaling/role_k10_s2: train fit 28+11 roles, eval val 23+10, lists DIFFERED
+   mAP 0.963 -> 0.956   rho 0.394 -> 0.397
+experimental_results/2026-12-26_role_selection/scaling/role_k20_s0: train fit 55+16 roles, eval val 43+12, lists DIFFERED
+   mAP 0.964 -> 0.922   rho 0.393 -> 0.398
+experimental_results/2026-12-26_role_selection/scaling/role_k20_s1: train fit 55+16 roles, eval val 43+12, lists DIFFERED
+   mAP 0.964 -> 0.918   rho 0.395 -> 0.405
+experimental_results/2026-12-26_role_selection/scaling/role_k20_s2: train fit 55+16 roles, eval val 43+12, lists DIFFERED
+   mAP 0.964 -> 0.931   rho 0.391 -> 0.407
+experimental_results/2026-12-26_role_selection/scaling/role_k50_s0: train fit 137+25 roles, eval val 86+18, lists DIFFERED
+   mAP 0.964 -> 0.921   rho 0.347 -> 0.402
+experimental_results/2026-12-26_role_selection/scaling/role_k50_s1: train fit 137+25 roles, eval val 86+18, lists DIFFERED
+   mAP 0.964 -> 0.921   rho 0.348 -> 0.404
+experimental_results/2026-12-26_role_selection/scaling/role_k50_s2: train fit 137+25 roles, eval val 86+18, lists DIFFERED
+   mAP 0.964 -> 0.929   rho 0.347 -> 0.408
+experimental_results/2026-12-26_role_selection/scaling/role_k5_s0: train fit 16+3 roles, eval val 13+3, lists DIFFERED
+   mAP 0.964 -> 0.964   rho 0.404 -> 0.418
+experimental_results/2026-12-26_role_selection/scaling/role_k5_s1: train fit 16+3 roles, eval val 13+3, lists DIFFERED
+   mAP 0.964 -> 0.964   rho 0.409 -> 0.413
+experimental_results/2026-12-26_role_selection/scaling/role_k5_s2: train fit 16+3 roles, eval val 13+3, lists DIFFERED
+   mAP 0.964 -> 0.964   rho 0.406 -> 0.412
+experimental_results/2026-12-26_role_selection/val_reference/mdl20_s0: train fit 32+8 roles, eval val 32+7, lists DIFFERED
+   mAP 0.933 -> 0.938   rho 0.367 -> 0.368
+experimental_results/2026-12-26_role_selection/val_reference/mdl20_s1: train fit 32+8 roles, eval val 32+7, lists DIFFERED
+   mAP 0.930 -> 0.934   rho 0.368 -> 0.368
+experimental_results/2026-12-26_role_selection/val_reference/mdl20_s2: train fit 32+8 roles, eval val 32+7, lists DIFFERED
+   mAP 0.932 -> 0.933   rho 0.368 -> 0.372

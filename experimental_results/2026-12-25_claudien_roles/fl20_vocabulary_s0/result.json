@@ -1,0 +1,83 @@
+{
+ "steps": 200,
+ "seed": 0,
+ "sources": "vocabulary",
+ "selection": "experimental_results/2026-12-25_claudien_features/select_claudien/selection_fl.json",
+ "selector": "fl",
+ "k": 20,
+ "refine": "all",
+ "role_measures": true,
+ "clauses": {
+  "c42": "false :- face(F0), surface(F0, sphere).",
+  "c95": "ex_equal_length__convexity_convex(E0) :- edge(E0), curve(E0, circle).",
+  "c31": "convexity(E0, convex) :- edge(E0), curve(E0, line).",
+  "c387": "same_radius(F0, F1) ; surface(F1, plane) :- face(F0), parallel(F0, F1), side(F0, concave).",
+  "c11": "ex_coaxial__side_concave(F0) :- face(F0), parallel(F0, F1), side(F1, concave), surface(F0, cylinder).",
+  "c167": "false :- edge(E0), convexity(E0, concave), equal_length(E0, E1).",
+  "c103": "surface(F0, cylinder) :- face(F0), side(F0, convex).",
+  "c120": "false :- face(F0), perpendicular(F0, F1).",
+  "c278": "congruent(F0, F2) ; same_radius(F0, F1) :- face(F2), congruent(F0, F1), parallel(F0, F2), surface(F2, plane).",
+  "c491": "coplanar(F0, F2) ; same_radius(F0, F2) ; surface(F1, plane) :- face(F0), parallel(F0, F1), same_area(F0, F2).",
+  "c226": "ex_coaxial__side_concave(F0) :- face(F2), coaxial(F0, F1), parallel(F0, F2), side(F2, concave).",
+  "c386": "ex_adjacent__side_concave(F1) :- face(F0), parallel(F0, F1), side(F0, concave).",
+  "c12": "same_radius(F0, F1) ; surface(F0, plane) ; surface(F1, plane) :- face(F0), parallel(F0, F1).",
+  "c158": "surface(F0, cylinder) :- face(F0), equal_length(E0, E1), face_edge(F0, E0), face_edge(F0, E1).",
+  "c462": "ex_adjacent__convexity_concave(F2) :- face(F0), perpendicular(F0, F1), smaller_radius(F0, F2), smaller_radius(F1, F2).",
+  "c477": "convexity(E0, convex) ; surface(F0, cylinder) ; surface(F1, plane) :- face(F0), face_edge(F0, E0), parallel(F0, F1).",
+  "c512": "convexity(E0, convex) ; convexity(E0, smooth) ; side(F0, concave) :- face(F0), face_edge(F0, E0), surface(F0, cylinder).",
+  "c43": "false :- edge(E0), curve(E0, ellipse).",
+  "c689": "convexity(E1, concave) ; curve(E1, circle) ; curve(E0, line) :- face(F0), face_edge(F0, E0), face_edge(F0, E1), surface(F0, plane).",
+  "c168": "ex_adjacent__surface_plane(F0) :- face(F0)."
+ },
+ "roles_seconds": 81.5,
+ "map": 0.9725114566741115,
+ "p1": 1.0,
+ "rho": 0.44536184210526314,
+ "per_family_map": {
+  "bolt": 0.9999999999999997,
+  "cam": 0.9999999999999997,
+  "gear": 0.9856909556912832,
+  "hex_nut": 0.9999999999999997,
+  "housing": 0.9979004478900597,
+  "l_bracket": 0.7965002498115513,
+  "pillow_block": 0.9999999999999997,
+  "z_bracket": 0.9999999999999997
+ },
+ "per_family_rho": {
+  "bolt": 0.4390350877192982,
+  "cam": 0.5321929824561404,
+  "gear": 0.49421052631578954,
+  "hex_nut": 0.33140350877192987,
+  "housing": 0.3317543859649123,
+  "l_bracket": 0.4798245614035087,
+  "pillow_block": 0.47403508771929825,
+  "z_bracket": 0.48043859649122805
+ },
+ "train_seconds": 389.9,
+ "before_role_column_fix": {
+  "map": 0.9703665109059898,
+  "p1": 0.99375,
+  "rho": 0.4320504385964912,
+  "per_family_map": {
+   "bolt": 0.9999999999999997,
+   "cam": 0.9999999999999997,
+   "gear": 0.9555474218388257,
+   "hex_nut": 0.9999999999999997,
+   "housing": 0.9984994491058561,
+   "l_bracket": 0.808885216303237,
+   "pillow_block": 0.9999999999999997,
+   "z_bracket": 0.9999999999999997
+  },
+  "per_family_rho": {
+   "bolt": 0.4371929824561403,
+   "cam": 0.4796491228070175,
+   "gear": 0.4470175438596492,
+   "hex_nut": 0.3360526315789473,
+   "housing": 0.3620175438596491,
+   "l_bracket": 0.5005263157894737,
+   "pillow_block": 0.4503508771929824,
+   "z_bracket": 0.4435964912280701
+  }
+ },
+ "role_columns_identical": false
+}

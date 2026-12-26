@@ -35,12 +35,7 @@ def isvar(a):
 
 
 def norm(lit):
-    p, args = lit
-    if p in C.REL and C.REL[p][1]:
-        return (p, tuple(sorted(args)))
-    if p == "adjacent":
-        return (p, tuple(sorted(args[:2])) + args[2:])
-    return lit
+    return C.norm_lit(lit)
 
 
 def literals(max_vars):
@@ -125,11 +120,7 @@ def solve(q, facts, b=None):
 def facts_of(lits):
     f = defaultdict(set)
     for p, args in lits:
-        f[p].add(args)
-        if p in C.REL and C.REL[p][1]:
-            f[p].add(args[::-1])
-        if p == "adjacent":
-            f[p].add((args[1], args[0], args[2]))
+        f[p] |= C.variants(p, args)
     return f
 
 
@@ -164,7 +155,11 @@ def main():
     ap.add_argument("--max-lits", type=int, default=3)
     ap.add_argument("--max-vars", type=int, default=3)
     ap.add_argument("--literal-ii", action="store_true")
+    ap.add_argument("--with", dest="with_rels", default="",
+                    help="optional relations to add to the language, comma-separated (claudien.EXTRA_REL: between)")
     a = ap.parse_args()
+    if a.with_rels:
+        C.with_relations(a.with_rels.split(","))
     parts = [str(p) for d in sorted(Path(a.families).iterdir()) if d.is_dir()
              for p in sorted(d.glob("*.pl"))[:a.per_family]]
     t0 = time.time()

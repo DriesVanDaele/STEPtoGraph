@@ -1,0 +1,1351 @@
+{
+ "selector": "role_select",
+ "natural": 100,
+ "base_objective": [
+  1.203460479070083,
+  0.7914893098108582,
+  0.4119711692592246
+ ],
+ "classes": [
+  {
+   "index": "w239",
+   "query": "?- adjacent(F0, F1, E0), coaxial(F0, F2), smaller_radius(F2, F0).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 1,
+   "id": "w239",
+   "objective": 1.2808438252069891,
+   "map": 0.8228864730699741,
+   "rho": 0.45795735213701505,
+   "evaluated": 1752
+  },
+  {
+   "index": "w266",
+   "query": "?- adjacent(F0, F1, E0), congruent(F0, F2), coplanar(F0, F2).",
+   "kind": "warmr",
+   "equivalent": [
+    "w385"
+   ],
+   "step": 2,
+   "id": "w266",
+   "objective": 1.3402125549201407,
+   "map": 0.8686990276465497,
+   "rho": 0.471513527273591,
+   "evaluated": 1751
+  },
+  {
+   "index": "w1796",
+   "query": "?- parallel(F0, F1), same_area(F0, F2), smaller_radius(F0, F2).",
+   "kind": "warmr",
+   "equivalent": [
+    "w1801"
+   ],
+   "step": 3,
+   "id": "w1796",
+   "objective": 1.36429313459211,
+   "map": 0.892779607318519,
+   "rho": 0.471513527273591,
+   "evaluated": 1750
+  },
+  {
+   "index": "w847",
+   "query": "?- coaxial(F0, F1), face_edge(F2, E0), perpendicular(F0, F2).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 4,
+   "id": "w847",
+   "objective": 1.382938611475789,
+   "map": 0.9046969858353229,
+   "rho": 0.47824162564046613,
+   "evaluated": 1749
+  },
+  {
+   "index": "w1513",
+   "query": "?- coplanar(F0, F1), parallel(F0, F2), same_area(F2, F3).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 5,
+   "id": "w1513",
+   "objective": 1.3899423110976015,
+   "map": 0.905860772679462,
+   "rho": 0.4840815384181396,
+   "evaluated": 1748
+  },
+  {
+   "index": "q1757",
+   "query": "ex_equal_length__curve_line(E0) :- face(F0), coplanar(F0, F1), face_edge(F0, E0).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 6,
+   "id": "q1757",
+   "objective": 1.3979003937877392,
+   "map": 0.9152965623812979,
+   "rho": 0.48260383140644125,
+   "evaluated": 1747
+  },
+  {
+   "index": "q888",
+   "query": "convexity(E0, concave) ; convexity(E0, smooth) ; curve(E0, circle) :- face(F0), face_edge(F0, E0), surface(F0, cylinder).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 7,
+   "id": "q888",
+   "objective": 1.404150393787739,
+   "map": 0.9152965623812979,
+   "rho": 0.48885383140644123,
+   "evaluated": 1746
+  },
+  {
+   "index": "q212",
+   "query": "ex_equal_length__convexity_convex(E0) :- face(F0), face_edge(F0, E0), side(F0, concave).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 8,
+   "id": "q212",
+   "objective": 1.4108468223591677,
+   "map": 0.9152965623812979,
+   "rho": 0.4955502599778698,
+   "evaluated": 1745
+  },
+  {
+   "index": "q153",
+   "query": "ex_parallel__side_concave(F0) :- face(F0), surface(F0, plane).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 9,
+   "id": "q153",
+   "objective": 1.4154686786774526,
+   "map": 0.9199184186995828,
+   "rho": 0.4955502599778698,
+   "evaluated": 1744
+  },
+  {
+   "index": "w488",
+   "query": "?- adjacent(F0, F1, E0), face_edge(F0, E1), smaller_radius(F1, F0).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 10,
+   "id": "w488",
+   "objective": 1.4198473867520982,
+   "map": 0.9242971267742284,
+   "rho": 0.4955502599778698,
+   "evaluated": 1743
+  },
+  {
+   "index": "w2123",
+   "query": "?- same_area(F0, F1), smaller_radius(F0, F2), surface(F0, cone).",
+   "kind": "warmr",
+   "equivalent": [
+    "w2125"
+   ],
+   "step": 11,
+   "id": "w2123",
+   "objective": 1.4232472124975701,
+   "map": 0.9249941401316135,
+   "rho": 0.4982530723659565,
+   "evaluated": 1742
+  },
+  {
+   "index": "q264",
+   "query": "ex_perpendicular__side_concave(F0) :- face(F0).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 12,
+   "id": "q264",
+   "objective": 1.4268820622708127,
+   "map": 0.9286289899048562,
+   "rho": 0.4982530723659565,
+   "evaluated": 1741
+  },
+  {
+   "index": "w1995",
+   "query": "?- perpendicular(F0, F1), same_radius(F0, F2), smaller_radius(F3, F1).",
+   "kind": "warmr",
+   "equivalent": [
+    "w2012"
+   ],
+   "step": 13,
+   "id": "w1995",
+   "objective": 1.4301408998440603,
+   "map": 0.9286289899048562,
+   "rho": 0.501511909939204,
+   "evaluated": 1740
+  },
+  {
+   "index": "w1329",
+   "query": "?- congruent(F0, F1), same_area(F0, F2), surface(F0, torus).",
+   "kind": "warmr",
+   "equivalent": [
+    "w1333",
+    "w1337"
+   ],
+   "step": 14,
+   "id": "w1329",
+   "objective": 1.4332658998440602,
+   "map": 0.9286289899048562,
+   "rho": 0.504636909939204,
+   "evaluated": 1739
+  },
+  {
+   "index": "w2221",
+   "query": "?- smaller_radius(F0, F1), surface(F0, cylinder), surface(F1, cone).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 15,
+   "id": "w2221",
+   "objective": 1.4351584997736515,
+   "map": 0.9286289899048562,
+   "rho": 0.5065295098687953,
+   "evaluated": 1738
+  },
+  {
+   "index": "w1416",
+   "query": "?- convexity(E0, concave), curve(E0, circle), face_edge(F0, E0).",
+   "kind": "warmr",
+   "equivalent": [
+    "w307"
+   ],
+   "step": 16,
+   "id": "w1416",
+   "objective": 1.4377433638120238,
+   "map": 0.9286289899048562,
+   "rho": 0.5091143739071677,
+   "evaluated": 1737
+  },
+  {
+   "index": "q2438",
+   "query": "ex_adjacent__convexity_concave(F0) :- face(F0), adjacent(F0, F1, E0), same_area(F0, F1).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 17,
+   "id": "q2438",
+   "objective": 1.4390212689743151,
+   "map": 0.9286289899048562,
+   "rho": 0.5103922790694589,
+   "evaluated": 1736
+  },
+  {
+   "index": "w1639",
+   "query": "?- face_edge(F0, E0), perpendicular(F0, F1), smaller_radius(F0, F1).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 18,
+   "id": "w1639",
+   "objective": 1.4399261295357166,
+   "map": 0.9286289899048562,
+   "rho": 0.5112971396308603,
+   "evaluated": 1735
+  },
+  {
+   "index": "q1711",
+   "query": "coplanar(F0, F2) ; parallel(F1, F2) :- face(F0), coplanar(F0, F1), parallel(F0, F2).",
+   "kind": "claudien",
+   "equivalent": [
+    "q1712"
+   ],
+   "step": 19,
+   "id": "q1711",
+   "objective": 1.4405754801850672,
+   "map": 0.9292783405542068,
+   "rho": 0.5112971396308603,
+   "evaluated": 1734
+  },
+  {
+   "index": "w194",
+   "query": "?- adjacent(F0, F1, E0), coaxial(F0, F1), perpendicular(F0, F2).",
+   "kind": "warmr",
+   "equivalent": [
+    "w580"
+   ],
+   "step": 20,
+   "id": "w194",
+   "objective": 1.440644656375039,
+   "map": 0.9292783405542068,
+   "rho": 0.5113663158208321,
+   "evaluated": 1733
+  },
+  {
+   "index": "q192",
+   "query": "ex_equal_length__convexity_convex(E0) :- edge(E0), convexity(E0, convex).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 21,
+   "id": "q192",
+   "objective": 1.4410017079568997,
+   "map": 0.9292783405542068,
+   "rho": 0.5117233674026929,
+   "evaluated": 1732
+  },
+  {
+   "index": "q159",
+   "query": "ex_parallel__side_convex(F0) :- face(F0), side(F0, concave).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 22,
+   "id": "q159",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1731
+  },
+  {
+   "index": "w836",
+   "query": "?- coaxial(F0, F1), face_edge(F0, E0), smaller_radius(F1, F0).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 23,
+   "id": "w836",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1730
+  },
+  {
+   "index": "w306",
+   "query": "?- adjacent(F0, F1, E0), convexity(E0, concave), coplanar(F0, F2).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 24,
+   "id": "w306",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1729
+  },
+  {
+   "index": "w1483",
+   "query": "?- coplanar(F0, F1), curve(E0, line), face_edge(F0, E0).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 25,
+   "id": "w1483",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1728
+  },
+  {
+   "index": "w1436",
+   "query": "?- convexity(E0, convex), coplanar(F0, F1), face_edge(F0, E0).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 26,
+   "id": "w1436",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1727
+  },
+  {
+   "index": "w1109",
+   "query": "?- congruent(F0, F1), coplanar(F0, F1), face_edge(F0, E0).",
+   "kind": "warmr",
+   "equivalent": [
+    "w1491"
+   ],
+   "step": 27,
+   "id": "w1109",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1726
+  },
+  {
+   "index": "w102",
+   "query": "?- coplanar(F0, F1), face_edge(F0, E0).",
+   "kind": "warmr",
+   "equivalent": [
+    "w1486",
+    "w1494",
+    "w1495"
+   ],
+   "step": 28,
+   "id": "w102",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1725
+  },
+  {
+   "index": "q1689",
+   "query": "ex_adjacent__convexity_concave(F0) :- face(F0), coplanar(F0, F1).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 29,
+   "id": "q1689",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1724
+  },
+  {
+   "index": "q1750",
+   "query": "ex_perpendicular__side_concave(F0) :- face(F0), coplanar(F0, F1).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 30,
+   "id": "q1750",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1723
+  },
+  {
+   "index": "w6",
+   "query": "?- coplanar(F0, F1).",
+   "kind": "warmr",
+   "equivalent": [
+    "q124",
+    "w103",
+    "w108",
+    "q1690",
+    "q1691",
+    "q1692",
+    "w1502",
+    "w1544"
+   ],
+   "step": 31,
+   "id": "w6",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1722
+  },
+  {
+   "index": "w1414",
+   "query": "?- convexity(E0, concave), coplanar(F0, F1), face_edge(F0, E0).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 32,
+   "id": "w1414",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1721
+  },
+  {
+   "index": "q1863",
+   "query": "ex_adjacent__convexity_concave(F0) :- face(F0), side(F0, convex), smaller_radius(F0, F1).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 33,
+   "id": "q1863",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1720
+  },
+  {
+   "index": "q1732",
+   "query": "congruent(F0, F1) :- face(F0), coplanar(F0, F1).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 34,
+   "id": "q1732",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1719
+  },
+  {
+   "index": "q1737",
+   "query": "F1 = F2 :- face(F0), coplanar(F0, F1), coplanar(F0, F2).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 35,
+   "id": "q1737",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1718
+  },
+  {
+   "index": "w2205",
+   "query": "?- side(F0, convex), smaller_radius(F0, F1), surface(F1, cylinder).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 36,
+   "id": "w2205",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1717
+  },
+  {
+   "index": "w1480",
+   "query": "?- coplanar(F0, F1), coplanar(F2, F3), perpendicular(F0, F2).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 37,
+   "id": "w1480",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1716
+  },
+  {
+   "index": "w1061",
+   "query": "?- coaxial(F0, F1), smaller_radius(F0, F1), smaller_radius(F1, F2).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 38,
+   "id": "w1061",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1715
+  },
+  {
+   "index": "w173",
+   "query": "?- side(F0, convex), smaller_radius(F0, F1).",
+   "kind": "warmr",
+   "equivalent": [
+    "q574",
+    "w1046",
+    "w1871",
+    "w2199"
+   ],
+   "step": 39,
+   "id": "w173",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1714
+  },
+  {
+   "index": "w916",
+   "query": "?- coaxial(F0, F1), perpendicular(F0, F2), perpendicular(F1, F3).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 40,
+   "id": "w916",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1713
+  },
+  {
+   "index": "w925",
+   "query": "?- coaxial(F0, F1), perpendicular(F0, F2), side(F0, concave).",
+   "kind": "warmr",
+   "equivalent": [
+    "w927"
+   ],
+   "step": 41,
+   "id": "w925",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1712
+  },
+  {
+   "index": "q1735",
+   "query": "congruent(F0, F2) ; parallel(F1, F2) :- face(F0), coplanar(F0, F1), parallel(F0, F2).",
+   "kind": "claudien",
+   "equivalent": [
+    "q1736"
+   ],
+   "step": 42,
+   "id": "q1735",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1711
+  },
+  {
+   "index": "w1132",
+   "query": "?- congruent(F0, F1), coplanar(F0, F2), same_area(F0, F3).",
+   "kind": "warmr",
+   "equivalent": [
+    "w1134",
+    "w1141"
+   ],
+   "step": 43,
+   "id": "w1132",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1710
+  },
+  {
+   "index": "w106",
+   "query": "?- coplanar(F0, F1), same_area(F0, F1).",
+   "kind": "warmr",
+   "equivalent": [
+    "w71",
+    "w1110",
+    "w1113",
+    "w1115",
+    "w1500",
+    "w1538"
+   ],
+   "step": 44,
+   "id": "w106",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1709
+  },
+  {
+   "index": "w1069",
+   "query": "?- coaxial(F0, F1), smaller_radius(F0, F2), smaller_radius(F2, F1).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 45,
+   "id": "w1069",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1708
+  },
+  {
+   "index": "w1047",
+   "query": "?- coaxial(F0, F1), side(F0, convex), smaller_radius(F0, F2).",
+   "kind": "warmr",
+   "equivalent": [
+    "w1060"
+   ],
+   "step": 46,
+   "id": "w1047",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1707
+  },
+  {
+   "index": "w1123",
+   "query": "?- congruent(F0, F1), coplanar(F0, F2), parallel(F0, F3).",
+   "kind": "warmr",
+   "equivalent": [
+    "w1125",
+    "w1126",
+    "w1510",
+    "w1512",
+    "w1522"
+   ],
+   "step": 47,
+   "id": "w1123",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1706
+  },
+  {
+   "index": "w104",
+   "query": "?- coplanar(F0, F1), parallel(F0, F2).",
+   "kind": "warmr",
+   "equivalent": [
+    "w1517",
+    "w1518"
+   ],
+   "step": 48,
+   "id": "w104",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1705
+  },
+  {
+   "index": "w1503",
+   "query": "?- coplanar(F0, F1), parallel(F0, F2), parallel(F1, F2).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 49,
+   "id": "w1503",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1704
+  },
+  {
+   "index": "q1864",
+   "query": "same_area(F0, F1) ; surface(F1, cylinder) :- face(F0), side(F0, convex), smaller_radius(F0, F1).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 50,
+   "id": "q1864",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1703
+  },
+  {
+   "index": "w1100",
+   "query": "?- congruent(F0, F1), congruent(F2, F3), coplanar(F0, F2).",
+   "kind": "warmr",
+   "equivalent": [
+    "w1135",
+    "w1540"
+   ],
+   "step": 51,
+   "id": "w1100",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1702
+  },
+  {
+   "index": "w1520",
+   "query": "?- coplanar(F0, F1), parallel(F0, F2), surface(F2, plane).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 52,
+   "id": "w1520",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1701
+  },
+  {
+   "index": "w1121",
+   "query": "?- congruent(F0, F1), coplanar(F0, F2), parallel(F0, F1).",
+   "kind": "warmr",
+   "equivalent": [
+    "w1124",
+    "w1509",
+    "w1511"
+   ],
+   "step": 53,
+   "id": "w1121",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1700
+  },
+  {
+   "index": "w2203",
+   "query": "?- side(F0, convex), smaller_radius(F0, F1), surface(F0, cylinder).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 54,
+   "id": "w2203",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1699
+  },
+  {
+   "index": "w1479",
+   "query": "?- coplanar(F0, F1), coplanar(F2, F3), parallel(F0, F2).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 55,
+   "id": "w1479",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1698
+  },
+  {
+   "index": "q1763",
+   "query": "ex_perpendicular__side_concave(F1) :- face(F0), congruent(F0, F1), coplanar(F0, F2).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 56,
+   "id": "q1763",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1697
+  },
+  {
+   "index": "w1111",
+   "query": "?- congruent(F0, F1), coplanar(F0, F1), parallel(F0, F2).",
+   "kind": "warmr",
+   "equivalent": [
+    "w1508"
+   ],
+   "step": 57,
+   "id": "w1111",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1696
+  },
+  {
+   "index": "q1739",
+   "query": "coplanar(F0, F1) :- face(F0), congruent(F0, F1), coplanar(F0, F2).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 58,
+   "id": "q1739",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1695
+  },
+  {
+   "index": "w1114",
+   "query": "?- congruent(F0, F1), coplanar(F0, F1), same_area(F0, F2).",
+   "kind": "warmr",
+   "equivalent": [
+    "w1131",
+    "w1133"
+   ],
+   "step": 59,
+   "id": "w1114",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1694
+  },
+  {
+   "index": "w1095",
+   "query": "?- congruent(F0, F1), congruent(F0, F2), coplanar(F1, F2).",
+   "kind": "warmr",
+   "equivalent": [
+    "w1539"
+   ],
+   "step": 60,
+   "id": "w1095",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1693
+  },
+  {
+   "index": "w2048",
+   "query": "?- perpendicular(F0, F1), smaller_radius(F2, F0), surface(F1, cylinder).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 61,
+   "id": "w2048",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1692
+  },
+  {
+   "index": "w1117",
+   "query": "?- congruent(F0, F1), coplanar(F0, F2), coplanar(F1, F3).",
+   "kind": "warmr",
+   "equivalent": [
+    "w1481"
+   ],
+   "step": 62,
+   "id": "w1117",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1691
+  },
+  {
+   "index": "w1078",
+   "query": "?- coaxial(F0, F1), smaller_radius(F0, F2), surface(F2, cone).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 63,
+   "id": "w1078",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1690
+  },
+  {
+   "index": "w223",
+   "query": "?- adjacent(F0, F1, E0), coaxial(F0, F2), same_area(F0, F1).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 64,
+   "id": "w223",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1689
+  },
+  {
+   "index": "w235",
+   "query": "?- adjacent(F0, F1, E0), coaxial(F0, F2), smaller_radius(F0, F1).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 65,
+   "id": "w235",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1688
+  },
+  {
+   "index": "w977",
+   "query": "?- coaxial(F0, F1), same_area(F0, F2), smaller_radius(F0, F2).",
+   "kind": "warmr",
+   "equivalent": [
+    "w982"
+   ],
+   "step": 66,
+   "id": "w977",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1687
+  },
+  {
+   "index": "w1983",
+   "query": "?- perpendicular(F0, F1), same_radius(F0, F2), side(F1, concave).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 67,
+   "id": "w1983",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1686
+  },
+  {
+   "index": "w1984",
+   "query": "?- perpendicular(F0, F1), same_radius(F0, F2), side(F1, convex).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 68,
+   "id": "w1984",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1685
+  },
+  {
+   "index": "q1791",
+   "query": "ex_same_area__side_convex(F0) :- face(F0), side(F0, convex).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 69,
+   "id": "q1791",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1684
+  },
+  {
+   "index": "w1063",
+   "query": "?- coaxial(F0, F1), smaller_radius(F0, F1), surface(F0, cone).",
+   "kind": "warmr",
+   "equivalent": [
+    "w2202"
+   ],
+   "step": 70,
+   "id": "w1063",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1683
+  },
+  {
+   "index": "w2165",
+   "query": "?- same_radius(F0, F1), side(F2, convex), smaller_radius(F2, F0).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 71,
+   "id": "w2165",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1682
+  },
+  {
+   "index": "q2439",
+   "query": "smaller_radius(F0, F1) ; smaller_radius(F1, F0) :- face(F0), adjacent(F0, F1, E0), same_area(F0, F1).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 72,
+   "id": "q2439",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1681
+  },
+  {
+   "index": "w40",
+   "query": "?- adjacent(F0, F1, E0), same_area(F0, F1).",
+   "kind": "warmr",
+   "equivalent": [
+    "q260",
+    "w1590",
+    "w454"
+   ],
+   "step": 73,
+   "id": "w40",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1680
+  },
+  {
+   "index": "w2209",
+   "query": "?- side(F0, convex), smaller_radius(F1, F0), surface(F1, cone).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 74,
+   "id": "w2209",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1679
+  },
+  {
+   "index": "q144",
+   "query": "ex_parallel__surface_cylinder(F0) :- face(F0).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 75,
+   "id": "q144",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1678
+  },
+  {
+   "index": "w1991",
+   "query": "?- perpendicular(F0, F1), same_radius(F0, F2), smaller_radius(F1, F3).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 76,
+   "id": "w1991",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1677
+  },
+  {
+   "index": "w1388",
+   "query": "?- congruent(F0, F1), side(F2, convex), smaller_radius(F2, F0).",
+   "kind": "warmr",
+   "equivalent": [
+    "w1405",
+    "w2114",
+    "w2136"
+   ],
+   "step": 77,
+   "id": "w1388",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1676
+  },
+  {
+   "index": "w2074",
+   "query": "?- same_area(F0, F1), same_radius(F0, F2), smaller_radius(F1, F0).",
+   "kind": "warmr",
+   "equivalent": [
+    "w2075",
+    "w2100",
+    "w2102"
+   ],
+   "step": 78,
+   "id": "w2074",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1675
+  },
+  {
+   "index": "w604",
+   "query": "?- adjacent(F0, F1, E0), same_area(F0, F1), same_radius(F0, F2).",
+   "kind": "warmr",
+   "equivalent": [
+    "w607"
+   ],
+   "step": 79,
+   "id": "w604",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1674
+  },
+  {
+   "index": "w251",
+   "query": "?- adjacent(F0, F1, E0), congruent(F0, F1), convexity(E0, convex).",
+   "kind": "warmr",
+   "equivalent": [
+    "w339"
+   ],
+   "step": 80,
+   "id": "w251",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1673
+  },
+  {
+   "index": "q1220",
+   "query": "ex_congruent__side_convex(F0) :- face(F0), side(F0, convex), surface(F0, cylinder).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 81,
+   "id": "q1220",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1672
+  },
+  {
+   "index": "w2010",
+   "query": "?- perpendicular(F0, F1), side(F0, concave), smaller_radius(F1, F2).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 82,
+   "id": "w2010",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1671
+  },
+  {
+   "index": "q1839",
+   "query": "same_area(F0, F1) ; side(F1, concave) :- face(F0), smaller_radius(F1, F0), surface(F0, cone).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 83,
+   "id": "q1839",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1670
+  },
+  {
+   "index": "w1065",
+   "query": "?- coaxial(F0, F1), smaller_radius(F0, F1), surface(F1, cone).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 84,
+   "id": "w1065",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1669
+  },
+  {
+   "index": "w181",
+   "query": "?- smaller_radius(F0, F1), surface(F1, cone).",
+   "kind": "warmr",
+   "equivalent": [
+    "q799",
+    "w1892",
+    "w2207"
+   ],
+   "step": 85,
+   "id": "w181",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1668
+  },
+  {
+   "index": "q1792",
+   "query": "ex_smaller_radius__surface_cone(F0) :- face(F0), side(F0, concave).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 86,
+   "id": "q1792",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1667
+  },
+  {
+   "index": "q1222",
+   "query": "convexity(E0, convex) ; convexity(E0, smooth) ; side(F0, concave) :- face(F0), face_edge(F0, E0), surface(F0, cylinder).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 87,
+   "id": "q1222",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1666
+  },
+  {
+   "index": "w1571",
+   "query": "?- curve(E0, line), face_edge(F0, E0), surface(F0, cylinder).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 88,
+   "id": "w1571",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1665
+  },
+  {
+   "index": "w1999",
+   "query": "?- perpendicular(F0, F1), same_radius(F0, F2), surface(F1, cylinder).",
+   "kind": "warmr",
+   "equivalent": [
+    "w805",
+    "w920",
+    "w924"
+   ],
+   "step": 89,
+   "id": "w1999",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1664
+  },
+  {
+   "index": "w2015",
+   "query": "?- perpendicular(F0, F1), side(F0, concave), surface(F1, cylinder).",
+   "kind": "warmr",
+   "equivalent": [
+    "w2034"
+   ],
+   "step": 90,
+   "id": "w2015",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1663
+  },
+  {
+   "index": "w2052",
+   "query": "?- perpendicular(F0, F1), surface(F0, cylinder), surface(F1, cylinder).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 91,
+   "id": "w2052",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1662
+  },
+  {
+   "index": "w929",
+   "query": "?- coaxial(F0, F1), perpendicular(F0, F2), side(F2, concave).",
+   "kind": "warmr",
+   "equivalent": [
+    "w947"
+   ],
+   "step": 92,
+   "id": "w929",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1661
+  },
+  {
+   "index": "w1567",
+   "query": "?- curve(E0, line), face_edge(F0, E0), side(F0, concave).",
+   "kind": "warmr",
+   "equivalent": [],
+   "step": 93,
+   "id": "w1567",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1660
+  },
+  {
+   "index": "q1822",
+   "query": "ex_smaller_radius_inv__side_convex(F0) :- face(F0), side(F0, convex), surface(F0, cylinder).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 94,
+   "id": "q1822",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1659
+  },
+  {
+   "index": "q1610",
+   "query": "ex_equal_length__convexity_convex(E0) :- face(F0), adjacent(F0, F1, E0), smaller_radius(F0, F1).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 95,
+   "id": "q1610",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1658
+  },
+  {
+   "index": "q1611",
+   "query": "ex_equal_length__curve_line(E0) :- face(F0), adjacent(F0, F1, E0), smaller_radius(F0, F1).",
+   "kind": "claudien",
+   "equivalent": [],
+   "step": 96,
+   "id": "q1611",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1657
+  },
+  {
+   "index": "w345",
+   "query": "?- adjacent(F0, F1, E0), convexity(E0, convex), smaller_radius(F0, F1).",
+   "kind": "warmr",
+   "equivalent": [
+    "w699"
+   ],
+   "step": 97,
+   "id": "w345",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1656
+  },
+  {
+   "index": "w46",
+   "query": "?- adjacent(F0, F1, E0), smaller_radius(F0, F1).",
+   "kind": "warmr",
+   "equivalent": [
+    "q800",
+    "w1592",
+    "w464",
+    "w466",
+    "w527",
+    "w680",
+    "q561",
+    "q562",
+    "q563",
+    "q564",
+    "q565",
+    "q2405",
+    "q2406"
+   ],
+   "step": 98,
+   "id": "w46",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1655
+  },
+  {
+   "index": "w24",
+   "query": "?- adjacent(F0, F1, E0), congruent(F0, F1).",
+   "kind": "warmr",
+   "equivalent": [
+    "q259",
+    "w1145",
+    "w252",
+    "w254",
+    "w259",
+    "w261",
+    "w419",
+    "w610"
+   ],
+   "step": 99,
+   "id": "w24",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1654
+  },
+  {
+   "index": "w260",
+   "query": "?- adjacent(F0, F1, E0), congruent(F0, F1), same_area(F0, F2).",
+   "kind": "warmr",
+   "equivalent": [
+    "w262",
+    "w278",
+    "w280",
+    "w611"
+   ],
+   "step": 100,
+   "id": "w260",
+   "objective": 1.4410050157821215,
+   "map": 0.9288352198080002,
+   "rho": 0.5121697959741214,
+   "evaluated": 1653
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+seed 0: test families: mAP 0.967  P@1 1.000  rho 0.436
+seed 1: test families: mAP 0.968  P@1 1.000  rho 0.444
+seed 2: test families: mAP 0.970  P@1 1.000  rho 0.439

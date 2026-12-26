@@ -1,0 +1,24 @@
+{
+ "steps": 200,
+ "seed": 0,
+ "sources": "entities,experimental_results/2026-12-26_role_selection/diagnostics/drop_one/programs/only_plane_gap.pl",
+ "base": true,
+ "eval_split": "val",
+ "train_split": "fit",
+ "map": 0.9629874179929171,
+ "p1": 1.0,
+ "rho": 0.46076754385964913,
+ "per_family_map": {
+  "collar": 0.9999999999999997,
+  "pocket_plate": 0.857075046210617,
+  "u_channel": 0.9999999999999998,
+  "washer": 0.9948746257610521
+ },
+ "per_family_rho": {
+  "collar": 0.26868421052631575,
+  "pocket_plate": 0.4451754385964913,
+  "u_channel": 0.6148245614035087,
+  "washer": 0.5143859649122808
+ },
+ "train_seconds": 301.6
+}

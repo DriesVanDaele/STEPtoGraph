@@ -1,0 +1,24 @@
+{
+ "steps": 200,
+ "seed": 0,
+ "sources": "entities,experimental_results/2026-12-26_role_selection/diagnostics/drop_one/programs/without_body.pl",
+ "base": true,
+ "eval_split": "val",
+ "train_split": "fit",
+ "map": 0.9639313796363247,
+ "p1": 1.0,
+ "rho": 0.47848684210526315,
+ "per_family_map": {
+  "collar": 0.9999999999999997,
+  "pocket_plate": 0.857075046210617,
+  "u_channel": 0.9999999999999997,
+  "washer": 0.9986504723346826
+ },
+ "per_family_rho": {
+  "collar": 0.24745614035087718,
+  "pocket_plate": 0.48473684210526324,
+  "u_channel": 0.6663157894736842,
+  "washer": 0.515438596491228
+ },
+ "train_seconds": 249.4
+}

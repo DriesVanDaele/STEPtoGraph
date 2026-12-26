@@ -1,0 +1,204 @@
+<h1
+id="popper-can-the-hand-written-patterns-be-learned-from-the-primitives-2026-12-23">Popper:
+can the hand-written patterns be learned from the primitives?
+(2026-12-23)</h1>
+<p>Step 3 of the pattern-learning plan. Can Popper learn the core
+definitions of the frozen hand-written set
+(<code>relational/patterns_handwritten.pl</code>) from examples, over
+the same background knowledge Claudien uses
+(<code>relational/primitives.pl</code> via
+<code>relational/ground.pl</code>)? This tests the background knowledge
+(are the right primitives there?) before open-ended discovery.</p>
+<h2 id="set-up">Set-up</h2>
+<ul>
+<li>Popper 5.0.0 (git main), clingo 5.8.3, SWI-Prolog 9.2.9. It is
+installed in a separate venv, <code>~/.venvs/popper</code>, made from
+the smartem env’s python 3.14. The <code>janus_swi</code> package only
+builds under GCC 15 with
+<code>CFLAGS=-Wno-error=incompatible-pointer-types</code>.</li>
+<li>Script: <code>relational/popper_tasks.py</code>.
+<code>PYTHONPATH=$PWD ~/.venvs/popper/bin/python -m relational.popper_tasks --out experimental_results/2026-12-23_popper/tasks [--targets ...]</code></li>
+<li>Data:
+<ul>
+<li>train: 3 parts per family (parts 00–02) plus the even synthetic
+parts (94 parts);</li>
+<li>test: parts 10–12 per family plus the odd synthetic parts (94 parts,
+disjoint).</li>
+</ul></li>
+<li>Examples: the instances of the frozen patterns. Positives are the
+faces (or pairs) the frozen set reports. Negatives are the other faces
+(or, for pairs, the other pairs of holes and bosses).</li>
+<li>Background knowledge, flattened to what Popper takes (no constants
+as arguments):
+<ul>
+<li><code>surface_cylinder(F)</code>, <code>side_concave(F)</code>,
+<code>convexity_smooth(E)</code>, <code>curve_circle(E)</code>, …;</li>
+<li>the relations of the Claudien bias, size comparisons included;</li>
+<li>edge counts <code>n_smooth_edges(F, N)</code> (and convex,
+concave);</li>
+<li><code>zero(N)</code> and <code>at_least_two(N)</code>.</li>
+</ul></li>
+<li>Bias: up to 5 variables and 6 body literals. Timeout 600 s per
+target. Popper runs noise-free (perfect fit), with its default size
+minimisation.</li>
+<li>Peak memory is 0.5 GB. All five targets take about 15 minutes.</li>
+<li>Files: per target,
+<code>tasks/&lt;target&gt;/{bk,exs,bias}.pl</code>.
+<code>tasks/results.json</code> has the program, the time, and
+precision/recall on train and test. The logs are <code>run.log</code>
+and <code>run2.log</code> (see Notes).</li>
+</ul>
+<h2 id="results">Results</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>target</th>
+<th>learned program</th>
+<th>test P / R</th>
+<th>the hand-written definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hole</td>
+<td><code>hole(F) :- surface_cylinder(F), side_concave(F), n_smooth_edges(F, N), zero(N).</code></td>
+<td>1.00 / 1.00 (243)</td>
+<td>same: concave cylinder without tangent edges</td>
+</tr>
+<tr>
+<td>boss</td>
+<td><code>boss(F) :- surface_cylinder(F), side_convex(F), n_smooth_edges(F, N), zero(N).</code></td>
+<td>1.00 / 1.00 (72)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>family pair</td>
+<td><code>same_family(F, G) :- same_radius(F, G), parallel(F, G).</code>
+(5 s)</td>
+<td>1.00 / 1.00 (1282)</td>
+<td>same: equal radius, parallel axes</td>
+</tr>
+<tr>
+<td>blind floor</td>
+<td><code>blind_floor(H, G) :- adjacent(H, G, E), n_convex_edges(G, N), zero(N).</code></td>
+<td>1.00 / 1.00 (12)</td>
+<td>different: concave edge to a plane whose normal is parallel to the
+axis</td>
+</tr>
+<tr>
+<td>fillet</td>
+<td>two clauses (below), timeout</td>
+<td>1.00 / 1.00 (61)</td>
+<td>different: cylinder, torus or sphere with &gt;= 2 tangent edges</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p><strong>hole, boss, same_family</strong> come back exactly, as
+the smallest consistent programs. They generalise to unseen parts
+without error.</p></li>
+<li><p><strong>blind_floor</strong> fits, but by a shortcut: “the face
+next to the hole that has no convex edges”. There were only 4 training
+positives, and on these benchmarks a hole floor is the only such
+neighbour. It would fail on a floor that meets a convex edge, e.g. a
+pocket floor with a chamfered rim. More varied examples should force the
+geometric definition, which is expressible (<code>adjacent</code>,
+<code>convexity_concave</code>, <code>surface_plane</code>, and
+<code>parallel</code>, since parallel compares the cylinder’s axis with
+the plane’s normal).</p></li>
+<li><p><strong>fillet</strong> fits, but with an odd program found under
+the timeout:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode prolog"><code class="sourceCode prolog"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>fillet(<span class="dt">F</span>) <span class="kw">:-</span> adjacent(<span class="dt">F</span><span class="kw">,</span> <span class="dt">G</span><span class="kw">,</span> <span class="dt">E</span>)<span class="kw">,</span> convexity_smooth(<span class="dt">E</span>)<span class="kw">,</span> curve_circle(<span class="dt">E</span>)<span class="kw">,</span> same_radius(<span class="dt">G</span><span class="kw">,</span> <span class="dt">H</span>)<span class="kw">.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>fillet(<span class="dt">F</span>) <span class="kw">:-</span> surface_cylinder(<span class="dt">F</span>)<span class="kw">,</span> n_smooth_edges(<span class="dt">F</span><span class="kw">,</span> <span class="dt">N</span>)<span class="kw">,</span> n_smooth_edges(<span class="dt">T</span><span class="kw">,</span> <span class="dt">N</span>)<span class="kw">,</span> surface_torus(<span class="dt">T</span>)<span class="kw">.</span></span></code></pre></div>
+<p>The definition needs three clauses: cylinder, torus or sphere, each
+with <code>n_smooth_edges(F, N), at_least_two(N)</code>, 12 literals.
+Popper prefers the smaller program, which happens to be consistent on
+this data. This is the expected weakness of size as the only criterion;
+more examples or a type-level <code>curved(F)</code> primitive would let
+the intended definition win.</p></li>
+</ul>
+<h2
+id="what-is-not-expressible-in-poppers-language-no-aggregates-no-negation-in-bodies">What
+is not expressible in Popper’s language (no aggregates, no negation in
+bodies)</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>hand-written pattern</th>
+<th>what it needs</th>
+<th>where it can go</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hole_end(through)</td>
+<td>negation (“no floor”)</td>
+<td>Claudien constraints; a negation-capable learner</td>
+</tr>
+<tr>
+<td>bevel</td>
+<td>counting under a condition (&gt;= 2 convex edges with a non-right
+dihedral)</td>
+<td>a counting primitive in the BK</td>
+</tr>
+<tr>
+<td>family(N), coaxial(Kinds), congruent_group</td>
+<td>sets: groups and their size</td>
+<td>BK aggregates such as <code>classes/3</code>; learn over group
+entities</td>
+</tr>
+<tr>
+<td>circular_pattern, linear_pattern</td>
+<td>sets plus geometry (on a circle, equally spaced)</td>
+<td>BK aggregates (<code>regular_polygon</code>,
+<code>equal_gaps</code>) as primitives over groups</td>
+</tr>
+<tr>
+<td>plane_gap</td>
+<td>ordering of parallel planes, differences of numbers</td>
+<td>a numeric primitive (NumSynth-style constants)</td>
+</tr>
+<tr>
+<td>surface(…) / adjacency(…)</td>
+<td>none: these are descriptors of every face/edge, not concepts</td>
+<td>already primitive</td>
+</tr>
+</tbody>
+</table>
+<p>These patterns are expressible only once the background knowledge
+contains set-level entities (groups of congruent faces, rings, rows).
+That matches the plan’s view that aggregates are background predicates,
+not learned concepts.</p>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Popper keeps state between calls in one process. In the first run,
+every target after the first long one failed in a few seconds with
+<code>KeyError: ('neg_fact', (0, 0))</code>. <code>learn()</code> now
+runs each target in a fresh process. <code>run2.log</code> is the rerun
+of <code>blind_floor</code> and <code>same_family</code> after that fix
+(<code>--targets</code>).</li>
+<li>blind_floor could use the learned <code>hole/1</code> as extra
+background knowledge. It did not need it, because every negative pair
+already starts with a hole.</li>
+</ul>
+<h2 id="next">Next</h2>
+<ul>
+<li>More varied examples (ABC, NIST) for the shortcut cases
+(blind_floor, fillet).</li>
+<li>Group-level primitives (congruent groups, rings, rows) so the
+pattern-of-features definitions become learnable.</li>
+<li>MaxSynth (noisy mode) once the examples come from data rather than
+from the frozen set.</li>
+</ul>

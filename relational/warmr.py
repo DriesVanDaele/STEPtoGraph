@@ -137,11 +137,7 @@ class Tiny:
     def __init__(self, lits):
         self.ext = defaultdict(set)
         for p, args in lits:
-            self.ext[p].add(args)
-            if p in C.REL and C.REL[p][1]:
-                self.ext[p].add(args[::-1])
-            if p == "adjacent":
-                self.ext[p].add((args[1], args[0], args[2]))
+            self.ext[p] |= C.variants(p, args)
         self.idx = {}
 
     index_multi = C.Model.index_multi
@@ -189,9 +185,13 @@ class Serial:
         pass
 
 
-def _worker(conn, parts, idx):
+def _worker(conn, parts, idx, rels=()):
     """Grounds its own parts (every jobs-th one) and answers batches of queries
-    with masks over the global part indices."""
+    with masks over the global part indices. rels: the optional relations of
+    the parent's language (a spawned process starts with the default one)."""
+    extra = [r for r in rels if r not in C.REL]
+    if extra:
+        C.with_relations(extra)
     models = C.ground([parts[i] for i in idx], jobs=1)
     ms = [(i, models[parts[i]]) for i in idx]
     conn.send("ready")
@@ -220,7 +220,7 @@ class Parallel:
         self.n, self.conns, self.procs = len(parts), [], []
         for k in range(jobs):
             a, b = ctx.Pipe()
-            pr = ctx.Process(target=_worker, args=(b, list(parts), list(range(k, len(parts), jobs))),
+            pr = ctx.Process(target=_worker, args=(b, list(parts), list(range(k, len(parts), jobs)), tuple(C.REL)),
                              daemon=True)
             pr.start()
             self.conns.append(a)
@@ -489,7 +489,11 @@ def main():
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--closed-from", default="",
                     help="only compute OUT/closed.json from an earlier queries.json(.gz)")
+    ap.add_argument("--with", dest="with_rels", default="",
+                    help="optional relations to add to the language, comma-separated (claudien.EXTRA_REL: between)")
     a = ap.parse_args()
+    if a.with_rels:
+        C.with_relations(a.with_rels.split(","))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     if a.closed_from:

@@ -1,0 +1,61 @@
+{
+ "sources": "vocabulary",
+ "roles": "experimental_results/2026-12-25_claudien_roles/both/roles.txt",
+ "role_measures": true,
+ "seed": 2,
+ "steps": 200,
+ "parts": [
+  "mdl20_vocabulary_s0/roles.txt",
+  "fl20_vocabulary_s0/roles.txt"
+ ],
+ "map": 0.9663707559261786,
+ "p1": 1.0,
+ "rho": 0.45614035087719296,
+ "per_family_map": {
+  "bolt": 0.9999999999999997,
+  "cam": 0.9999999999999997,
+  "gear": 0.9509609760880384,
+  "hex_nut": 0.9999999999999997,
+  "housing": 0.9818014136838416,
+  "l_bracket": 0.7982036576375495,
+  "pillow_block": 0.9999999999999997,
+  "z_bracket": 0.9999999999999997
+ },
+ "per_family_rho": {
+  "bolt": 0.4419298245614035,
+  "cam": 0.522280701754386,
+  "gear": 0.5159649122807017,
+  "hex_nut": 0.3274561403508772,
+  "housing": 0.3687719298245614,
+  "l_bracket": 0.49973684210526315,
+  "pillow_block": 0.4776315789473684,
+  "z_bracket": 0.49535087719298243
+ },
+ "train_seconds": 496.5,
+ "before_role_column_fix": {
+  "map": 0.9698043978111102,
+  "p1": 1.0,
+  "rho": 0.43947368421052635,
+  "per_family_map": {
+   "bolt": 0.9999999999999997,
+   "cam": 0.9999999999999997,
+   "gear": 0.9142234158218819,
+   "hex_nut": 0.9999999999999997,
+   "housing": 0.9996177944862152,
+   "l_bracket": 0.844593972180786,
+   "pillow_block": 0.9999999999999997,
+   "z_bracket": 0.9999999999999997
+  },
+  "per_family_rho": {
+   "bolt": 0.43684210526315786,
+   "cam": 0.4947368421052631,
+   "gear": 0.4640350877192982,
+   "hex_nut": 0.3307894736842105,
+   "housing": 0.3582456140350877,
+   "l_bracket": 0.5050877192982456,
+   "pillow_block": 0.45894736842105266,
+   "z_bracket": 0.4671052631578947
+  }
+ },
+ "role_columns_identical": false
+}

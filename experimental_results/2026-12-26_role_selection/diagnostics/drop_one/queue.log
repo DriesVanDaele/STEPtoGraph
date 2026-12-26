@@ -1,0 +1,12 @@
+without body: val families: mAP 0.964  P@1 1.000  rho 0.478  (train 249 s)
+without bevel: val families: mAP 0.964  P@1 1.000  rho 0.478  (train 264 s)
+without boss: val families: mAP 0.964  P@1 1.000  rho 0.479  (train 349 s)
+without circular_pattern: val families: mAP 0.964  P@1 1.000  rho 0.477  (train 352 s)
+without family: val families: mAP 0.964  P@1 1.000  rho 0.480  (train 289 s)
+without coaxial: val families: mAP 0.964  P@1 1.000  rho 0.479  (train 308 s)
+without hole: val families: mAP 0.963  P@1 1.000  rho 0.475  (train 315 s)
+without fillet: val families: mAP 0.964  P@1 1.000  rho 0.478  (train 330 s)
+without hole_end: val families: mAP 0.963  P@1 1.000  rho 0.476  (train 513 s)
+without linear_pattern: val families: mAP 0.964  P@1 1.000  rho 0.479  (train 537 s)
+without plane_gap: val families: mAP 0.964  P@1 1.000  rho 0.417  (train 441 s)
+done

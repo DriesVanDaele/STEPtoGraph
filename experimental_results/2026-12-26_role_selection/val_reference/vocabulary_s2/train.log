@@ -1,0 +1,6 @@
+step    1: family 0.279  rank 1.719  eps 0.103
+step   50: family 0.382  rank 1.671  eps 0.143
+step  100: family 0.375  rank 1.633  eps 0.176
+step  150: family 0.430  rank 1.633  eps 0.207
+step  200: family 0.219  rank 1.565  eps 0.211
+model: experimental_results/2026-12-26_role_selection/val_reference/vocabulary_s2/model.json

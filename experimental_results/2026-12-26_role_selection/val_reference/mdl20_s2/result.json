@@ -1,0 +1,40 @@
+{
+ "seed": 2,
+ "roles": "experimental_results/2026-12-25_claudien_roles/mdl20_vocabulary_s0/roles.txt",
+ "eval_split": "val",
+ "train_split": "fit",
+ "map": 0.93315849756268,
+ "p1": 1.0,
+ "rho": 0.3719078947368421,
+ "per_family_map": {
+  "collar": 0.9999999999999997,
+  "pocket_plate": 0.7326339902507214,
+  "u_channel": 0.9999999999999997,
+  "washer": 0.9999999999999997
+ },
+ "per_family_rho": {
+  "collar": 0.12192982456140349,
+  "pocket_plate": 0.3950877192982456,
+  "u_channel": 0.49850877192982457,
+  "washer": 0.47210526315789475
+ },
+ "train_seconds": 351.9,
+ "before_role_column_fix": {
+  "map": 0.9320935233264744,
+  "p1": 1.0,
+  "rho": 0.367609649122807,
+  "per_family_map": {
+   "collar": 0.9999999999999997,
+   "pocket_plate": 0.7283740933058988,
+   "u_channel": 0.9999999999999997,
+   "washer": 0.9999999999999997
+  },
+  "per_family_rho": {
+   "collar": 0.12105263157894734,
+   "pocket_plate": 0.40298245614035083,
+   "u_channel": 0.4742982456140351,
+   "washer": 0.47210526315789475
+  }
+ },
+ "role_columns_identical": false
+}

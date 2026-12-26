@@ -42,6 +42,9 @@ pattern "Id|N", the number of instances (as below, without values), or
 a time limit): how many instances a pattern has, and how that grows with the
 part (relational/filter_growth.py).
 
+--limit=N (with --roles or --clauses): a pattern whose roles on a part take
+more than N inferences gets the line "Id|>" there instead.
+
 --roles writes instead, per pattern and entity, "Id:rK|N|mean...|@entity":
 the face or edge plays role K in N of the pattern's instances, and each of
 the pattern's values (as above) averages to mean over those instances, read
@@ -94,6 +97,15 @@ is reflexive in the primitives, not in the language).
 main :-
     current_prolog_flag(argv, [PatFile|Args]),
     partition([A]>>sub_atom(A, 0, _, _, '--'), Args, Opts, Parts),
+    (   member(O, Opts), atom_concat('--limit=', L, O) -> atom_number(L, Limit)
+    ;   Limit = inf ),
+    nb_setval(role_limit, Limit),
+    (   memberchk('--clauses', Opts)
+    ->  read_clauses(PatFile, Cls),
+        forall(member(F, Parts), clause_roles_part(F, Cls))
+    ;   main_patterns(PatFile, Opts, Parts) ).
+
+main_patterns(PatFile, Opts, Parts) :-
     read_patterns(PatFile, Pats),
     ( memberchk('--theta', Opts) -> OI = false ; OI = true ),
     (   memberchk('--schema', Opts)
@@ -132,7 +144,7 @@ prepare(Id, Body, Names, p(Id, Lits, Vs, Types, Order, Auts, Names, Masks)) :-
 %   carries the same quantity (name and variables)
 masks([], _, []).
 masks([L|Ls], Seen, [M|Ms]) :-
-    functor(L, P, _), counterpart(P, Ns),
+    functor(L, P, _), lcounterpart(P, Ns),
     term_variables(L, V0), sort(V0, V),
     foldl(keep(V), Ns, M, Seen, Seen1),
     masks(Ls, Seen1, Ms).
@@ -141,6 +153,15 @@ keep(V, N, Keep, Seen, Seen1) :-
     (   member(N-V1, Seen), V1 == V -> Keep = false, Seen1 = Seen
     ;   Keep = true, Seen1 = [N-V|Seen] ).
 
+%   the type literals face(V), edge(V) of Claudien's clauses: no value
+lbias(face, [face]) :- !.
+lbias(edge, [edge]) :- !.
+lbias(P, Ts) :- bias(P, Ts).
+lcounterpart(P, []) :- memberchk(P, [face, edge]), !.
+lcounterpart(P, Ns) :- counterpart(P, Ns).
+lmeasure(L, []) :- functor(L, P, 1), memberchk(P, [face, edge]), !.
+lmeasure(L, Vs) :- measure(L, Vs).
+
 body_list(B, B) :- is_list(B), !.
 body_list((A, B), [A|Bs]) :- !, body_list(B, Bs).
 body_list(true, []) :- !.
@@ -148,7 +169,7 @@ body_list(A, [A]).
 
 %   a variable's type: the entity type of the argument positions it takes
 var_type(Id, Lits, V, T) :-
-    findall(T0, ( member(L, Lits), L =.. [P|Args], bias(P, Ts),
+    findall(T0, ( member(L, Lits), L =.. [P|Args], lbias(P, Ts),
                   nth1(K, Args, X), X == V, nth1(K, Ts, T0) ), Ts0),
     sort(Ts0, Set),
     (   Set = [T], memberchk(T, [face, edge]) -> true
@@ -162,7 +183,7 @@ order(Ls, VT, Bound, Goals) :-
     map_list_to_pairs(score(Bound), Ls, Scored),
     keysort(Scored, [_-Best|_]),
     exclude(==(Best), Ls, Ls1),
-    Best =.. [P|Args], bias(P, Ts),
+    Best =.. [P|Args], lbias(P, Ts),
     (   nth1(K, Ts, T), memberchk(T, [face, edge]), !, nth1(K, Args, X),
         \+ bound_in(Bound, X)
     ->  Pre = [typed(T, X)], Bound0 = [X|Bound]
@@ -206,9 +227,14 @@ skeleton(Lits, Vs, Is, Sk) :-
     msort(L2, Sk).
 
 normal_literal(L, N) :-
-    L =.. [P, A, B|Rest], symmetric(P, _), !,
-    msort([A, B], [X, Y]), N =.. [P, X, Y|Rest].
+    L =.. [P|As], symmetric(P, Perm), !,
+    args_permuted(Perm, As, Bs),
+    msort([As, Bs], [Cs|_]), N =.. [P|Cs].
 normal_literal(L, L).
+
+%   the arguments As permuted by Perm (no copying: the variables stay shared)
+args_permuted([], _, []).
+args_permuted([K|Ks], As, [X|Xs]) :- nth1(K, As, X), args_permuted(Ks, As, Xs).
 
 % --------------------------------------------------------------------------
 %   Instances
@@ -263,7 +289,16 @@ canonical(Auts, S, C) :-
 roles_part(File, Pats, OI) :-
     load_facts(File),
     format("# ~w~n", [File]),
-    forall(member(P, Pats), roles_pattern(P, OI)).
+    forall(member(P, Pats), limited(P, roles_pattern(P, OI))).
+
+%   --limit=N (--roles, --clauses): a pattern or clause whose roles on the part take
+%   more than N inferences is written "Id|>" instead (deterministic, as --count)
+limited(Item, Goal) :-
+    nb_getval(role_limit, Limit),
+    (   Limit == inf -> call(Goal)
+    ;   call_with_inference_limit(with_output_to(string(Out), Goal), Limit, R),
+        (   R == inference_limit_exceeded -> arg(1, Item, Id), format("~w|>~n", [Id])
+        ;   write(Out) ) ).
 
 %   role of variable K: the least index in its orbit under the automorphisms.
 %   Per role and entity, besides the count, the mean of each of the pattern's
@@ -304,6 +339,123 @@ mean_columns(Rows, [M|Ms]) :-
 mean_text(none, none) :- !.
 mean_text(X, T) :- value_text(X, T).
 
+% --------------------------------------------------------------------------
+%   Claudien's clauses (--clauses): body roles, satisfied or violated
+% --------------------------------------------------------------------------
+%
+%   CLAUSES.pl holds clause(Id, Body, Head) and def(Name, V, Definition)
+%   terms (relational/claudien_features.py --program writes them). Body is
+%   a conjunction of the language's literals and the type literals face(V),
+%   edge(V); Head is false (a constraint), a literal, a disjunction of
+%   literals, X = Y, or a defined atom Name(V), true of V when its
+%   Definition (V's other variables existential) has a solution. Evaluated
+%   as claudien.py does: theta-subsumption (distinct variables may share an
+%   entity), relations between distinct entities. A role is a variable up to
+%   the automorphisms of the whole clause (body and head: a head can break a
+%   symmetry of the body). Per clause, role and entity, two lines
+%
+%       Id:rK:sat|N|mean...|@entity      Id:rK:viol|N|mean...|@entity
+%
+%   N the body solutions (one per orbit) in which the entity plays role K
+%   and the head holds, or fails, and the means of the body's values over
+%   them (as --roles; lines with N = 0 left out).
+
+read_clauses(File, Cls) :-
+    setup_call_cleanup(open(File, read, In), read_clause_terms(In, Ts), close(In)),
+    findall(N-d(V, G), ( member(def(N, V, B), Ts), def_goals(N, V, B, G) ), Defs),
+    findall(C, ( member(clause(Id, B, H, Names), Ts), prepare_clause(Id, B, H, Names, Defs, C) ), Cls).
+
+read_clause_terms(In, Ts) :-
+    read_term(In, T, [variable_names(Names)]),
+    (   T == end_of_file -> Ts = []
+    ;   T = clause(Id, B, H) -> Ts = [clause(Id, B, H, Names)|Rest], read_clause_terms(In, Rest)
+    ;   T = def(_, _, _) -> Ts = [T|Rest], read_clause_terms(In, Rest)
+    ;   throw(error(domain_error(clause_term, T), _)) ).
+
+def_goals(N, V, B, Goals) :-
+    body_list(B, Lits),
+    term_variables(Lits, Vs),
+    maplist(var_type(N, Lits), Vs, Types),
+    order(Lits, Vs-Types, [V], Goals).
+
+prepare_clause(Id, Body, Head, _Names, Defs, cl(Id, Lits, Vs, Types, Order, Auts, Masks, Head, Defs)) :-
+    body_list(Body, Lits),
+    term_variables(Lits, Vs),
+    term_variables(Head, HVs),
+    forall(member(X, HVs), ( member(Y, Vs), X == Y -> true
+                           ; throw(error(domain_error(range_restricted, Id), _)) )),
+    maplist(var_type(Id, Lits), Vs, Types),
+    order(Lits, Vs-Types, [], Order),
+    automorphisms(Lits, Vs, Types, A0),
+    head_skeleton(Head, Vs, Vs, H0),
+    include([P]>>( length(Vs, N), numlist(1, N, Is), copy_term(Vs-Head, Is-H1), permuted_head(P, H1, H2),
+                   head_norm(H2, H3), H3 == H0 ), A0, Auts),
+    masks(Lits, [], Masks).
+
+%   the head with variable K replaced by index P[K], normalised
+head_skeleton(Head, Vs, _, Sk) :-
+    length(Vs, N), numlist(1, N, Is),
+    copy_term(Vs-Head, Is-H1),
+    head_norm(H1, Sk).
+
+permuted_head(P, H, H2) :- mapargs_deep(P, H, H2).
+
+mapargs_deep(P, X, Y) :- integer(X), !, nth1(X, P, Y).
+mapargs_deep(_, X, X) :- atomic(X), !.
+mapargs_deep(P, X, Y) :- X =.. [F|As], maplist(mapargs_deep(P), As, Bs), Y =.. [F|Bs].
+
+head_norm(false, false) :- !.
+head_norm((A ; B), or(L)) :- !, disjuncts((A ; B), Ds), maplist(normal_literal, Ds, Ns), msort(Ns, L).
+head_norm(X = Y, eq(L)) :- !, msort([X, Y], L).
+head_norm(L, N) :- normal_literal(L, N).
+
+disjuncts((A ; B), Ds) :- !, disjuncts(A, Da), disjuncts(B, Db), append(Da, Db, Ds).
+disjuncts(A, [A]).
+
+head_holds(false, _) :- !, fail.
+head_holds((A ; B), Defs) :- !, ( head_holds(A, Defs) -> true ; head_holds(B, Defs) ).
+head_holds(X = Y, _) :- !, X == Y.
+head_holds(L, Defs) :-
+    L =.. [N, V], memberchk(N-d(V0, G0), Defs), !,
+    copy_term(V0-G0, V-G), once(maplist(call, G)).
+head_holds(L, _) :-
+    L =.. [_, A, B|_], atom(A), atom(B), \+ atomic_entity_const(B), !,
+    A \== B, once(primitives:L).
+head_holds(L, _) :- once(primitives:L).
+
+%   the second argument is a constant of the language (surface(F, plane)), not an entity
+atomic_entity_const(B) :- \+ face(B), \+ edge(B).
+
+clause_roles_part(File, Cls) :-
+    load_facts(File),
+    format("# ~w~n", [File]),
+    forall(member(C, Cls), limited(C, clause_roles(C))).
+
+clause_roles(cl(Id, Lits, Vs, Types, Order, Auts, Masks, Head, Defs)) :-
+    canonical_set(Vs, Order, Types, false, Auts, Set),
+    length(Vs, N), numlist(1, N, Ks),
+    findall(K-R, ( member(K, Ks),
+                   aggregate_all(min(J), ( member(P, Auts), nth1(J, P, K) ), R) ), KRs),
+    findall(S-St, ( member(S, Set), copy_term(Vs-Head, S-H),
+                    ( head_holds(H, Defs) -> St = sat ; St = viol ) ), Tagged),
+    findall(R-St-F, ( member(S-St, Tagged), member(K-R, KRs), nth1(K, S, F) ), RFs0),
+    msort(RFs0, RFs),
+    clumped(RFs, Counts),
+    pairs_values(KRs, Rs0), sort(Rs0, Rs),
+    findall((R-St-F)-Vals, ( member(S-St, Tagged), member(P, Auts), permuted(P, S, S1),
+                             values(Lits, Vs, Masks, S1, Vals),
+                             member(R, Rs), nth1(R, S1, F) ), RV0),
+    keysort(RV0, RV),
+    group_pairs_by_key(RV, Groups),
+    forall(member((R-St-F)-C, Counts),
+           ( memberchk((R-St-F)-Valss, Groups), mean_columns(Valss, Means),
+             maplist(mean_text, Means, Ts),
+             atomic_list_concat([Id, ':r', R, ':', St], Role),
+             atom_concat('@', F, At),
+             append([[Role, C], Ts, [At]], Fields),
+             atomic_list_concat(Fields, '|', Line),
+             format("~w~n", [Line]) )).
+
 solution(Vs, Order, _Types, OI, S) :-
     copy_term(Vs-Order, S-Goals),
     maplist(call, Goals),
@@ -327,7 +479,7 @@ permuted(P, S, S1) :-
 
 values(Lits, Vs, Masks, S, Vals) :-
     copy_term(Vs-Lits, S-Ground),
-    maplist(measure, Ground, Vss),
+    maplist(lmeasure, Ground, Vss),
     maplist(kept, Masks, Vss, Kss),
     append(Kss, Vals).
 
@@ -355,7 +507,7 @@ value_text(X, X).
 schema(p(Id, Lits, Vs, _, _, Auts, Names, Masks)) :-
     maplist([N=V]>>(V = '$VAR'(N)), Names),     % print with the file's names
     findall(Col, ( nth1(I, Lits, L), nth1(I, Masks, M), functor(L, P, _),
-                   counterpart(P, Ns), nth1(J, Ns, N), nth1(J, M, true),
+                   lcounterpart(P, Ns), nth1(J, Ns, N), nth1(J, M, true),
                    format(atom(Col), "~W.~w", [L, [numbervars(true)], N]) ),
             Cols),
     length(Auts, NA), length(Vs, NV),

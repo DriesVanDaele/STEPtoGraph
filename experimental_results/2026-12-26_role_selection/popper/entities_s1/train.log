@@ -1,0 +1,6 @@
+step    1: family 0.292  rank 2.019  eps 0.103
+step   50: family 0.561  rank 1.555  eps 0.149
+step  100: family 0.555  rank 1.569  eps 0.158
+step  150: family 0.416  rank 1.534  eps 0.165
+step  200: family 0.613  rank 1.601  eps 0.199
+model: experimental_results/2026-12-26_role_selection/popper/entities_s1/model.json

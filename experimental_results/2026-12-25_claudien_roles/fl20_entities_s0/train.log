@@ -1,0 +1,6 @@
+step    1: family 0.122  rank 2.109  eps 0.103
+step   50: family 0.780  rank 1.581  eps 0.171
+step  100: family 0.549  rank 1.621  eps 0.131
+step  150: family 0.387  rank 1.663  eps 0.112
+step  200: family 0.449  rank 1.635  eps 0.102
+model: experimental_results/2026-12-25_claudien_roles/fl20_entities_s0/model.json

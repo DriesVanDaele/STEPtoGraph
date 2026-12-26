@@ -160,6 +160,11 @@ EPS = 1e-3                    # explains: probability that a non-unifying deriva
 EXACT = (8, 12)               # match: exact while smaller group <= 8 and larger <= 12
 ORBIT_DIGITS = 3              # orbits: copies agree on ln(value) to this many decimals
 SIGN = {"convex": 1.0, "smooth": 0.0, "none": 0.0, "concave": -1.0}   # soft sides
+# argument names of the entity rows, for the column labels of explanations (Parts.columns)
+ARG_NAMES = {"surface": ["kind", "side", "area share", "convex edges", "concave edges", "smooth edges",
+                         "curved neighbours"],
+             "adjacency": ["face kind", "face kind", "convexity"],
+             "face_context": ["side", "convex edges", "concave edges", "smooth edges", "curved neighbours"]}
 KIND = re.compile(r"([a-z_]+)-(convex|concave|none)")
 PARTS_OPTIONS = ("orbits", "count_step", "soft_sides", "size_cost", "joint", "best")
 REPO = Path(__file__).resolve().parent.parent
@@ -186,16 +191,20 @@ class Parts:
 
     def __init__(self, fact_files, patterns=STRUCT, vocab=None, orbits=False, count_step=False, soft_sides=False,
                  size_cost=False, joint=False, best=False, instances=None, base=True, sources=None, roles=None,
-                 role_measures=False):
+                 role_measures=False, role_columns=None):
         sources = ("vocabulary",) if sources is None else tuple(sources)
         derived = self.load_derived(fact_files, sources if base else (), instances)
-        role_of, face_roles, edge_roles, width = self.load_roles(fact_files, roles)
+        role_of, face_roles, edge_roles, width = self.load_roles(fact_files, roles, role_columns)
+        # the role columns, kept in the model: parts read later (similarity, explain) get the
+        # training's columns, so that each column's learned lambda and sigma stay with its role
+        self.role_columns = {"face": face_roles, "edge": edge_roles, "width": width} if roles else None
         rows = []
         self.members = []
         self.size_cost = size_cost
         self.joint = joint
         self.best = best
         self.links = []                        # per part: {adjacency row: (surface row, surface row)}
+        self.columns = {}                      # pattern -> label of each value column (as built)
         assert orbits or not joint, "--joint needs --orbits"
         self.support = [[sup for _, sup, _, _ in derived[str(f)]] for f in fact_files]
         self.fact_files = [str(f) for f in fact_files]
@@ -218,26 +227,39 @@ class Parts:
                         args = (args[1], args[0]) + tuple(args[2:])
                 vals = [round(v, 6) for v in (numeric(a) for a in args) if v is not None]
                 meas = [kind_of(a) == "real" for a in args if numeric(a) is not None]
+                an = ARG_NAMES.get(name, []) if not attached else []
+                if name == "face_context" and soft_sides:
+                    an = an[1:]
+                arg_label = lambda k: an[k] if k < len(an) else f"argument {k + 1}"   # noqa: E731
+                cols = [arg_label(k) for k, a in enumerate(args) if numeric(a) is not None]
+                sign_cols = []
                 sym, signs = [], []
                 for a in (a for a in args if kind_of(a) == "sym"):
                     k = KIND.fullmatch(a) if soft_sides else None
                     if soft_sides and a in SIGN:
                         signs.append(SIGN[a])
+                        sign_cols.append(f"sign of {arg_label(args.index(a))}")
                     elif k:
                         sym.append(k[1])
                         signs.append(SIGN[k[2]])
+                        sign_cols.append(f"sign of {arg_label(args.index(a))}")
                     else:
                         sym.append(a)
                 if attached:
                     sym.extend(undefined)
                 if soft_sides and name == "surface" and signs and signs[0] < 0 and len(vals) >= 3:
                     vals[1], vals[2] = vals[2], vals[1]          # edge counts (vocabulary's surface) relative to the side
+                if soft_sides and name in ("surface", "face_context") and len(cols) >= 3:
+                    k0 = 1 if name == "surface" else 0
+                    cols[k0:k0 + 2] = ["edges convex relative to the face's side",
+                                       "edges concave relative to the face's side"]
                 if roles and not attached and name in ("surface", "adjacency") and dsup:
                     # the entity's roles in the mined patterns: log(1 + instances it takes part in)
                     names = face_roles if name == "surface" else edge_roles
                     have = ents.get(dsup[0], {})
                     vals = vals + [round(math.log1p(have.get(r, (0, []))[0]), 6) for r in names]
                     meas = meas + [False] * len(names)
+                    cols = cols + [f"role {r}: instances" for r in names]
                     if role_measures:
                         # and the means of the pattern's values over those instances, as measurements
                         # (a role the entity lacks, or a value undefined there: the floor, log 1e-4)
@@ -247,6 +269,10 @@ class Parts:
                             vals += [round(math.log(max(float(m), 1e-4)) if m != "none" else math.log(1e-4), 6)
                                      for m in ms]
                             meas += [True] * width[r]
+                            cols += [f"role {r}: mean value {j + 1}" for j in range(width[r])]
+                if name not in self.columns:
+                    self.columns[name] = cols + sign_cols + (["copies: log(1 + n)"] + (["copies: 10 n"] if count_step else [])
+                                                             if orbits else [])
                 copies = 1 if orbits else n
                 for _ in range(copies):
                     inst.append((name, tuple(sym), vals + signs, meas + [False] * len(signs)))
@@ -283,10 +309,13 @@ class Parts:
         self.type_key = {t: k for k, t in types.items()}
 
     @staticmethod
-    def load_roles(fact_files, roles):
+    def load_roles(fact_files, roles, columns=None):
         """attach_measures.pl --roles output -> ({file: {entity: {role: (count, means)}}},
         face role names, edge role names, {role: number of means}), the names sorted: a
-        fixed order of extra values."""
+        fixed order of extra values. columns ({"face", "edge", "width"}, as a trained model
+        stores them): use those role columns instead of the roles found in these files; a
+        role the files lack counts 0, a role the columns lack is left out (it has no
+        learned parameters)."""
         if not roles:
             return {}, [], [], {}
         from relational.kernel import parse_instances
@@ -302,6 +331,8 @@ class Parts:
                 width[d[0]] = max(width.get(d[0], 0), len(d) - 2)
                 (fr if sup[0].startswith("f") else er).add(d[0])
             out[str(f)] = ent
+        if columns:
+            return out, list(columns["face"]), list(columns["edge"]), dict(columns["width"])
         return out, sorted(fr), sorted(er), width
 
     @staticmethod
@@ -806,9 +837,15 @@ def explain_pair(model, parts, a, b, self_terms):
         ra, rb = parts.groups[a].get(t, []), parts.groups[b].get(t, [])
         matches, paired = [], (set(), set())      # copies that got a partner
         if name in JOINT:
-            for x, y, pr, u in joint.get(t, []):
-                matches.append([x, y, round(pr, 4), round(u, 4), 0])
-            best_rows = ({int(r) for r in ra}, {int(r) for r in rb})
+            # the entity-level view is the joint correspondence: a pair counts as matched
+            # (with --best) when its own gain is positive, else it is a counterpart the joint
+            # objective proposes (for its edges) that is too different to match; without
+            # --best its orbits' marginal. The instances' matched values below follow from
+            # these pairs, so pairs and flags never disagree.
+            for x, y, pr, u, g in joint.get(t, []):
+                p = (1.0 if g is not None and g > 0 else 0.0) if parts.best else pr
+                matches.append([x, y, round(p, 4), round(u, 4), 0])
+            best_rows = None
         else:
             for o, (i, j, pr, u) in enumerate(best):
                 matches += [[x, y, round(pr, 4), round(u, 4), o] for x, y in copy_pairs(ma[i], mb[j], xa, xb)]
@@ -817,13 +854,32 @@ def explain_pair(model, parts, a, b, self_terms):
             paired[0].add(x)
             paired[1].add(y)
 
-        def side(mem, mt, pd, rows):
+        def rows_of(p, rs):
+            """The matcher's rows of a joint type: [derive positions, values, measurement flags
+            as a string of M (measurement) and S (structure)], values as compared (log scale)."""
+            out_ = []
+            for r in rs.tolist() if len(rs) else []:
+                n_ = int(parts.tok[p, r, 2])
+                out_.append([parts.members[p][r], [round(float(v), 6) for v in parts.tok[p, r, 3:3 + n_]],
+                             "".join("M" if f_ else "S" for f_ in parts.meas[p, r, :n_].tolist())])
+            return out_
+
+        def side(mem, mt, pd, rows, k):
+            if rows is None:                   # joint types: P(matched) from the exported pairs
+                got = defaultdict(float)
+                for m_ in matches:
+                    got[m_[k]] += m_[2]
+                return [[q, round(min(1.0, got[q]), 4)] for r, _ in mt for q in mem[r]]
             return [[q, round(x, 4) if r not in rows or q in pd else 0.0] for r, x in mt for q in mem[r]]
         out.append({"pattern": name, "sym": list(sym), "a": sum(len(ma[int(r)]) for r in ra),
                     "b": sum(len(mb[int(r)]) for r in rb), "orbits": [len(ra), len(rb)], "contrib": float(c),
                     "exact": min(len(ra), len(rb)) <= EXACT[0] and max(len(ra), len(rb)) <= EXACT[1],
-                    "matches": matches, "pa": side(ma, matched[0], paired[0], best_rows[0]),
-                    "pb": side(mb, matched[1], paired[1], best_rows[1])})
+                    "matches": matches,
+                    "pa": side(ma, matched[0], paired[0], best_rows and best_rows[0], 0),
+                    "pb": side(mb, matched[1], paired[1], best_rows and best_rows[1], 1),
+                    **({"rows": [rows_of(a, ra if len(ra) else torch.tensor([], dtype=torch.long)),
+                                 rows_of(b, rb if len(rb) else torch.tensor([], dtype=torch.long))]}
+                       if name in JOINT else {})})
     out.sort(key=lambda x: x["contrib"])
     return out
 
@@ -833,8 +889,11 @@ TIE = 1e-3                             # joint: position tie-break weight (per u
 
 
 def joint_correspondence(parts, a, b, tables, xa, xb, iters=20):
-    """{type: [(derive pos in A, derive pos in B, marginal, unify)]} for the surface
-    (face) and adjacency (edge) types, from the joint objective (module docstring)."""
+    """{type: [(derive pos in A, derive pos in B, marginal, unify, gain)]} for the surface
+    (face) and adjacency (edge) types, from the joint objective (module docstring). The
+    marginal is the orbit-level matching's for the two instances' orbits; gain is the
+    pair's own (its unify and size against eps, without the bonus of its edges, which
+    may be what made the joint objective pair it)."""
     from scipy.optimize import linear_sum_assignment
 
     def index(p):
@@ -924,9 +983,9 @@ def joint_correspondence(parts, a, b, tables, xa, xb, iters=20):
     out = defaultdict(list)
     for f, g in best.items():
         (t, r, q), (_, r2, q2) = FA[f], FB[g]
-        out[t].append((q, q2, lookup(t, r, r2, 3), lookup(t, r, r2, 4)))
+        out[t].append((q, q2, lookup(t, r, r2, 3), lookup(t, r, r2, 4), lookup(t, r, r2, 2)))
     for (t, r, q), (_, r2, q2), _ in edge_pairs(best):
-        out[t].append((q, q2, lookup(t, r, r2, 3), lookup(t, r, r2, 4)))
+        out[t].append((q, q2, lookup(t, r, r2, 3), lookup(t, r, r2, 4), lookup(t, r, r2, 2)))
     return out
 
 
@@ -969,6 +1028,7 @@ def parts_options(args, meta):
     opts["sources"] = src.split(",") if src else meta.get("sources", ["vocabulary"])
     opts["roles"] = getattr(args, "roles", None) or meta.get("roles")
     opts["role_measures"] = bool(getattr(args, "role_measures", False) or meta.get("role_measures", False))
+    opts["role_columns"] = meta.get("role_columns")
     return opts
 
 
@@ -1021,15 +1081,17 @@ def explain(args):
     info = {"eps": math.exp(m.log_eps.item()), "exact": list(EXACT), "patterns": m.patterns,
             **parts_options(args, meta),
             "lambda": torch.sigmoid(m.lam).tolist(), "sigma": torch.exp(m.sig).tolist(),
+            "columns": parts.columns,
             "model": args.model, "trained": bool(meta.get("trained"))}
     Path(args.out).write_text(json.dumps({"model": info, "groups": out}))
 
 
 def train(args):
     from relational.soft_kernel import batch_loss, family_data
-    parts_meta, files, fam, dist = family_data("train")
+    parts_meta, files, fam, dist = family_data(getattr(args, "train_split", "train"))
     opts = parts_options(args, {})
     parts = Parts(files, None if args.patterns == "all" else STRUCT, **opts)
+    opts["role_columns"] = parts.role_columns
     model = fit_model(None, parts)
     sim = Similarity(model, args.rule)
     init = {k: v.detach().clone() for k, v in model.named_parameters()}
@@ -1049,7 +1111,7 @@ def train(args):
                   flush=True)
     model.save(args.out, {"rule": args.rule, "patterns_set": args.patterns, "trained": args.steps > 0,
                           **opts,
-                          "setting": {"steps": args.steps, "rank_weight": args.rank_weight, "l2": args.l2,
+                          "setting": {"train_split": args.train_split, "steps": args.steps, "rank_weight": args.rank_weight, "l2": args.l2,
                                       "lr": args.lr, "seed": args.seed}})
     print(f"model: {args.out}")
 
@@ -1120,6 +1182,9 @@ def main():
     t.add_argument("--l2", type=float, default=1e-3)
     t.add_argument("--lr", type=float, default=0.03)
     t.add_argument("--seed", type=int, default=0)
+    t.add_argument("--train-split", default="train", choices=["train", "fit"],
+                   help="families to train on: the 14 training families, or the 10 'fit' families "
+                        "(simbench.families.data.VAL_FAMILIES held out for validation)")
     t.add_argument("--out", required=True)
     t.add_argument("--orbits", action="store_true", help="match identical instances as one orbit")
     t.add_argument("--count-step", action="store_true", help="orbits: any count difference costs alike")

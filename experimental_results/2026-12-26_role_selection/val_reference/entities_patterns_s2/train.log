@@ -1,0 +1,6 @@
+step    1: family 0.319  rank 1.704  eps 0.103
+step   50: family 0.411  rank 1.672  eps 0.143
+step  100: family 0.393  rank 1.643  eps 0.178
+step  150: family 0.442  rank 1.638  eps 0.214
+step  200: family 0.247  rank 1.591  eps 0.217
+model: experimental_results/2026-12-26_role_selection/val_reference/entities_patterns_s2/model.json

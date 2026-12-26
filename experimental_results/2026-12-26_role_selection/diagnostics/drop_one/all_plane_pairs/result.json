@@ -1,0 +1,24 @@
+{
+ "steps": 200,
+ "seed": 0,
+ "sources": "entities,experimental_results/2026-12-26_role_selection/diagnostics/drop_one/programs/all_plane_pairs.pl",
+ "base": true,
+ "eval_split": "val",
+ "train_split": "fit",
+ "map": 0.967004844156335,
+ "p1": 1.0,
+ "rho": 0.45971491228070177,
+ "per_family_map": {
+  "collar": 0.9999999999999997,
+  "pocket_plate": 0.8732279628468138,
+  "u_channel": 0.9999999999999997,
+  "washer": 0.9947914137785265
+ },
+ "per_family_rho": {
+  "collar": 0.2592982456140351,
+  "pocket_plate": 0.43605263157894736,
+  "u_channel": 0.6285087719298245,
+  "washer": 0.515
+ },
+ "train_seconds": 233.8
+}

@@ -1,0 +1,40 @@
+{
+ "seed": 1,
+ "roles": "experimental_results/2026-12-26_role_selection/popper/roles.txt",
+ "eval_split": "val",
+ "train_split": "fit",
+ "map": 0.9642687615526542,
+ "p1": 1.0,
+ "rho": 0.37697368421052635,
+ "per_family_map": {
+  "collar": 0.9999999999999997,
+  "pocket_plate": 0.8570750462106173,
+  "u_channel": 0.9999999999999998,
+  "washer": 0.9999999999999998
+ },
+ "per_family_rho": {
+  "collar": 0.12807017543859647,
+  "pocket_plate": 0.40403508771929825,
+  "u_channel": 0.5070175438596491,
+  "washer": 0.46877192982456145
+ },
+ "train_seconds": 282.3,
+ "before_role_column_fix": {
+  "map": 0.9642687615526542,
+  "p1": 1.0,
+  "rho": 0.3787719298245614,
+  "per_family_map": {
+   "collar": 0.9999999999999997,
+   "pocket_plate": 0.8570750462106173,
+   "u_channel": 0.9999999999999998,
+   "washer": 0.9999999999999998
+  },
+  "per_family_rho": {
+   "collar": 0.11596491228070176,
+   "pocket_plate": 0.4112280701754386,
+   "u_channel": 0.5191228070175438,
+   "washer": 0.46877192982456145
+  }
+ },
+ "role_columns_identical": false
+}

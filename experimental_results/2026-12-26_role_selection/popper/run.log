@@ -1,0 +1,180 @@
+ground 200 parts: 14 s
+8.7s Generating partial hypotheses of size: 3
+8.7s Generating partial hypotheses of size: 4
+9.2s ********************
+9.2s New best hypothesis:
+9.2s tp:3 fn:3 tn:54 fp:0 size:4
+9.2s fam(V0):- surface_cone(V1),part_face(V0,V1),congruent(V1,V2).
+9.2s ********************
+9.4s Generating partial hypotheses of size: 5
+25.8s Generating partial hypotheses of size: 6
+600.6s TIMEOUT OF 600 SECONDS EXCEEDED
+flange: 602 s  {'tp': 5, 'fp': 0, 'fn': 9, 'precision': 1.0, 'recall': 0.35714285714285715}
+fam(V0):- part_face(V0,V1),congruent(V1,V2),surface_cone(V1).
+6.5s Generating partial hypotheses of size: 3
+6.5s Generating partial hypotheses of size: 4
+6.8s ********************
+6.8s New best hypothesis:
+6.8s tp:6 fn:0 tn:54 fp:0 size:4
+6.8s fam(V0):- part_face(V0,V1),smaller_radius(V1,V2),perpendicular(V1,V2).
+6.8s ********************
+hinge: 7 s  {'tp': 14, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0}
+fam(V0):- perpendicular(V1,V2),smaller_radius(V1,V2),part_face(V0,V1).
+5.7s Generating partial hypotheses of size: 3
+5.8s Generating partial hypotheses of size: 4
+6.2s Generating partial hypotheses of size: 5
+7.3s ********************
+7.3s New best hypothesis:
+7.3s tp:2 fn:4 tn:54 fp:0 size:5
+7.3s fam(V0):- part_face(V0,V1),side_convex(V1),congruent(V1,V3),perpendicular(V1,V2).
+7.3s ********************
+14.6s Generating partial hypotheses of size: 6
+316.2s Generating partial hypotheses of size: 7
+600.3s TIMEOUT OF 600 SECONDS EXCEEDED
+hole_plate: 601 s  {'tp': 5, 'fp': 0, 'fn': 9, 'precision': 1.0, 'recall': 0.35714285714285715}
+fam(V0):- side_convex(V1),congruent(V1,V3),perpendicular(V1,V2),part_face(V0,V1).
+5.3s Generating partial hypotheses of size: 3
+5.3s ********************
+5.3s New best hypothesis:
+5.3s tp:4 fn:2 tn:54 fp:0 size:3
+5.3s fam(V0):- surface_torus(V1),part_face(V0,V1).
+5.3s ********************
+5.3s Generating partial hypotheses of size: 4
+5.7s Generating partial hypotheses of size: 5
+5.7s ********************
+5.7s New best hypothesis:
+5.7s tp:6 fn:0 tn:54 fp:0 size:5
+5.7s fam(V0):- part_face(V0,V1),smaller_radius(V2,V1),adjacent(V1,V2,V4),congruent(V2,V3).
+5.7s ********************
+knob: 6 s  {'tp': 14, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0}
+fam(V0):- adjacent(V1,V2,V4),smaller_radius(V2,V1),part_face(V0,V1),congruent(V2,V3).
+5.2s Generating partial hypotheses of size: 3
+5.3s Generating partial hypotheses of size: 4
+5.6s Generating partial hypotheses of size: 5
+5.7s ********************
+5.7s New best hypothesis:
+5.7s tp:1 fn:5 tn:54 fp:0 size:5
+5.7s fam(V0):- part_edge(V0,V1),adjacent(V2,V3,V1),perpendicular(V2,V3),side_concave(V2).
+5.7s ********************
+5.7s ********************
+5.7s New best hypothesis:
+5.7s tp:6 fn:0 tn:54 fp:0 size:5
+5.7s fam(V0):- part_edge(V0,V1),adjacent(V2,V3,V1),parallel(V2,V3),coplanar(V2,V4).
+5.7s ********************
+lid: 6 s  {'tp': 14, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0}
+fam(V0):- parallel(V2,V3),coplanar(V2,V4),adjacent(V2,V3,V1),part_edge(V0,V1).
+6.5s Generating partial hypotheses of size: 3
+6.6s Generating partial hypotheses of size: 4
+6.6s ********************
+6.6s New best hypothesis:
+6.6s tp:3 fn:3 tn:54 fp:0 size:4
+6.6s fam(V0):- part_face(V0,V1),same_area(V1,V2),perpendicular(V1,V2).
+6.6s ********************
+7.0s Generating partial hypotheses of size: 5
+15.1s Generating partial hypotheses of size: 6
+18.8s ********************
+18.8s New best hypothesis:
+18.8s tp:6 fn:0 tn:54 fp:0 size:6
+18.8s fam(V0):- part_face(V0,V1),coplanar(V1,V2),adjacent(V2,V4,V5),convexity_convex(V5),coplanar(V3,V4).
+18.8s ********************
+profile: 19 s  {'tp': 14, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0}
+fam(V0):- convexity_convex(V5),coplanar(V3,V4),part_face(V0,V1),adjacent(V2,V4,V5),coplanar(V1,V2).
+5.0s Generating partial hypotheses of size: 3
+5.0s Generating partial hypotheses of size: 4
+5.1s ********************
+5.1s New best hypothesis:
+5.1s tp:6 fn:0 tn:54 fp:0 size:4
+5.1s fam(V0):- part_face(V0,V1),same_area(V1,V2),smaller_radius(V1,V2).
+5.1s ********************
+ground 200 parts: 8 s
+7.8s Generating partial hypotheses of size: 3
+7.8s Generating partial hypotheses of size: 4
+7.8s ********************
+7.8s New best hypothesis:
+7.8s tp:3 fn:3 tn:54 fp:0 size:4
+7.8s fam(V0):- part_face(V0,V1),congruent(V1,V2),adjacent(V1,V2,V3).
+7.8s ********************
+8.4s Generating partial hypotheses of size: 5
+19.8s Generating partial hypotheses of size: 6
+56.5s ********************
+56.5s New best hypothesis:
+56.5s tp:6 fn:0 tn:54 fp:0 size:6
+56.5s fam(V0):- part_edge(V0,V1),convexity_convex(V1),adjacent(V3,V4,V1),coplanar(V2,V3),coplanar(V4,V5).
+56.5s ********************
+profile: 57 s  {'tp': 14, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0, 'over_limit': []}
+fam(V0):- convexity_convex(V1),part_edge(V0,V1),coplanar(V2,V3),coplanar(V4,V5),adjacent(V3,V4,V1).
+2.8s Generating partial hypotheses of size: 3
+2.8s Generating partial hypotheses of size: 4
+3.0s ********************
+3.0s New best hypothesis:
+3.0s tp:6 fn:0 tn:54 fp:0 size:4
+3.0s fam(V0):- part_face(V0,V1),same_area(V1,V2),smaller_radius(V1,V2).
+3.0s ********************
+pulley: 3 s  {'tp': 14, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0, 'over_limit': []}
+fam(V0):- part_face(V0,V1),smaller_radius(V1,V2),same_area(V1,V2).
+2.4s Generating partial hypotheses of size: 3
+2.4s Generating partial hypotheses of size: 4
+2.6s Generating partial hypotheses of size: 5
+4.6s ********************
+4.6s New best hypothesis:
+4.6s tp:6 fn:0 tn:54 fp:0 size:5
+4.6s fam(V0):- part_face(V0,V1),coplanar(V1,V3),coplanar(V2,V3),congruent(V1,V2).
+4.6s ********************
+ribbed_plate: 5 s  {'tp': 14, 'fp': 2, 'fn': 0, 'precision': 0.875, 'recall': 1.0, 'over_limit': []}
+fam(V0):- coplanar(V1,V3),part_face(V0,V1),congruent(V1,V2),coplanar(V2,V3).
+2.7s Generating partial hypotheses of size: 3
+2.7s Generating partial hypotheses of size: 4
+2.8s ********************
+2.8s New best hypothesis:
+2.8s tp:2 fn:4 tn:54 fp:0 size:4
+2.8s fam(V0):- surface_cone(V2),perpendicular(V1,V2),part_face(V0,V1).
+2.8s ********************
+3.0s Generating partial hypotheses of size: 5
+3.4s ********************
+3.4s New best hypothesis:
+3.4s tp:3 fn:3 tn:54 fp:0 size:9
+3.4s fam(V0):- surface_cone(V2),perpendicular(V1,V2),part_face(V0,V1).
+3.4s fam(V0):- part_face(V0,V1),smaller_radius(V2,V1),perpendicular(V2,V3),adjacent(V2,V3,V4).
+3.4s ********************
+4.6s ********************
+4.6s New best hypothesis:
+4.6s tp:5 fn:1 tn:54 fp:0 size:14
+4.6s fam(V0):- surface_cone(V2),perpendicular(V1,V2),part_face(V0,V1).
+4.6s fam(V0):- part_face(V0,V1),smaller_radius(V2,V1),perpendicular(V2,V3),adjacent(V2,V3,V4).
+4.6s fam(V0):- part_face(V0,V1),smaller_radius(V2,V1),same_radius(V2,V3),side_convex(V3).
+4.6s ********************
+4.7s ********************
+4.7s New best hypothesis:
+4.7s tp:6 fn:0 tn:54 fp:0 size:19
+4.7s fam(V0):- surface_cone(V2),perpendicular(V1,V2),part_face(V0,V1).
+4.7s fam(V0):- part_face(V0,V1),smaller_radius(V2,V1),perpendicular(V2,V3),adjacent(V2,V3,V4).
+4.7s fam(V0):- part_face(V0,V1),smaller_radius(V1,V3),smaller_radius(V2,V1),side_convex(V2).
+4.7s fam(V0):- part_face(V0,V1),smaller_radius(V2,V1),same_radius(V2,V3),side_convex(V3).
+4.7s ********************
+4.7s ********************
+4.7s New best hypothesis:
+4.7s tp:6 fn:0 tn:54 fp:0 size:15
+4.7s fam(V0):- part_face(V0,V1),smaller_radius(V2,V1),same_radius(V2,V3),side_convex(V3).
+4.7s fam(V0):- part_face(V0,V1),smaller_radius(V1,V3),smaller_radius(V2,V1),side_convex(V2).
+4.7s fam(V0):- part_face(V0,V1),smaller_radius(V2,V1),perpendicular(V2,V3),adjacent(V2,V3,V4).
+4.7s ********************
+5.9s Generating partial hypotheses of size: 6
+57.1s Generating partial hypotheses of size: 7
+128.2s ********************
+128.2s New best hypothesis:
+128.2s tp:6 fn:0 tn:54 fp:0 size:12
+128.2s fam(V0):- part_face(V0,V1),smaller_radius(V1,V3),smaller_radius(V2,V1),side_convex(V2).
+128.2s fam(V0):- part_face(V0,V1),adjacent(V1,V3,V2),surface_plane(V3),convexity_concave(V2),adjacent(V1,V5,V4),side_convex(V5).
+128.2s ********************
+600.6s TIMEOUT OF 600 SECONDS EXCEEDED
+shaft: 601 s  {'tp': 13, 'fp': 0, 'fn': 1, 'precision': 1.0, 'recall': 0.9285714285714286, 'over_limit': []}
+fam(V0):- smaller_radius(V2,V1),smaller_radius(V1,V3),part_face(V0,V1),side_convex(V2).
+fam(V0):- adjacent(V1,V3,V2),surface_plane(V3),adjacent(V1,V5,V4),convexity_concave(V2),side_convex(V5),part_face(V0,V1).
+3.5s Generating partial hypotheses of size: 3
+3.5s Generating partial hypotheses of size: 4
+3.9s Generating partial hypotheses of size: 5
+11.0s Generating partial hypotheses of size: 6
+301.1s Generating partial hypotheses of size: 7
+600.6s TIMEOUT OF 600 SECONDS EXCEEDED
+tube: 602 s  None
+None

@@ -1,0 +1,6 @@
+step    1: family 0.255  rank 1.770  eps 0.103
+step   50: family 0.417  rank 1.679  eps 0.117
+step  100: family 0.426  rank 1.586  eps 0.123
+step  150: family 0.431  rank 1.620  eps 0.118
+step  200: family 0.444  rank 1.550  eps 0.121
+model: experimental_results/2026-12-25_claudien_roles/mdl20_vocabulary_s2/model.json

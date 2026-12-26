@@ -237,6 +237,7 @@ export function inspect(side, node) {
       ${node[0] === "e" ? "edge" : "face"} <code>${esc(node)}</code> <span class="mono">${esc(info?.label ?? "")}</span></p>
     <table>${Object.entries(info?.attrs ?? {}).filter(([k]) => k !== "prov").map(([k, x]) =>
       `<tr><td class="mono">${esc(k)}</td><td class="mono">${esc(v(x))}</td></tr>`).join("")}</table>
+    ${matcherRow(side, m, node)}
     <h3>Pipeline history</h3><ul>${history(m, node).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
     <h3>In the STEP file (${(info?.attrs?.prov ?? []).map((i) => sid(side, i)).join(", ") || "no id"})</h3>
     <div id="step-here" class="hint">loading…</div>
@@ -250,6 +251,62 @@ export function inspect(side, node) {
   ctx.activateTab("inspect");
   stepSection(side, m, info?.attrs?.prov).then((h) => { const el = $("step-here"); if (el) { el.className = ""; el.innerHTML = h; } });
 }
+// The matcher's row of a face or edge (its surface or adjacency instance as the DeepLog
+// match compares it), from the pair's explanation: per column its value, whether it is
+// structure (decides the pairing) or measurement (costs once paired), the model's learned
+// floor lambda and tolerance sigma, and, for the entity's counterpart in the other part, the
+// counterpart's value and the column's factor lambda + (1 - lambda) exp(-d^2 / (2 sigma^2)).
+// A pair's weight is the product of its factors (structure and size separately).
+function matcherRow(side, m, node) {
+  if (ctx.n !== 2 || !ctx.matchPair) return "";
+  const head = "<h3>Matcher row</h3>";
+  const mp = ctx.matchPair(), info = ctx.matchModel?.();
+  if (!mp) return `${head}<p class="hint">No match explanation for this pair.</p>`;
+  const i = m.patterns.findIndex((p, k) => (p[0] === "surface" || p[0] === "adjacency") && m.support[k][0] === node);
+  if (i < 0) return `${head}<p class="hint">This entity has no surface or adjacency row.</p>`;
+  const t = mp.types.find((x) => x.pattern === m.patterns[i][0] && x.rows?.[side]?.some((r) => r[0].includes(i)));
+  if (!t) return `${head}<p class="hint">The explanation has no rows (built before rows were exported:
+    rebuild with viewer/build.py --match-only).</p>`;
+  const row = t.rows[side].find((r) => r[0].includes(i));
+  const mt = t.matches.find((x) => x[side] === i);
+  const other = mt && t.rows[1 - side]?.find((r) => r[0].includes(mt[1 - side]));
+  const pid = info?.patterns?.indexOf(t.pattern) ?? -1;
+  const cols = info?.columns?.[t.pattern] ?? [];
+  const readable = (v, k) => {
+    const c = cols[k] ?? "", meas = row[2][k] === "M";
+    if (c.startsWith("sign")) return fmt(v, 3);
+    if (c.endsWith("10 n")) return fmt(v / 10, 4);
+    if (meas) return fmt(Math.exp(v), 4);
+    return fmt(Math.expm1(v), 4);
+  };
+  let sProd = 1, mProd = 1;
+  const lines = row[1].map((v, k) => {
+    const lam = pid >= 0 ? info.lambda[pid][k] : null, sig = pid >= 0 ? info.sigma[pid][k] : null;
+    let w = "", f = null;
+    if (other && lam != null) {
+      const y = other[1][k];
+      f = lam + (1 - lam) * Math.exp(-((v - y) ** 2) / (2 * sig ** 2));
+      if (row[2][k] === "M") mProd *= f; else sProd *= f;
+      w = `<td class="mono">${esc(readable(y, k))}</td><td class="mono"${f < 0.5 ? ' style="color:#d62728;font-weight:bold"' : ""}>${fmt(f, 3)}</td>`;
+    }
+    return `<tr><td>${esc(cols[k] ?? `column ${k + 1}`)}</td><td>${row[2][k] === "M" ? "measurement" : "structure"}</td>
+      <td class="mono">${esc(readable(v, k))}</td><td class="mono">${fmt(v, 4)}</td>
+      <td class="mono">${lam != null ? fmt(lam, 3) : ""}</td><td class="mono">${sig != null ? fmt(sig, 3) : ""}</td>${w}</tr>`;
+  }).join("");
+  const who = side === 0 ? "B" : "A";
+  const pnode = mt ? ctx.model(1 - side).support[mt[1 - side]]?.[0] : null;
+  const pairNote = !mt ? `No counterpart in ${who}: unmatched (costs log eps).`
+    : `Counterpart in ${who}, ${mt[2] > 0 ? "matched" : "proposed but too different to match"} (unify ${fmt(mt[3], 3)});
+       product of the factors: structure ${fmt(sProd, 4)}, size ${fmt(mProd, 4)}:</p>
+       <ul class="mono"><li class="node" data-side="${1 - side}" data-node="${esc(pnode)}">${esc(pnode)} (hover to see it, click to inspect it)</li></ul><p>`;
+  return `${head}<p>${esc(t.pattern)}(${esc(t.sym.join(", "))}), ${row[0].length > 1 ? `one of ${row[0].length} identical copies (an orbit)` : "its own row"}.
+      ${pairNote}</p>
+    <table><tr><th>column</th><th>kind</th><th>value</th><th>as compared</th><th>λ</th><th>σ</th>${other ? `<th>${who}</th><th>factor</th>` : ""}</tr>${lines}</table>
+    <p class="hint">Values are compared on a log scale (counts as log(1 + n), reals as log x). A factor is
+      λ + (1 − λ)·exp(−d²/2σ²), d the difference of the compared values: 1 when they agree, down to λ.
+      Structure factors decide the pairing; measurement factors cost once paired (red: below 0.5).</p>`;
+}
+
 export const inspectHint = `<p class="hint">Click a face on the model (or a face, edge or STEP id elsewhere) to see
   its canonical attributes, the pipeline stages that touched it, its lines in the STEP file, its bounding
   edges and every pattern instance derived from it.</p>`;

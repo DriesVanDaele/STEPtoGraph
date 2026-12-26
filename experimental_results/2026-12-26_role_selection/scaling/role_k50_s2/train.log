@@ -1,0 +1,6 @@
+step    1: family 0.148  rank 2.207  eps 0.103
+step   50: family 0.584  rank 1.683  eps 0.157
+step  100: family 0.587  rank 1.629  eps 0.15
+step  150: family 0.487  rank 1.635  eps 0.154
+step  200: family 0.429  rank 1.624  eps 0.142
+model: /home/driesvd/Downloads/STEPtoGraph/experimental_results/2026-12-26_role_selection/scaling/role_k50_s2/model.json

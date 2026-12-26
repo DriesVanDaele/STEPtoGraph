@@ -76,6 +76,13 @@ Both checks passed:
 All runs on the plain description (`--sources entities`): seed 0, 200 steps, the 8
 held-out families, k = 20.
 
+> **Corrected 2026-12-26 (role-column bug; see `../2026-12-26_role_selection/README.md`).** The
+> role models whose test families had a different set of roles than the training families were
+> evaluated with shifted columns: cover, bound 1 (46+17 roles in training, 35+16 on test) and
+> pairs, bound 1 (38+19 vs 30+19). Their rows below are corrected (earlier numbers in brackets
+> and in each result.json under `before_role_column_fix`); all other role rows had identical
+> role lists and are unaffected.
+
 | selection | patterns as | mAP | P@1 | rank ρ |
 |---|---|---|---|---|
 | none: description only | – | 0.939 | 1.000 | 0.418 |
@@ -89,9 +96,9 @@ held-out families, k = 20.
 | mdl, bound 1 | instances | 0.933 | 0.994 | 0.440 |
 | mdl, bound 1 | roles (all) | 0.943 | 1.000 | 0.426 |
 | pairs, bound 1 | instances | 0.934 | 0.994 | 0.441 |
-| pairs, bound 1 | roles (all) | 0.926 | 1.000 | 0.437 |
+| pairs, bound 1 | roles (all) | 0.957 (0.926) | 0.994 | 0.437 |
 | cover, bound 1 | instances | 0.940 | 0.994 | 0.442 |
-| cover, bound 1 | roles (all) | 0.935 | 0.994 | 0.439 |
+| cover, bound 1 | roles (all) | 0.947 (0.935) | 0.994 | 0.438 |
 
 Time: attaching cover's 20 took 66 s after the filter, against more than 2 h unfiltered
 (stopped). Roles took 4–350 s; pairs' unfiltered 20 were the slowest. Training took
@@ -108,8 +115,8 @@ Time: attaching cover's 20 took 66 s after the filter, against more than 2 h unf
 2. **Roles neutralise huge patterns.** On unfiltered selections, roles bring mAP from
    0.916 to 0.958 (mdl) and from 0.923 to 0.943 (pairs). A pattern with 10⁵ instances
    becomes a log count on each face instead of 10⁵ rows in the matching. On filtered
-   selections roles and instances are within noise of each other: once the huge
-   patterns are gone, how they enter matters little.
+   selections, corrected for the role-column bug, roles give a higher mAP than
+   instances (pairs 0.957 vs 0.934, cover 0.947 vs 0.940; mdl 0.943 vs 0.933).
 3. **Roles cost a little within-family ranking** (ρ 0.426–0.439 against 0.440–0.443 as
    instances). Role counts carry no measurements, while instances carry radius ratios,
    separations and angles. The mixed variant (only single-face patterns as roles, the
@@ -144,7 +151,7 @@ role, or no instance defines the value, it gets the floor log 1e-4, which every 
 | + hand-written patterns as instances | 0.944 ± 0.001 | 0.992 | 0.447 ± 0.003 |
 | hand-written, context on the faces (old base, vocabulary) | **0.962 ± 0.000** | 1.000 | **0.462 ± 0.002** |
 | cover, bound 1, instances | 0.940 ± 0.001 | 0.994 | 0.443 ± 0.001 |
-| cover, bound 1, roles + measures | 0.924 ± 0.002 | 0.994 | 0.446 ± 0.001 |
+| cover, bound 1, roles + measures | 0.941 ± 0.004 (0.924) | 0.998 | 0.450 ± 0.002 (0.446) |
 | mdl, unfiltered, roles (counts only) | 0.953 ± 0.004 | 0.994 | 0.437 ± 0.002 |
 | mdl, unfiltered, single-face roles, rest instances | 0.917 ± 0.000 | 1.000 | 0.451 ± 0.000 |
 | **mdl, unfiltered, roles + measures** | **0.962 ± 0.002** | 1.000 | **0.462 ± 0.002** |
@@ -162,7 +169,8 @@ filtered mdl, +0.007 for cover.
 6. **Measures are what roles lacked.** Counts alone cost ρ (0.437). With the means of the
    patterns' measurements, ρ reaches the base level. Within-family ranking needs to know *how* an
    entity takes part (radius ratios, separations), not only how often.
-7. **Which patterns matters.** Cover's filtered 20 as roles + measures stay at 0.924 / 0.446.
+7. **Which patterns matters.** Cover's filtered 20 as roles + measures stay at 0.941 / 0.450
+   (corrected; first reported 0.924 / 0.446).
    MDL's selection, made for compression, suits the role mechanism better than cover's, made for
    pair and triple coverage by presence. The growth filter, needed for instances, is not needed
    for roles: unfiltered MDL with roles is the best row.
